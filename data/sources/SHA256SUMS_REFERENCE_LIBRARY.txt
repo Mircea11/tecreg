@@ -1,5 +1,5 @@
 76309d7b3aafe8d227fb0891836573f99f63d498981e83782e9f20c6dd474a11  /home/mi/techreg/data/sources/eu/guidance/OFF-001_EC_AI_Act_Regulatory_Framework_current.html
-bba630444b3278e881066774002a1d7824308934f49ccfa203e65be43692f55e  /home/mi/techreg/data/sources/eu/original/REG-001_AI_Act_2024-1689_EN_OJ.pdf
+bba630444b3278e881066774002a1d7824308934f49ccfa203e65be43692f55e  /home/mi/techreg/data/sources/eu/corpus/REG-001_AI_Act_2024-1689_EN_OJ.pdf
 bd84e63f5b622b739a83389afc3b30d240f792bb88d8eb03a816c9a82b0c2499  /home/mi/techreg/data/sources/eu/original/REG-002_GDPR_2016-679_EN_OJ.pdf
 20d29e9c5300ae1095530996f04731311bf82bb7d4d6a7a0102cd0f075755cf3  /home/mi/techreg/data/sources/eu/original/REG-003_NIS2_2022-2555_EN_OJ.pdf
 e3ecaabddf6e321fa04097d15dfcccc7309d0fe5896240ab7625a27d74ab1b0a  /home/mi/techreg/data/sources/eu/original/REG-005_CRA_2024-2847_EN_OJ.pdf
