@@ -1,0 +1,2 @@
+# Source library
+Active, reference, archive, Dump and processed. source_register.csv is authoritative for admission; no folder-wide ingestion. SHA256SUMS.txt carries previously recorded hashes mapped to current paths; verify bytes and fill missing hashes locally. Some archive ISO entries refer to missing metadata pages. Public repository contains no EN full text. Preserve local ignored files when synchronising.

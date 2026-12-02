@@ -17,3 +17,19 @@ data/sources/standards/iso/metadata/iso_deliverables_metadata.csv
 /data/Dump/
 /data/sources/standards/EN/*.pdf
 /data/sources/standards/EN/*.zip
+
+# R11.1: intake, restricted sources and generated local data
+/data/Dump/*
+!/data/Dump/README.md
+/data/active/standards/EN/*
+!/data/active/standards/EN/README.md
+/data/archive/iso/licensed/*
+!/data/archive/iso/licensed/README.txt
+/data/processed/*
+!/data/processed/README.md
+/data/private/
+/qdrant_storage/
+/postgres_data/
+*.gguf
+*.safetensors
+/tests/evaluation/private/
