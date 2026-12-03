@@ -14,7 +14,6 @@ venv/
 Old/
 data/sources/standards/iso/metadata/iso_deliverables_metadata.csv
 
-/data/Dump/
 /data/sources/standards/EN/*.pdf
 /data/sources/standards/EN/*.zip
 
@@ -33,3 +32,5 @@ data/sources/standards/iso/metadata/iso_deliverables_metadata.csv
 *.gguf
 *.safetensors
 /tests/evaluation/private/
+
+/data/reference/international/**/*.pdf
