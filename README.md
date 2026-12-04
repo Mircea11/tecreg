@@ -1,2 +1,34 @@
 # TECREG
 Professional EU AI Act regulatory assessment and decision support. [Frozen R12.1 blueprint](TECREG_PROJECT_BLUEPRINT.md). Assess, Ask, Monitor and Lab. Original facade retained. No certification claim.
+
+## Development checkpoints
+
+### 2026-12-03 — R12.1 freeze
+- Consolidated source organisation and established Python exploration environment.
+- Extracted 119 article records from the English consolidation.
+
+### 2026-12-04 — Legal extraction and lexical retrieval
+- Article extraction on Z4: 119 consolidated EN, 119 consolidated FR, 113 original EN.
+- Initial corpus: 675 records per language (119 articles + 556 numbered markers). Bilingual ID intersection: 655/675 (97.04%).
+- Initial manual BM25 benchmark: six development questions, article-level Hit@1 4/6, Hit@5 5/6, MRR@5 0.7222. Application dates missed Article 113. These are development results, not legal accuracy.
+- Zero-score results rejected; exact-reference routing introduced. Seven router tests and eight integrated tests passed on Z4 before this checkpoint.
+- Compared independent ALTERTECREG first experiment (38.73/100) and full regression (67.57/100), both provisional. Citation integrity did not establish legal correctness.
+- Compared ALTERTECREG audit (552 paragraphs) and inspected actual EN/FR markers: 15 suffix differences, four quoted amendments (Articles 105, 106, 107, 109) and one numbering punctuation difference (Article 97).
+- Prepared shared legal numbering and exact bilingual reference routing; maintain original numbering and parent-article text. Add snapshot-scoped legal IDs and language-specific record IDs, and source SHA-256 metadata.
+- New fixture tests: 4/4 passed in preparation environment. Full Z4 verification pending. Expected corrected corpus: 119 articles + 552 paragraphs = 671 records per language with matching legal IDs. Identifier alignment does not prove translation equivalence.
+- Preserve the previous 675-record manual benchmark in `tests/evaluation/bm25_baseline_675_manual.json`. New runs go into ignored `data/processed/evaluation/`, keyed by corpus size and hash.
+
+### Restart — Monday 2026-12-07
+Run from the root with the existing `.venv` active:
+
+```bash
+python -m unittest discover -s tests -p test_legal_numbering.py -v
+python src/test_extraction.py
+python src/build_corpus.py
+python src/test_routing.py
+python src/evaluate_retrieval.py
+```
+
+Then use existing BGE-M3 and Qdrant resources, establish semantic baseline, implement RRF and compare on identical questions. Complete source eligibility, annexes, recitals, evidence provenance, temporal controls, assessment and PostgreSQL persistence within the frozen MVP scope. Deadline Thursday 10 December; weekend protected.
+
+Limitations: the parser is an EUR-Lex XHTML adapter. Quote recognition is a format-specific heuristic. Other formats, other regulations, annexes, editorial-marker exclusion, full legal interpretation, source admission and global multi-document query routing are not yet validated. No Qdrant or PostgreSQL integration in this checkpoint.
