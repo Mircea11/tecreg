@@ -34,3 +34,5 @@ data/sources/standards/iso/metadata/iso_deliverables_metadata.csv
 /tests/evaluation/private/
 
 /data/reference/international/**/*.pdf
+
+/.env.tecreg

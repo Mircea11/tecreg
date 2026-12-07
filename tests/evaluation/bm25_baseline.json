@@ -1,0 +1,108 @@
+{
+  "method": "BM25",
+  "corpus_size": 675,
+  "metrics": {
+    "questions": 6,
+    "hit_at_1": 0.6666666666666666,
+    "hit_at_5": 0.8333333333333334,
+    "mrr_at_5": 0.7222222222222222
+  },
+  "results": [
+    {
+      "question_id": "Q01",
+      "question": "What are the requirements for a risk management system?",
+      "expected": "art_9",
+      "rank": 3,
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "retrieved": [
+        "art_17",
+        "art_17_1",
+        "art_9",
+        "art_9_6",
+        "art_63_1"
+      ]
+    },
+    {
+      "question_id": "Q02",
+      "question": "Which AI practices are prohibited?",
+      "expected": "art_5",
+      "rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "art_5_8",
+        "art_5_1b",
+        "art_5_1a",
+        "art_5_7",
+        "art_5_4"
+      ]
+    },
+    {
+      "question_id": "Q03",
+      "question": "What are the human oversight requirements?",
+      "expected": "art_14",
+      "rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "art_14_2",
+        "art_14_1",
+        "art_14_3",
+        "art_26_3",
+        "art_14"
+      ]
+    },
+    {
+      "question_id": "Q04",
+      "question": "What are the transparency obligations for deepfakes?",
+      "expected": "art_50",
+      "rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "art_50_6",
+        "art_50_4",
+        "art_50_1",
+        "art_50_3",
+        "art_50"
+      ]
+    },
+    {
+      "question_id": "Q05",
+      "question": "When does the AI Act apply?",
+      "expected": "art_113",
+      "rank": null,
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0,
+      "retrieved": [
+        "art_2_6",
+        "art_2",
+        "art_80_6",
+        "art_2_10",
+        "art_2_12"
+      ]
+    },
+    {
+      "question_id": "Q06",
+      "question": "Can a person intervene and stop an automated system?",
+      "expected": "art_14",
+      "rank": 1,
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "art_14_4",
+        "art_3",
+        "art_5_1",
+        "art_14",
+        "art_86_1"
+      ]
+    }
+  ]
+}

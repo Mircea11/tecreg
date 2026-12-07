@@ -1,0 +1,171 @@
+{
+  "corpus_sha256": "8431f35e41e1f2c39771ab2e1ca5f06db7a8480aac8a708965203773d48b3a3b",
+  "run": {
+    "run_id": "B003",
+    "corpus_id": "8431f35e41e1f2c39771ab2e1ca5f06db7a8480aac8a708965203773d48b3a3b",
+    "method": "BGE-M3 semantic",
+    "configuration": {
+      "experiment_date": "2026-12-07T09:17:59.646463+00:00",
+      "git_commit": "722b7f8c5a8b1f1ca13f0e9a2668b4ed96465034",
+      "script_sha256": "e16c95a1debb62083d7bfda278f72644c0f6c9c868d2d1f97a44480ebfce05e3",
+      "model_identity": {
+        "model": "tecreg-bge-m3",
+        "files_sha256": {
+          "pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+          "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+          "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+          "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4",
+          "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352"
+        },
+        "max_model_len": 8192,
+        "dimension": 1024,
+        "input_format": "article_number + title + text (space separated)",
+        "fingerprint": "06167447e8b97b1519cc53a885f1c60e652382e193ea5714324625fed7667275"
+      },
+      "collection": "tecreg_ai_act_en_bge_m3_8431f35e41e1_06167447",
+      "distance": "cosine",
+      "exact_search": true,
+      "top_k": 5,
+      "relevance_level": "article",
+      "batch_size": 16,
+      "benchmark_type": "development",
+      "latency_recorded": true,
+      "source_report": "data/processed/evaluation/semantic_B003_671_8431f35e41e1.json"
+    },
+    "metrics": {
+      "questions": 6,
+      "hit_at_1": 0.8333333333333334,
+      "hit_at_5": 0.8333333333333334,
+      "mrr_at_5": 0.8333333333333334,
+      "median_latency_ms": 12.89
+    }
+  },
+  "results": [
+    {
+      "question_id": "Q01",
+      "question": "What are the requirements for a risk management system?",
+      "expected": "art_9",
+      "rank": 1,
+      "retrieved": [
+        "art_9",
+        "art_9_1",
+        "art_9_2",
+        "art_9_5",
+        "art_9_9"
+      ],
+      "scores": [
+        0.66668975,
+        0.6601852,
+        0.6430825,
+        0.61741054,
+        0.60458934
+      ],
+      "latency_ms": 13.55
+    },
+    {
+      "question_id": "Q02",
+      "question": "Which AI practices are prohibited?",
+      "expected": "art_5",
+      "rank": 1,
+      "retrieved": [
+        "art_5_1",
+        "art_5",
+        "art_5_1a",
+        "art_5_8",
+        "art_99_3"
+      ],
+      "scores": [
+        0.72689724,
+        0.67313623,
+        0.64478123,
+        0.614944,
+        0.5888423
+      ],
+      "latency_ms": 12.64
+    },
+    {
+      "question_id": "Q03",
+      "question": "What are the human oversight requirements?",
+      "expected": "art_14",
+      "rank": 1,
+      "retrieved": [
+        "art_14",
+        "art_26_2",
+        "art_14_2",
+        "art_14_1",
+        "art_14_4"
+      ],
+      "scores": [
+        0.66930735,
+        0.66278464,
+        0.66133416,
+        0.6451287,
+        0.6388523
+      ],
+      "latency_ms": 13.15
+    },
+    {
+      "question_id": "Q04",
+      "question": "What are the transparency obligations for deepfakes?",
+      "expected": "art_50",
+      "rank": 1,
+      "retrieved": [
+        "art_50_4",
+        "art_50",
+        "art_13",
+        "art_13_1",
+        "art_50_2"
+      ],
+      "scores": [
+        0.6104526,
+        0.5285158,
+        0.50831234,
+        0.50734377,
+        0.50144756
+      ],
+      "latency_ms": 11.97
+    },
+    {
+      "question_id": "Q05",
+      "question": "When does the AI Act apply?",
+      "expected": "art_113",
+      "rank": null,
+      "retrieved": [
+        "art_111",
+        "art_2",
+        "art_5",
+        "art_75",
+        "art_3"
+      ],
+      "scores": [
+        0.68597126,
+        0.6834604,
+        0.6831285,
+        0.6598456,
+        0.65736985
+      ],
+      "latency_ms": 13.51
+    },
+    {
+      "question_id": "Q06",
+      "question": "Can a person intervene and stop an automated system?",
+      "expected": "art_14",
+      "rank": 1,
+      "retrieved": [
+        "art_14_4",
+        "art_46_2",
+        "art_79_5",
+        "art_3",
+        "art_14_1"
+      ],
+      "scores": [
+        0.60120785,
+        0.59412384,
+        0.58011454,
+        0.5720858,
+        0.5695641
+      ],
+      "latency_ms": 12.62
+    }
+  ]
+}

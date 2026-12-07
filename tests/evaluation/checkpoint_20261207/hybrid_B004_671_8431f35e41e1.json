@@ -1,0 +1,461 @@
+{
+  "corpus_sha256": "8431f35e41e1f2c39771ab2e1ca5f06db7a8480aac8a708965203773d48b3a3b",
+  "run": {
+    "run_id": "B004",
+    "corpus_id": "8431f35e41e1f2c39771ab2e1ca5f06db7a8480aac8a708965203773d48b3a3b",
+    "method": "Hybrid RRF",
+    "configuration": {
+      "experiment_date": "2026-12-07T09:26:02.568876+00:00",
+      "git_commit": "722b7f8c5a8b1f1ca13f0e9a2668b4ed96465034",
+      "script_sha256": "b66eb2095b84896414a8280ea63660ecd32bf78c4d0fc3e230f13d7019e61a13",
+      "semantic_script_sha256": "e16c95a1debb62083d7bfda278f72644c0f6c9c868d2d1f97a44480ebfce05e3",
+      "retrieval_script_sha256": "427ce74d34065fdea495681488e29c42ddf95c93c5b5c71b2d5b5cba43f5af26",
+      "baseline_run": "B003",
+      "collection": "tecreg_ai_act_en_bge_m3_8431f35e41e1_06167447",
+      "model_identity": {
+        "model": "tecreg-bge-m3",
+        "files_sha256": {
+          "pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+          "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+          "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+          "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4",
+          "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352"
+        },
+        "max_model_len": 8192,
+        "dimension": 1024,
+        "input_format": "article_number + title + text (space separated)",
+        "fingerprint": "06167447e8b97b1519cc53a885f1c60e652382e193ea5714324625fed7667275"
+      },
+      "distance": "cosine",
+      "exact_search": true,
+      "rrf_k": 60,
+      "candidates_per_method": 20,
+      "top_k": 5,
+      "weights": [
+        1,
+        1
+      ],
+      "execution": "sequential",
+      "relevance_level": "article",
+      "benchmark_type": "development",
+      "source_report": "data/processed/evaluation/hybrid_B004_671_8431f35e41e1.json"
+    },
+    "metrics": {
+      "questions": 6,
+      "hit_at_1": 0.8333333333333334,
+      "hit_at_5": 0.8333333333333334,
+      "mrr_at_5": 0.8333333333333334,
+      "median_latency_ms": 17.1
+    }
+  },
+  "results": [
+    {
+      "question_id": "Q01",
+      "question": "What are the requirements for a risk management system?",
+      "expected": "art_9",
+      "rank": 1,
+      "retrieved": [
+        "art_9",
+        "art_17",
+        "art_17_1",
+        "art_9_6",
+        "art_9_10"
+      ],
+      "scores": [
+        0.032266458495966696,
+        0.031544957774465976,
+        0.031054405392392875,
+        0.029910714285714284,
+        0.029857397504456328
+      ],
+      "latency_ms": 19.72,
+      "fusion_details": [
+        {
+          "record_id": "02024R1689-20260727:art_9:en",
+          "provision_id": "art_9",
+          "score": 0.032266458495966696,
+          "bm25_rank": 3,
+          "semantic_rank": 1,
+          "bm25_score": 13.85666244287477,
+          "semantic_score": 0.66668975
+        },
+        {
+          "record_id": "02024R1689-20260727:art_17:en",
+          "provision_id": "art_17",
+          "score": 0.031544957774465976,
+          "bm25_rank": 1,
+          "semantic_rank": 6,
+          "bm25_score": 14.335648453840946,
+          "semantic_score": 0.603961
+        },
+        {
+          "record_id": "02024R1689-20260727:art_17_1:en",
+          "provision_id": "art_17_1",
+          "score": 0.031054405392392875,
+          "bm25_rank": 2,
+          "semantic_rank": 7,
+          "bm25_score": 14.171609247422612,
+          "semantic_score": 0.6032329
+        },
+        {
+          "record_id": "02024R1689-20260727:art_9_6:en",
+          "provision_id": "art_9_6",
+          "score": 0.029910714285714284,
+          "bm25_rank": 4,
+          "semantic_rank": 10,
+          "bm25_score": 13.466695698400562,
+          "semantic_score": 0.58628964
+        },
+        {
+          "record_id": "02024R1689-20260727:art_9_10:en",
+          "provision_id": "art_9_10",
+          "score": 0.029857397504456328,
+          "bm25_rank": 6,
+          "semantic_rank": 8,
+          "bm25_score": 13.280841691256079,
+          "semantic_score": 0.5952468
+        }
+      ]
+    },
+    {
+      "question_id": "Q02",
+      "question": "Which AI practices are prohibited?",
+      "expected": "art_5",
+      "rank": 1,
+      "retrieved": [
+        "art_5_8",
+        "art_5_1a",
+        "art_5_1b",
+        "art_5_1",
+        "art_5"
+      ],
+      "scores": [
+        0.032018442622950824,
+        0.031746031746031744,
+        0.03128054740957967,
+        0.02921395544346364,
+        0.016129032258064516
+      ],
+      "latency_ms": 56.03,
+      "fusion_details": [
+        {
+          "record_id": "02024R1689-20260727:art_5_8:en",
+          "provision_id": "art_5_8",
+          "score": 0.032018442622950824,
+          "bm25_rank": 1,
+          "semantic_rank": 4,
+          "bm25_score": 11.947596079455174,
+          "semantic_score": 0.614944
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5_1a:en",
+          "provision_id": "art_5_1a",
+          "score": 0.031746031746031744,
+          "bm25_rank": 3,
+          "semantic_rank": 3,
+          "bm25_score": 9.780942777568235,
+          "semantic_score": 0.64478123
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5_1b:en",
+          "provision_id": "art_5_1b",
+          "score": 0.03128054740957967,
+          "bm25_rank": 2,
+          "semantic_rank": 6,
+          "bm25_score": 10.652921324095676,
+          "semantic_score": 0.57621104
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5_1:en",
+          "provision_id": "art_5_1",
+          "score": 0.02921395544346364,
+          "bm25_rank": 18,
+          "semantic_rank": 1,
+          "bm25_score": 6.036804204754185,
+          "semantic_score": 0.72689724
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5:en",
+          "provision_id": "art_5",
+          "score": 0.016129032258064516,
+          "bm25_rank": null,
+          "semantic_rank": 2,
+          "bm25_score": null,
+          "semantic_score": 0.67313623
+        }
+      ]
+    },
+    {
+      "question_id": "Q03",
+      "question": "What are the human oversight requirements?",
+      "expected": "art_14",
+      "rank": 1,
+      "retrieved": [
+        "art_14_2",
+        "art_14",
+        "art_14_1",
+        "art_26_2",
+        "art_14_3"
+      ],
+      "scores": [
+        0.032266458495966696,
+        0.03177805800756621,
+        0.031754032258064516,
+        0.03128054740957967,
+        0.031024531024531024
+      ],
+      "latency_ms": 16.39,
+      "fusion_details": [
+        {
+          "record_id": "02024R1689-20260727:art_14_2:en",
+          "provision_id": "art_14_2",
+          "score": 0.032266458495966696,
+          "bm25_rank": 1,
+          "semantic_rank": 3,
+          "bm25_score": 15.875066766482618,
+          "semantic_score": 0.66133416
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14:en",
+          "provision_id": "art_14",
+          "score": 0.03177805800756621,
+          "bm25_rank": 5,
+          "semantic_rank": 1,
+          "bm25_score": 13.36988168795192,
+          "semantic_score": 0.66930735
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14_1:en",
+          "provision_id": "art_14_1",
+          "score": 0.031754032258064516,
+          "bm25_rank": 2,
+          "semantic_rank": 4,
+          "bm25_score": 14.560313225102487,
+          "semantic_score": 0.6451287
+        },
+        {
+          "record_id": "02024R1689-20260727:art_26_2:en",
+          "provision_id": "art_26_2",
+          "score": 0.03128054740957967,
+          "bm25_rank": 6,
+          "semantic_rank": 2,
+          "bm25_score": 12.908706925260223,
+          "semantic_score": 0.66278464
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14_3:en",
+          "provision_id": "art_14_3",
+          "score": 0.031024531024531024,
+          "bm25_rank": 3,
+          "semantic_rank": 6,
+          "bm25_score": 13.547672615451638,
+          "semantic_score": 0.6207227
+        }
+      ]
+    },
+    {
+      "question_id": "Q04",
+      "question": "What are the transparency obligations for deepfakes?",
+      "expected": "art_50",
+      "rank": 1,
+      "retrieved": [
+        "art_50_4",
+        "art_50",
+        "art_50_1",
+        "art_50_3",
+        "art_50_2"
+      ],
+      "scores": [
+        0.03252247488101534,
+        0.0315136476426799,
+        0.031024531024531024,
+        0.03055037313432836,
+        0.030309988518943745
+      ],
+      "latency_ms": 17.11,
+      "fusion_details": [
+        {
+          "record_id": "02024R1689-20260727:art_50_4:en",
+          "provision_id": "art_50_4",
+          "score": 0.03252247488101534,
+          "bm25_rank": 2,
+          "semantic_rank": 1,
+          "bm25_score": 11.980654894377135,
+          "semantic_score": 0.6104526
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50:en",
+          "provision_id": "art_50",
+          "score": 0.0315136476426799,
+          "bm25_rank": 5,
+          "semantic_rank": 2,
+          "bm25_score": 10.851292793602488,
+          "semantic_score": 0.5285158
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50_1:en",
+          "provision_id": "art_50_1",
+          "score": 0.031024531024531024,
+          "bm25_rank": 3,
+          "semantic_rank": 6,
+          "bm25_score": 11.233211821009451,
+          "semantic_score": 0.4880817
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50_3:en",
+          "provision_id": "art_50_3",
+          "score": 0.03055037313432836,
+          "bm25_rank": 4,
+          "semantic_rank": 7,
+          "bm25_score": 10.85728030514084,
+          "semantic_score": 0.47937733
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50_2:en",
+          "provision_id": "art_50_2",
+          "score": 0.030309988518943745,
+          "bm25_rank": 7,
+          "semantic_rank": 5,
+          "bm25_score": 10.17469509512862,
+          "semantic_score": 0.50144756
+        }
+      ]
+    },
+    {
+      "question_id": "Q05",
+      "question": "When does the AI Act apply?",
+      "expected": "art_113",
+      "rank": null,
+      "retrieved": [
+        "art_2",
+        "art_75",
+        "art_50",
+        "art_111",
+        "art_2_6"
+      ],
+      "scores": [
+        0.03225806451612903,
+        0.028782894736842105,
+        0.026153846153846153,
+        0.01639344262295082,
+        0.01639344262295082
+      ],
+      "latency_ms": 17.09,
+      "fusion_details": [
+        {
+          "record_id": "02024R1689-20260727:art_2:en",
+          "provision_id": "art_2",
+          "score": 0.03225806451612903,
+          "bm25_rank": 2,
+          "semantic_rank": 2,
+          "bm25_score": 11.16027075249001,
+          "semantic_score": 0.6834604
+        },
+        {
+          "record_id": "02024R1689-20260727:art_75:en",
+          "provision_id": "art_75",
+          "score": 0.028782894736842105,
+          "bm25_rank": 16,
+          "semantic_rank": 4,
+          "bm25_score": 8.637918405513165,
+          "semantic_score": 0.6598456
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50:en",
+          "provision_id": "art_50",
+          "score": 0.026153846153846153,
+          "bm25_rank": 15,
+          "semantic_rank": 18,
+          "bm25_score": 8.894585746383523,
+          "semantic_score": 0.6225738
+        },
+        {
+          "record_id": "02024R1689-20260727:art_111:en",
+          "provision_id": "art_111",
+          "score": 0.01639344262295082,
+          "bm25_rank": null,
+          "semantic_rank": 1,
+          "bm25_score": null,
+          "semantic_score": 0.68597126
+        },
+        {
+          "record_id": "02024R1689-20260727:art_2_6:en",
+          "provision_id": "art_2_6",
+          "score": 0.01639344262295082,
+          "bm25_rank": 1,
+          "semantic_rank": null,
+          "bm25_score": 11.211244358448594,
+          "semantic_score": null
+        }
+      ]
+    },
+    {
+      "question_id": "Q06",
+      "question": "Can a person intervene and stop an automated system?",
+      "expected": "art_14",
+      "rank": 1,
+      "retrieved": [
+        "art_14_4",
+        "art_3",
+        "art_14",
+        "art_5",
+        "art_86"
+      ],
+      "scores": [
+        0.03278688524590164,
+        0.031754032258064516,
+        0.030776515151515152,
+        0.02964426877470356,
+        0.029631255487269532
+      ],
+      "latency_ms": 17.07,
+      "fusion_details": [
+        {
+          "record_id": "02024R1689-20260727:art_14_4:en",
+          "provision_id": "art_14_4",
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "semantic_rank": 1,
+          "bm25_score": 14.65652256668721,
+          "semantic_score": 0.60120785
+        },
+        {
+          "record_id": "02024R1689-20260727:art_3:en",
+          "provision_id": "art_3",
+          "score": 0.031754032258064516,
+          "bm25_rank": 2,
+          "semantic_rank": 4,
+          "bm25_score": 12.775113304304533,
+          "semantic_score": 0.5720858
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14:en",
+          "provision_id": "art_14",
+          "score": 0.030776515151515152,
+          "bm25_rank": 4,
+          "semantic_rank": 6,
+          "bm25_score": 11.778664747349051,
+          "semantic_score": 0.5594825
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5:en",
+          "provision_id": "art_5",
+          "score": 0.02964426877470356,
+          "bm25_rank": 6,
+          "semantic_rank": 9,
+          "bm25_score": 10.9491952225879,
+          "semantic_score": 0.5562074
+        },
+        {
+          "record_id": "02024R1689-20260727:art_86:en",
+          "provision_id": "art_86",
+          "score": 0.029631255487269532,
+          "bm25_rank": 8,
+          "semantic_rank": 7,
+          "bm25_score": 10.071414015328767,
+          "semantic_score": 0.5587168
+        }
+      ]
+    }
+  ]
+}

@@ -32,3 +32,53 @@ python src/evaluate_retrieval.py
 Then use existing BGE-M3 and Qdrant resources, establish semantic baseline, implement RRF and compare on identical questions. Complete source eligibility, annexes, recitals, evidence provenance, temporal controls, assessment and PostgreSQL persistence within the frozen MVP scope. Deadline Thursday 10 December; weekend protected.
 
 Limitations: the parser is an EUR-Lex XHTML adapter. Quote recognition is a format-specific heuristic. Other formats, other regulations, annexes, editorial-marker exclusion, full legal interpretation, source admission and global multi-document query routing are not yet validated. No Qdrant or PostgreSQL integration in this checkpoint.
+
+## Development checkpoint — 2026-12-07
+
+### Validated implementation on Z4
+
+- PostgreSQL 17: dedicated TECREG database on port 55432.
+- Three relational tables: corpus, runs, results.
+- BGE-M3 embedding model served through vLLM on port 8001.
+- Qdrant: dedicated persistent container on port 16333.
+- 671 indexed English records, 1024 dimensions per vector.
+- Longest embedding input: 3841 tokens.
+- Reciprocal Rank Fusion: 20 candidates per method, k=60,
+  equal weights, five final results.
+- Four experimental runs and 24 question-level results
+  recorded in PostgreSQL.
+
+### Retrieval benchmarks
+
+| Run | Method | Records | Hit@1 | Hit@5 | MRR@5 |
+|---|---|---:|---:|---:|---:|
+| B001 | Initial BM25 | 675 | 66.67% | 83.33% | 0.7222 |
+| B002 | Corrected BM25 | 671 | 66.67% | 83.33% | 0.7222 |
+| B003 | BGE-M3 semantic | 671 | 83.33% | 83.33% | 0.8333 |
+| B004 | Hybrid RRF | 671 | 83.33% | 83.33% | 0.8333 |
+
+Six development questions evaluated at article level.
+Hybrid retrieval showed no measured improvement over semantic
+retrieval. Article 113 remains a retrieval failure.
+
+B003 and B004 were executed before the implementation was
+committed. Their reports retain the preceding Git HEAD and
+the actual script fingerprints.
+
+### Legal structure inspection
+
+| Document | Articles | Annexes | Recitals |
+|---|---:|---:|---:|
+| Original AI Act | 113 | 13 | 180 |
+| Amending Regulation | 4 | 0 | 47 |
+| Consolidated AI Act | 119 | 14 | 0 |
+
+Inventories verified independently for English and French.
+
+Next: extend the corpus with consolidated annexes and original
+and amending recitals, preserving source identity and legal role.
+The minimum target is 912 records per language before finer
+annex subdivision.
+
+Preserve the 671-record baseline, its Qdrant collection and
+all historical experimental results.
