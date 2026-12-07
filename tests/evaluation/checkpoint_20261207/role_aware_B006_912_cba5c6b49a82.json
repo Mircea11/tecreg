@@ -1,0 +1,732 @@
+{
+  "corpus_sha256": "cba5c6b49a82721ac22f61c4f99a7291dda7df0a2a16200a2ca4e996e84a7000",
+  "run": {
+    "run_id": "B006",
+    "corpus_id": "cba5c6b49a82721ac22f61c4f99a7291dda7df0a2a16200a2ca4e996e84a7000",
+    "method": "Hybrid RRF separated legal roles",
+    "configuration": {
+      "experiment_date": "2026-12-07T10:19:40.370294+00:00",
+      "git_commit": "8736acf2822b854a360f4cf488b44bd71a56ffc8",
+      "script_sha256": "ea67d57af321b889abf7292a16257692b7739b9e839962f63891e1d7c531174a",
+      "semantic_script_sha256": "e16c95a1debb62083d7bfda278f72644c0f6c9c868d2d1f97a44480ebfce05e3",
+      "hybrid_script_sha256": "b66eb2095b84896414a8280ea63660ecd32bf78c4d0fc3e230f13d7019e61a13",
+      "retrieval_script_sha256": "427ce74d34065fdea495681488e29c42ddf95c93c5b5c71b2d5b5cba43f5af26",
+      "collection": "tecreg_ai_act_en_bge_m3_cba5c6b49a82_06167447",
+      "model_identity": {
+        "model": "tecreg-bge-m3",
+        "files_sha256": {
+          "pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+          "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+          "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+          "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4",
+          "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352"
+        },
+        "max_model_len": 8192,
+        "dimension": 1024,
+        "input_format": "article_number + title + text (space separated)",
+        "fingerprint": "06167447e8b97b1519cc53a885f1c60e652382e193ea5714324625fed7667275"
+      },
+      "baseline_run": "B005",
+      "candidates_per_method_per_role": 20,
+      "rrf_k": 60,
+      "weights": [
+        1,
+        1
+      ],
+      "top_k": 5,
+      "context_k": 3,
+      "exact_search": true,
+      "lexical_idf_scope": "complete corpus",
+      "relevance_level": "article",
+      "benchmark_type": "development",
+      "source_report": "data/processed/evaluation/role_aware_B006_912_cba5c6b49a82.json"
+    },
+    "metrics": {
+      "questions": 6,
+      "hit_at_1": 0.8333333333333334,
+      "hit_at_5": 0.8333333333333334,
+      "mrr_at_5": 0.8333333333333334,
+      "median_latency_ms": 23.36
+    }
+  },
+  "results": [
+    {
+      "question_id": "Q01",
+      "question": "What are the requirements for a risk management system?",
+      "expected": "art_9",
+      "rank": 1,
+      "retrieved": [
+        "art_9",
+        "art_17",
+        "art_17_1",
+        "art_9_6",
+        "art_9_10"
+      ],
+      "scores": [
+        0.032018442622950824,
+        0.031544957774465976,
+        0.031054405392392875,
+        0.028991596638655463,
+        0.028790389395194696
+      ],
+      "latency_ms": 32.14,
+      "operative_evidence": [
+        {
+          "record_id": "02024R1689-20260727:art_9:en",
+          "legal_id": "02024R1689-20260727:art_9",
+          "provision_id": "art_9",
+          "legal_role": "operative",
+          "score": 0.032018442622950824,
+          "bm25_rank": 4,
+          "semantic_rank": 1,
+          "bm25_score": 14.133734482707393,
+          "semantic_score": 0.66668975
+        },
+        {
+          "record_id": "02024R1689-20260727:art_17:en",
+          "legal_id": "02024R1689-20260727:art_17",
+          "provision_id": "art_17",
+          "legal_role": "operative",
+          "score": 0.031544957774465976,
+          "bm25_rank": 1,
+          "semantic_rank": 6,
+          "bm25_score": 14.6869831873961,
+          "semantic_score": 0.603961
+        },
+        {
+          "record_id": "02024R1689-20260727:art_17_1:en",
+          "legal_id": "02024R1689-20260727:art_17_1",
+          "provision_id": "art_17_1",
+          "legal_role": "operative",
+          "score": 0.031054405392392875,
+          "bm25_rank": 2,
+          "semantic_rank": 7,
+          "bm25_score": 14.621883201839232,
+          "semantic_score": 0.6032329
+        },
+        {
+          "record_id": "02024R1689-20260727:art_9_6:en",
+          "legal_id": "02024R1689-20260727:art_9_6",
+          "provision_id": "art_9_6",
+          "legal_role": "operative",
+          "score": 0.028991596638655463,
+          "bm25_rank": 8,
+          "semantic_rank": 10,
+          "bm25_score": 13.175682631189083,
+          "semantic_score": 0.58628964
+        },
+        {
+          "record_id": "02024R1689-20260727:art_9_10:en",
+          "legal_id": "02024R1689-20260727:art_9_10",
+          "provision_id": "art_9_10",
+          "legal_role": "operative",
+          "score": 0.028790389395194696,
+          "bm25_rank": 11,
+          "semantic_rank": 8,
+          "bm25_score": 12.893743796476029,
+          "semantic_score": 0.5952468
+        }
+      ],
+      "interpretative_context": [
+        {
+          "record_id": "32024R1689:rct_65:en",
+          "legal_id": "32024R1689:rct_65",
+          "provision_id": "rct_65",
+          "legal_role": "interpretative",
+          "score": 0.032266458495966696,
+          "bm25_rank": 3,
+          "semantic_rank": 1,
+          "bm25_score": 12.701891426899651,
+          "semantic_score": 0.6371343
+        },
+        {
+          "record_id": "32024R1689:rct_81:en",
+          "legal_id": "32024R1689:rct_81",
+          "provision_id": "rct_81",
+          "legal_role": "interpretative",
+          "score": 0.03177805800756621,
+          "bm25_rank": 1,
+          "semantic_rank": 5,
+          "bm25_score": 14.276804032121229,
+          "semantic_score": 0.5631832
+        },
+        {
+          "record_id": "32026R1744:rct_28:en",
+          "legal_id": "32026R1744:rct_28",
+          "provision_id": "rct_28",
+          "legal_role": "interpretative",
+          "score": 0.03007688828584351,
+          "bm25_rank": 6,
+          "semantic_rank": 7,
+          "bm25_score": 12.047501528545801,
+          "semantic_score": 0.55245316
+        }
+      ]
+    },
+    {
+      "question_id": "Q02",
+      "question": "Which AI practices are prohibited?",
+      "expected": "art_5",
+      "rank": 1,
+      "retrieved": [
+        "art_5_8",
+        "art_5_1a",
+        "art_5_1b",
+        "art_5_1",
+        "art_5"
+      ],
+      "scores": [
+        0.032018442622950824,
+        0.031746031746031744,
+        0.03128054740957967,
+        0.02938045560996381,
+        0.016129032258064516
+      ],
+      "latency_ms": 62.38,
+      "operative_evidence": [
+        {
+          "record_id": "02024R1689-20260727:art_5_8:en",
+          "legal_id": "02024R1689-20260727:art_5_8",
+          "provision_id": "art_5_8",
+          "legal_role": "operative",
+          "score": 0.032018442622950824,
+          "bm25_rank": 1,
+          "semantic_rank": 4,
+          "bm25_score": 11.721799410052727,
+          "semantic_score": 0.614944
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5_1a:en",
+          "legal_id": "02024R1689-20260727:art_5_1a",
+          "provision_id": "art_5_1a",
+          "legal_role": "operative",
+          "score": 0.031746031746031744,
+          "bm25_rank": 3,
+          "semantic_rank": 3,
+          "bm25_score": 9.798418780078109,
+          "semantic_score": 0.64478123
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5_1b:en",
+          "legal_id": "02024R1689-20260727:art_5_1b",
+          "provision_id": "art_5_1b",
+          "legal_role": "operative",
+          "score": 0.03128054740957967,
+          "bm25_rank": 2,
+          "semantic_rank": 6,
+          "bm25_score": 10.58538379926204,
+          "semantic_score": 0.57621104
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5_1:en",
+          "legal_id": "02024R1689-20260727:art_5_1",
+          "provision_id": "art_5_1",
+          "legal_role": "operative",
+          "score": 0.02938045560996381,
+          "bm25_rank": 17,
+          "semantic_rank": 1,
+          "bm25_score": 6.303097982468567,
+          "semantic_score": 0.72689724
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5:en",
+          "legal_id": "02024R1689-20260727:art_5",
+          "provision_id": "art_5",
+          "legal_role": "operative",
+          "score": 0.016129032258064516,
+          "bm25_rank": null,
+          "semantic_rank": 2,
+          "bm25_score": null,
+          "semantic_score": 0.67313623
+        }
+      ],
+      "interpretative_context": [
+        {
+          "record_id": "32024R1689:rct_29:en",
+          "legal_id": "32024R1689:rct_29",
+          "provision_id": "rct_29",
+          "legal_role": "interpretative",
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "semantic_rank": 1,
+          "bm25_score": 11.219180418582745,
+          "semantic_score": 0.6080198
+        },
+        {
+          "record_id": "32024R1689:rct_28:en",
+          "legal_id": "32024R1689:rct_28",
+          "provision_id": "rct_28",
+          "legal_role": "interpretative",
+          "score": 0.03125763125763126,
+          "bm25_rank": 3,
+          "semantic_rank": 5,
+          "bm25_score": 10.81639300628368,
+          "semantic_score": 0.58175623
+        },
+        {
+          "record_id": "32026R1744:rct_10:en",
+          "legal_id": "32026R1744:rct_10",
+          "provision_id": "rct_10",
+          "legal_role": "interpretative",
+          "score": 0.029709507042253523,
+          "bm25_rank": 11,
+          "semantic_rank": 4,
+          "bm25_score": 6.062357558005578,
+          "semantic_score": 0.5869425
+        }
+      ]
+    },
+    {
+      "question_id": "Q03",
+      "question": "What are the human oversight requirements?",
+      "expected": "art_14",
+      "rank": 1,
+      "retrieved": [
+        "art_14",
+        "art_14_2",
+        "art_14_1",
+        "art_26_2",
+        "art_14_3"
+      ],
+      "scores": [
+        0.032266458495966696,
+        0.032266458495966696,
+        0.031754032258064516,
+        0.03128054740957967,
+        0.030776515151515152
+      ],
+      "latency_ms": 22.42,
+      "operative_evidence": [
+        {
+          "record_id": "02024R1689-20260727:art_14:en",
+          "legal_id": "02024R1689-20260727:art_14",
+          "provision_id": "art_14",
+          "legal_role": "operative",
+          "score": 0.032266458495966696,
+          "bm25_rank": 3,
+          "semantic_rank": 1,
+          "bm25_score": 12.954740995733296,
+          "semantic_score": 0.66930735
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14_2:en",
+          "legal_id": "02024R1689-20260727:art_14_2",
+          "provision_id": "art_14_2",
+          "legal_role": "operative",
+          "score": 0.032266458495966696,
+          "bm25_rank": 1,
+          "semantic_rank": 3,
+          "bm25_score": 15.122195336931405,
+          "semantic_score": 0.66133416
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14_1:en",
+          "legal_id": "02024R1689-20260727:art_14_1",
+          "provision_id": "art_14_1",
+          "legal_role": "operative",
+          "score": 0.031754032258064516,
+          "bm25_rank": 2,
+          "semantic_rank": 4,
+          "bm25_score": 13.346267199052132,
+          "semantic_score": 0.6451287
+        },
+        {
+          "record_id": "02024R1689-20260727:art_26_2:en",
+          "legal_id": "02024R1689-20260727:art_26_2",
+          "provision_id": "art_26_2",
+          "legal_role": "operative",
+          "score": 0.03128054740957967,
+          "bm25_rank": 6,
+          "semantic_rank": 2,
+          "bm25_score": 12.290051342758584,
+          "semantic_score": 0.66278464
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14_3:en",
+          "legal_id": "02024R1689-20260727:art_14_3",
+          "provision_id": "art_14_3",
+          "legal_role": "operative",
+          "score": 0.030776515151515152,
+          "bm25_rank": 4,
+          "semantic_rank": 6,
+          "bm25_score": 12.899012257622214,
+          "semantic_score": 0.6207227
+        }
+      ],
+      "interpretative_context": [
+        {
+          "record_id": "32024R1689:rct_73:en",
+          "legal_id": "32024R1689:rct_73",
+          "provision_id": "rct_73",
+          "legal_role": "interpretative",
+          "score": 0.03252247488101534,
+          "bm25_rank": 2,
+          "semantic_rank": 1,
+          "bm25_score": 13.609771202617914,
+          "semantic_score": 0.66869545
+        },
+        {
+          "record_id": "32024R1689:rct_66:en",
+          "legal_id": "32024R1689:rct_66",
+          "provision_id": "rct_66",
+          "legal_role": "interpretative",
+          "score": 0.032266458495966696,
+          "bm25_rank": 1,
+          "semantic_rank": 3,
+          "bm25_score": 14.189057067422361,
+          "semantic_score": 0.55476046
+        },
+        {
+          "record_id": "32024R1689:rct_27:en",
+          "legal_id": "32024R1689:rct_27",
+          "provision_id": "rct_27",
+          "legal_role": "interpretative",
+          "score": 0.03200204813108039,
+          "bm25_rank": 3,
+          "semantic_rank": 2,
+          "bm25_score": 11.674826184375036,
+          "semantic_score": 0.58428526
+        }
+      ]
+    },
+    {
+      "question_id": "Q04",
+      "question": "What are the transparency obligations for deepfakes?",
+      "expected": "art_50",
+      "rank": 1,
+      "retrieved": [
+        "art_50_4",
+        "art_50",
+        "art_50_1",
+        "art_50_3",
+        "art_50_2"
+      ],
+      "scores": [
+        0.03252247488101534,
+        0.031754032258064516,
+        0.031024531024531024,
+        0.030309988518943745,
+        0.02946912242686891
+      ],
+      "latency_ms": 23.11,
+      "operative_evidence": [
+        {
+          "record_id": "02024R1689-20260727:art_50_4:en",
+          "legal_id": "02024R1689-20260727:art_50_4",
+          "provision_id": "art_50_4",
+          "legal_role": "operative",
+          "score": 0.03252247488101534,
+          "bm25_rank": 2,
+          "semantic_rank": 1,
+          "bm25_score": 11.570931802789095,
+          "semantic_score": 0.6104526
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50:en",
+          "legal_id": "02024R1689-20260727:art_50",
+          "provision_id": "art_50",
+          "legal_role": "operative",
+          "score": 0.031754032258064516,
+          "bm25_rank": 4,
+          "semantic_rank": 2,
+          "bm25_score": 10.805434255967828,
+          "semantic_score": 0.5285158
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50_1:en",
+          "legal_id": "02024R1689-20260727:art_50_1",
+          "provision_id": "art_50_1",
+          "legal_role": "operative",
+          "score": 0.031024531024531024,
+          "bm25_rank": 3,
+          "semantic_rank": 6,
+          "bm25_score": 10.88509003642346,
+          "semantic_score": 0.4880817
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50_3:en",
+          "legal_id": "02024R1689-20260727:art_50_3",
+          "provision_id": "art_50_3",
+          "legal_role": "operative",
+          "score": 0.030309988518943745,
+          "bm25_rank": 5,
+          "semantic_rank": 7,
+          "bm25_score": 10.709229213405264,
+          "semantic_score": 0.47937733
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50_2:en",
+          "legal_id": "02024R1689-20260727:art_50_2",
+          "provision_id": "art_50_2",
+          "legal_role": "operative",
+          "score": 0.02946912242686891,
+          "bm25_rank": 11,
+          "semantic_rank": 5,
+          "bm25_score": 10.022408619620329,
+          "semantic_score": 0.50144756
+        }
+      ],
+      "interpretative_context": [
+        {
+          "record_id": "32024R1689:rct_72:en",
+          "legal_id": "32024R1689:rct_72",
+          "provision_id": "rct_72",
+          "legal_role": "interpretative",
+          "score": 0.0315136476426799,
+          "bm25_rank": 5,
+          "semantic_rank": 2,
+          "bm25_score": 9.899251145041111,
+          "semantic_score": 0.50672686
+        },
+        {
+          "record_id": "32024R1689:rct_104:en",
+          "legal_id": "32024R1689:rct_104",
+          "provision_id": "rct_104",
+          "legal_role": "interpretative",
+          "score": 0.03125763125763126,
+          "bm25_rank": 3,
+          "semantic_rank": 5,
+          "bm25_score": 10.4845722568187,
+          "semantic_score": 0.4739589
+        },
+        {
+          "record_id": "32024R1689:rct_132:en",
+          "legal_id": "32024R1689:rct_132",
+          "provision_id": "rct_132",
+          "legal_role": "interpretative",
+          "score": 0.030798389007344232,
+          "bm25_rank": 7,
+          "semantic_rank": 3,
+          "bm25_score": 9.094101196289612,
+          "semantic_score": 0.4830139
+        }
+      ]
+    },
+    {
+      "question_id": "Q05",
+      "question": "When does the AI Act apply?",
+      "expected": "art_113",
+      "rank": null,
+      "retrieved": [
+        "art_2",
+        "art_75",
+        "art_50",
+        "art_111",
+        "art_2_6"
+      ],
+      "scores": [
+        0.03252247488101534,
+        0.029138513513513514,
+        0.026356857985087564,
+        0.01639344262295082,
+        0.016129032258064516
+      ],
+      "latency_ms": 23.61,
+      "operative_evidence": [
+        {
+          "record_id": "02024R1689-20260727:art_2:en",
+          "legal_id": "02024R1689-20260727:art_2",
+          "provision_id": "art_2",
+          "legal_role": "operative",
+          "score": 0.03252247488101534,
+          "bm25_rank": 1,
+          "semantic_rank": 2,
+          "bm25_score": 11.824785996364986,
+          "semantic_score": 0.6834604
+        },
+        {
+          "record_id": "02024R1689-20260727:art_75:en",
+          "legal_id": "02024R1689-20260727:art_75",
+          "provision_id": "art_75",
+          "legal_role": "operative",
+          "score": 0.029138513513513514,
+          "bm25_rank": 14,
+          "semantic_rank": 4,
+          "bm25_score": 9.458983336551281,
+          "semantic_score": 0.6598456
+        },
+        {
+          "record_id": "02024R1689-20260727:art_50:en",
+          "legal_id": "02024R1689-20260727:art_50",
+          "provision_id": "art_50",
+          "legal_role": "operative",
+          "score": 0.026356857985087564,
+          "bm25_rank": 13,
+          "semantic_rank": 19,
+          "bm25_score": 9.738737029925264,
+          "semantic_score": 0.6225738
+        },
+        {
+          "record_id": "02024R1689-20260727:art_111:en",
+          "legal_id": "02024R1689-20260727:art_111",
+          "provision_id": "art_111",
+          "legal_role": "operative",
+          "score": 0.01639344262295082,
+          "bm25_rank": null,
+          "semantic_rank": 1,
+          "bm25_score": null,
+          "semantic_score": 0.68597126
+        },
+        {
+          "record_id": "02024R1689-20260727:art_2_6:en",
+          "legal_id": "02024R1689-20260727:art_2_6",
+          "provision_id": "art_2_6",
+          "legal_role": "operative",
+          "score": 0.016129032258064516,
+          "bm25_rank": 2,
+          "semantic_rank": null,
+          "bm25_score": 11.516428280492747,
+          "semantic_score": null
+        }
+      ],
+      "interpretative_context": [
+        {
+          "record_id": "32024R1689:rct_179:en",
+          "legal_id": "32024R1689:rct_179",
+          "provision_id": "rct_179",
+          "legal_role": "interpretative",
+          "score": 0.03047794966520434,
+          "bm25_rank": 11,
+          "semantic_rank": 1,
+          "bm25_score": 8.642673897388251,
+          "semantic_score": 0.67160875
+        },
+        {
+          "record_id": "32026R1744:rct_34:en",
+          "legal_id": "32026R1744:rct_34",
+          "provision_id": "rct_34",
+          "legal_role": "interpretative",
+          "score": 0.029437229437229435,
+          "bm25_rank": 6,
+          "semantic_rank": 10,
+          "bm25_score": 9.043548220780309,
+          "semantic_score": 0.6101569
+        },
+        {
+          "record_id": "32024R1689:rct_64:en",
+          "legal_id": "32024R1689:rct_64",
+          "provision_id": "rct_64",
+          "legal_role": "interpretative",
+          "score": 0.029051670471052088,
+          "bm25_rank": 1,
+          "semantic_rank": 19,
+          "bm25_score": 11.495127005259674,
+          "semantic_score": 0.59484863
+        }
+      ]
+    },
+    {
+      "question_id": "Q06",
+      "question": "Can a person intervene and stop an automated system?",
+      "expected": "art_14",
+      "rank": 1,
+      "retrieved": [
+        "art_14_4",
+        "art_3",
+        "art_14",
+        "art_5",
+        "art_86"
+      ],
+      "scores": [
+        0.03278688524590164,
+        0.031754032258064516,
+        0.031024531024531024,
+        0.02964426877470356,
+        0.029211087420042643
+      ],
+      "latency_ms": 22.56,
+      "operative_evidence": [
+        {
+          "record_id": "02024R1689-20260727:art_14_4:en",
+          "legal_id": "02024R1689-20260727:art_14_4",
+          "provision_id": "art_14_4",
+          "legal_role": "operative",
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "semantic_rank": 1,
+          "bm25_score": 15.808353677326732,
+          "semantic_score": 0.60120785
+        },
+        {
+          "record_id": "02024R1689-20260727:art_3:en",
+          "legal_id": "02024R1689-20260727:art_3",
+          "provision_id": "art_3",
+          "legal_role": "operative",
+          "score": 0.031754032258064516,
+          "bm25_rank": 2,
+          "semantic_rank": 4,
+          "bm25_score": 12.642005042353873,
+          "semantic_score": 0.5720858
+        },
+        {
+          "record_id": "02024R1689-20260727:art_14:en",
+          "legal_id": "02024R1689-20260727:art_14",
+          "provision_id": "art_14",
+          "legal_role": "operative",
+          "score": 0.031024531024531024,
+          "bm25_rank": 3,
+          "semantic_rank": 6,
+          "bm25_score": 12.56873299534311,
+          "semantic_score": 0.5594825
+        },
+        {
+          "record_id": "02024R1689-20260727:art_5:en",
+          "legal_id": "02024R1689-20260727:art_5",
+          "provision_id": "art_5",
+          "legal_role": "operative",
+          "score": 0.02964426877470356,
+          "bm25_rank": 6,
+          "semantic_rank": 9,
+          "bm25_score": 10.887914874470894,
+          "semantic_score": 0.5562074
+        },
+        {
+          "record_id": "02024R1689-20260727:art_86:en",
+          "legal_id": "02024R1689-20260727:art_86",
+          "provision_id": "art_86",
+          "legal_role": "operative",
+          "score": 0.029211087420042643,
+          "bm25_rank": 10,
+          "semantic_rank": 7,
+          "bm25_score": 9.937728239216858,
+          "semantic_score": 0.5587168
+        }
+      ],
+      "interpretative_context": [
+        {
+          "record_id": "32024R1689:rct_73:en",
+          "legal_id": "32024R1689:rct_73",
+          "provision_id": "rct_73",
+          "legal_role": "interpretative",
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "semantic_rank": 1,
+          "bm25_score": 18.067522741033144,
+          "semantic_score": 0.6163516
+        },
+        {
+          "record_id": "32024R1689:rct_29:en",
+          "legal_id": "32024R1689:rct_29",
+          "provision_id": "rct_29",
+          "legal_role": "interpretative",
+          "score": 0.031754032258064516,
+          "bm25_rank": 4,
+          "semantic_rank": 2,
+          "bm25_score": 11.0628748676733,
+          "semantic_score": 0.61042833
+        },
+        {
+          "record_id": "32024R1689:rct_35:en",
+          "legal_id": "32024R1689:rct_35",
+          "provision_id": "rct_35",
+          "legal_role": "interpretative",
+          "score": 0.030309988518943745,
+          "bm25_rank": 7,
+          "semantic_rank": 5,
+          "bm25_score": 10.48118358334328,
+          "semantic_score": 0.57851166
+        }
+      ]
+    }
+  ]
+}

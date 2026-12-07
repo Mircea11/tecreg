@@ -82,3 +82,38 @@ annex subdivision.
 
 Preserve the 671-record baseline, its Qdrant collection and
 all historical experimental results.
+
+## Development checkpoint — Extended legal retrieval
+
+### Corpus extension
+
+- 119 consolidated articles.
+- 552 numbered legal paragraphs.
+- 14 consolidated annexes.
+- 180 original regulation recitals.
+- 47 amending regulation recitals.
+- 912 records per language; 1824 bilingual records.
+- 100% bilingual identifier alignment.
+- 671 existing embeddings reused; 241 newly generated.
+- All new embedding inputs fit the model token limit.
+- Original corpus and vector collection preserved.
+
+### Experimental results
+
+| Run | Method | Records | Hit@1 | Hit@5 | MRR@5 |
+|---|---|---:|---:|---:|---:|
+| B005 | Extended hybrid | 912 | 66.67% | 83.33% | 0.7500 |
+| B006 | Legal-role hybrid | 912 | 83.33% | 83.33% | 0.8333 |
+
+B006 separates operative legal provisions from interpretative
+recitals: five operative results and up to three recitals.
+
+Median retrieval latency:
+- B005: 15.13 ms.
+- B006: 23.36 ms.
+
+Legal-role separation restored article-level retrieval performance.
+Article 113 remains a persistent retrieval failure.
+Paragraph-level relevance and answer accuracy remain unvalidated.
+
+Next: temporal query interpretation and expanded evaluation.
