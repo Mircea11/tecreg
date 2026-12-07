@@ -26,7 +26,7 @@ ANNEX = re.compile(r"\b(?:annex|annexe)\s+([IVXLCDM]+)\b", re.I)
 
 # Distinguish a request for a definition from a request for obligations.
 DEFINITION = re.compile(
-    r"^\s*(?:define\b|definition of\b|what does .+ mean\s*\??$|"
+    r"^\s*(?:define\b|definition of\b|where .+ defin(?:e|ed)\b|how .+ defin(?:e|ed)\b|what does .+ mean\s*\??$|"
     r"what is (?:an? |the (?:meaning|definition|term)\b)|"
     r"définition de\b|définir\b|que signifie\b|qu.est.ce que\b)", re.I
 )
@@ -38,7 +38,7 @@ OBLIGATION = re.compile(
 # Recognise legal timing concepts rather than treating every 'when' as a date.
 TEMPORAL = re.compile(
     r"\b(?:from what date|as of when|by what date|deadline|entry into force|"
-    r"transitional|application date|effective date|à partir de quand|"
+    r"transitional|application date|effective date|applicable on|already applicable|à partir de quand|"
     r"entrée en vigueur|date d.application|délai|transitoire)\b|"
     r"\b(?:when|quand)\b.*\b(?:apply|applies|applicable|comply|compliance|"
     r"enter(?:s)? into force|take(?:s)? effect|due|en vigueur|applicable|applique)\b", re.I
@@ -59,10 +59,11 @@ def interpret(question):
         number = '1' if article.casefold() == 'premier' else canonical_number(article)
         refs.append('art_' + number + ('_' + canonical_number(paragraph) if paragraph else ''))
     refs.extend('anx_' + m.group(1).upper() for m in ANNEX.finditer(text))
-    if refs:
-        return 'reference', list(dict.fromkeys(refs))
+    refs = list(dict.fromkeys(refs))
     if TEMPORAL.search(text):
-        return 'temporal', []
+        return 'temporal', refs
+    if refs:
+        return 'reference', refs
     if DEFINITION.search(text) and not OBLIGATION.search(text):
         return 'definition', []
     return 'topical', []
@@ -86,11 +87,19 @@ def search(client, question, records, index, collection, groups):
     route, refs = interpret(question)
     if route in {'empty', 'clarify'}:
         return route, {'operative': [], 'interpretative': []}
+    # Explicit references are mandatory, not an exclusive search constraint.
+    matches = [item for key in refs for item in groups['operative'] if item['provision_id'] == key]
+    if refs and len(matches) != len(refs):
+        return 'reference_not_found', {'operative': [], 'interpretative': []}
+    # Only a bare reference or an unqualified request to reproduce a provision
+    # requires no supplementary search. All other referenced questions retain context.
+    remainder = ANNEX.sub('', ARTICLE_REFERENCE.sub('', question)).strip(' ?.,:;')
+    if route == 'reference' and (not remainder or re.fullmatch(
+            r'(?:what does\s+require|what does\s+say|what is covered by|which ai systems are covered by|show(?: me)?|quote|give(?: me)?(?: the text of)?|explain|summari[sz]e)',
+            remainder, re.I)):
+        return route, {'operative': matches, 'interpretative': [], 'mandatory': matches}
     if route == 'reference':
-        matches = [r for key in refs for r in groups['operative'] if r['provision_id'] == key]
-        if len(matches) != len(refs):
-            return 'reference_not_found', {'operative': [], 'interpretative': []}
-        return route, {'operative': matches, 'interpretative': []}
+        route = 'reference_context'
     found = role.role_aware_search(client, question, records, index, collection, groups)
     pattern = TEMP_TITLE if route == 'temporal' else DEF_TITLE if route == 'definition' else None
     if pattern:
@@ -105,6 +114,9 @@ def search(client, question, records, index, collection, groups):
             targeted = fuse_rankings(lex, dense, top_k=2, k=60)
             # Reserve at most two places for heading-based candidates.
             found['operative'] = merge_candidates(targeted, found['operative'])
+    # Preserve references separately; avoid dropping them when the rank budget is full.
+    found['mandatory'] = matches
+    found['operative'] = merge_candidates(found['operative'], matches, limit=5 + len(matches))
     return route, found
 
 
@@ -222,6 +234,8 @@ def self_test():
     for question, route, ids in cases:
         actual = interpret(question)
         assert actual == (route, ids), (question, actual, (route, ids))
+    assert interpret('When does Article 20 apply?') == ('temporal', ['art_20'])
+    assert interpret('Where does the law define importer and distributor?') == ('definition', [])
     # Verify stable priority and deduplication independently of search services.
     a, b, c = ({'record_id': x} for x in ('A', 'B', 'C'))
     assert merge_candidates([a, b], [c, a, b]) == [a, b, c]

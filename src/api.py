@@ -25,7 +25,7 @@ async def lifespan(app):
         app.state.lock = Lock()
         yield
 
-app = FastAPI(title='TECREG', version='0.2.0', lifespan=lifespan)
+app = FastAPI(title='TECREG', version='0.3.1', lifespan=lifespan)
 
 # Serve only the explicit public frontend files, never the repository root or data directory.
 @app.get('/', include_in_schema=False)
@@ -49,9 +49,11 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     generate: bool = True
 
+# The benchmark checks diagnostics_schema before capturing; a stale server
+# must not be registered as the new experimental configuration.
 @app.get('/api/health')
 def health():
-    return {'status': 'ready', 'mode': 'legal_evidence_and_explanation', 'language': 'en'}
+    return {'status': 'ready', 'mode': 'legal_evidence_and_explanation', 'language': 'en', 'ask_revision': 'controlled-evidence-20261207', 'diagnostics_schema': 1}
 
 # Retrieve evidence and optionally generate a separately labelled explanation.
 @app.post('/api/ask')
