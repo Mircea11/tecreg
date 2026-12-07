@@ -1,0 +1,219 @@
+{
+  "corpus_sha256": "cba5c6b49a82721ac22f61c4f99a7291dda7df0a2a16200a2ca4e996e84a7000",
+  "run": {
+    "run_id": "B008",
+    "corpus_id": "cba5c6b49a82721ac22f61c4f99a7291dda7df0a2a16200a2ca4e996e84a7000",
+    "method": "Legal intent + role-aware hybrid",
+    "configuration": {
+      "rrf_k": 60,
+      "top_k": 5,
+      "weights": [
+        1,
+        1
+      ],
+      "context_k": 3,
+      "collection": "tecreg_ai_act_en_bge_m3_cba5c6b49a82_06167447",
+      "git_commit": "a2229c93d47e64a67d2de14c4a3d3eecef364096",
+      "baseline_run": "B006",
+      "exact_search": true,
+      "script_sha256": "223675afe3b437a491dc7b7b8794720ede95eb2ac88cab5c4cd1225866732c12",
+      "source_report": "data/processed/evaluation/legal_intent_B008_912_cba5c6b49a82.json",
+      "benchmark_type": "development; intent policy informed by prior failures",
+      "model_identity": {
+        "model": "tecreg-bge-m3",
+        "dimension": 1024,
+        "fingerprint": "06167447e8b97b1519cc53a885f1c60e652382e193ea5714324625fed7667275",
+        "files_sha256": {
+          "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+          "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+          "pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+          "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+          "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4"
+        },
+        "input_format": "article_number + title + text (space separated)",
+        "max_model_len": 8192
+      },
+      "experiment_date": "2026-12-07T10:35:13.596074+00:00",
+      "relevance_level": "article",
+      "lexical_idf_scope": "complete corpus",
+      "hybrid_script_sha256": "b66eb2095b84896414a8280ea63660ecd32bf78c4d0fc3e230f13d7019e61a13",
+      "semantic_script_sha256": "e16c95a1debb62083d7bfda278f72644c0f6c9c868d2d1f97a44480ebfce05e3",
+      "retrieval_script_sha256": "427ce74d34065fdea495681488e29c42ddf95c93c5b5c71b2d5b5cba43f5af26",
+      "candidates_per_method_per_role": 20,
+      "role_script_sha256": "ea67d57af321b889abf7292a16257692b7739b9e839962f63891e1d7c531174a",
+      "legal_numbering_sha256": "d273675dfe9a9662391ecc811d27266605eb4345f1c45af401612dd110254835",
+      "intent_policy": "complete reference tokens; narrow definitions and timing; reserve up to two heading candidates"
+    },
+    "metrics": {
+      "questions": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "median_latency_ms": 31.73
+    }
+  },
+  "results": [
+    {
+      "question_id": "Q01",
+      "question": "What are the requirements for a risk management system?",
+      "expected": "art_9",
+      "rank": 1,
+      "route": "topical",
+      "retrieved": [
+        "art_9",
+        "art_17",
+        "art_17_1",
+        "art_9_6",
+        "art_9_10"
+      ],
+      "operative_evidence": [
+        "02024R1689-20260727:art_9",
+        "02024R1689-20260727:art_17",
+        "02024R1689-20260727:art_17_1",
+        "02024R1689-20260727:art_9_6",
+        "02024R1689-20260727:art_9_10"
+      ],
+      "interpretative_context": [
+        "32024R1689:rct_65",
+        "32024R1689:rct_81",
+        "32026R1744:rct_28"
+      ],
+      "latency_ms": 29.68
+    },
+    {
+      "question_id": "Q02",
+      "question": "Which AI practices are prohibited?",
+      "expected": "art_5",
+      "rank": 1,
+      "route": "topical",
+      "retrieved": [
+        "art_5_8",
+        "art_5_1a",
+        "art_5_1b",
+        "art_5_1",
+        "art_5"
+      ],
+      "operative_evidence": [
+        "02024R1689-20260727:art_5_8",
+        "02024R1689-20260727:art_5_1a",
+        "02024R1689-20260727:art_5_1b",
+        "02024R1689-20260727:art_5_1",
+        "02024R1689-20260727:art_5"
+      ],
+      "interpretative_context": [
+        "32024R1689:rct_29",
+        "32024R1689:rct_28",
+        "32026R1744:rct_10"
+      ],
+      "latency_ms": 67.5
+    },
+    {
+      "question_id": "Q03",
+      "question": "What are the human oversight requirements?",
+      "expected": "art_14",
+      "rank": 1,
+      "route": "topical",
+      "retrieved": [
+        "art_14",
+        "art_14_2",
+        "art_14_1",
+        "art_26_2",
+        "art_14_3"
+      ],
+      "operative_evidence": [
+        "02024R1689-20260727:art_14",
+        "02024R1689-20260727:art_14_2",
+        "02024R1689-20260727:art_14_1",
+        "02024R1689-20260727:art_26_2",
+        "02024R1689-20260727:art_14_3"
+      ],
+      "interpretative_context": [
+        "32024R1689:rct_73",
+        "32024R1689:rct_66",
+        "32024R1689:rct_27"
+      ],
+      "latency_ms": 27.74
+    },
+    {
+      "question_id": "Q04",
+      "question": "What are the transparency obligations for deepfakes?",
+      "expected": "art_50",
+      "rank": 1,
+      "route": "topical",
+      "retrieved": [
+        "art_50_4",
+        "art_50",
+        "art_50_1",
+        "art_50_3",
+        "art_50_2"
+      ],
+      "operative_evidence": [
+        "02024R1689-20260727:art_50_4",
+        "02024R1689-20260727:art_50",
+        "02024R1689-20260727:art_50_1",
+        "02024R1689-20260727:art_50_3",
+        "02024R1689-20260727:art_50_2"
+      ],
+      "interpretative_context": [
+        "32024R1689:rct_72",
+        "32024R1689:rct_104",
+        "32024R1689:rct_132"
+      ],
+      "latency_ms": 33.75
+    },
+    {
+      "question_id": "Q05",
+      "question": "When does the AI Act apply?",
+      "expected": "art_113",
+      "rank": 1,
+      "route": "temporal",
+      "retrieved": [
+        "art_113",
+        "art_80",
+        "art_2",
+        "art_75",
+        "art_50"
+      ],
+      "operative_evidence": [
+        "02024R1689-20260727:art_113",
+        "02024R1689-20260727:art_80",
+        "02024R1689-20260727:art_2",
+        "02024R1689-20260727:art_75",
+        "02024R1689-20260727:art_50"
+      ],
+      "interpretative_context": [
+        "32024R1689:rct_179",
+        "32026R1744:rct_34",
+        "32024R1689:rct_64"
+      ],
+      "latency_ms": 51.74
+    },
+    {
+      "question_id": "Q06",
+      "question": "Can a person intervene and stop an automated system?",
+      "expected": "art_14",
+      "rank": 1,
+      "route": "topical",
+      "retrieved": [
+        "art_14_4",
+        "art_3",
+        "art_14",
+        "art_5",
+        "art_86"
+      ],
+      "operative_evidence": [
+        "02024R1689-20260727:art_14_4",
+        "02024R1689-20260727:art_3",
+        "02024R1689-20260727:art_14",
+        "02024R1689-20260727:art_5",
+        "02024R1689-20260727:art_86"
+      ],
+      "interpretative_context": [
+        "32024R1689:rct_73",
+        "32024R1689:rct_29",
+        "32024R1689:rct_35"
+      ],
+      "latency_ms": 29.7
+    }
+  ]
+}

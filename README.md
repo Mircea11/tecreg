@@ -117,3 +117,50 @@ Article 113 remains a persistent retrieval failure.
 Paragraph-level relevance and answer accuracy remain unvalidated.
 
 Next: temporal query interpretation and expanded evaluation.
+
+## Development checkpoint — Functional RAG web application
+### 7 December 2026
+
+Implemented and tested on the Z4 workstation:
+
+- Legal query interpretation and explicit reference lookup.
+- Temporal applicability retrieval.
+- Corrected legal numbering and definition recognition.
+- Grounded legal evidence selection using Qwen.
+- Optional natural-language answer generation.
+- Citation identifier and quotation validation.
+- FastAPI application server.
+- Browser-based three-pane Ask workspace.
+- Separate legal evidence and generated explanation.
+- Evidence-only operating mode.
+- Abstention for an unrelated test question.
+
+### Retrieval evaluation
+
+| Run | Method | Records | Hit@1 | Hit@5 | MRR@5 |
+|---|---|---:|---:|---:|---:|
+| B007 | Legal query interpretation | 912 | 50% | 100% | 0.7500 |
+| B008 | Corrected query interpretation | 912 | 100% | 100% | 1.0000 |
+
+B007 introduced overly broad definition detection and incorrect
+reference suffix recognition. Both defects were corrected in B008.
+
+Results concern six development questions evaluated at article level.
+They do not establish overall legal answer accuracy.
+
+### Known application limitations
+
+- Generated answers may omit relevant legal requirements.
+- Valid citation identifiers do not guarantee semantic support.
+- Long provisions and annexes may be incompletely represented.
+- Some generated answers fail structured-output validation.
+- Question management and homepage usability require improvement.
+- Assess, Monitor and Lab are not yet integrated.
+- Public interactive deployment remains pending.
+
+### Revised delivery target
+
+Wednesday 9 December: functional application and code freeze.
+Thursday 10 December: deployment and presentation preparation.
+Friday 11 December: preliminary class presentation.
+

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tecReg — Ask workspace</title><link rel="stylesheet" href="style.css">
+<style>
+.workspace{max-width:var(--max-width);margin:auto;padding:24px}.workspace h1{margin:0 0 6px;font-size:30px}.workspace p{color:var(--muted)}
+.workspace-grid{display:grid;grid-template-columns:minmax(230px,0.8fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:14px;align-items:start}
+.pane{min-width:0;background:var(--panel-bg);border:1px solid var(--border);border-radius:var(--radius-medium);padding:18px;overflow-wrap:anywhere}.pane h2{margin:5px 0 15px;font-size:20px}.pane h3{font-size:14px;color:var(--blue-light)}
+textarea{width:100%;min-height:145px;resize:vertical;background:var(--card-bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:700}button:disabled{opacity:.55;cursor:wait}.option{display:block;margin:12px 0;color:var(--muted)}
+.source,.point{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:8px;padding:12px;margin:10px 0;white-space:pre-wrap}.source a,.point a{color:var(--blue-light);text-decoration:underline}.source:target{outline:2px solid var(--blue)}.source small{display:block;color:var(--muted);margin:5px 0}.notice{font-size:13px;color:var(--amber)!important}.status{min-height:24px;color:var(--cyan)!important}.nav-links{flex-wrap:wrap;gap:20px}.workspace .examples{font-size:13px}.examples button{display:block;background:transparent;color:var(--blue-light);text-align:left;padding:5px 0;font-weight:400}.pane label{font-size:14px}
+@media(max-width:1000px){.workspace-grid{grid-template-columns:1fr 1fr}.pane:first-child{grid-column:1/-1}}@media(max-width:650px){.workspace-grid{grid-template-columns:1fr}.pane:first-child{grid-column:auto}.workspace{padding:12px}}
+</style></head>
+<body><header class="site-header"><nav class="top-nav"><a class="brand" href="./"><span class="brand-tec">tec</span><span class="brand-reg">Reg</span></a><span class="brand-subtitle">EU Technology Regulation Observatory</span><div class="nav-links"><a href="./">Home</a><a href="workspace.html" class="active">Ask</a><a href="docs">API</a></div></nav></header>
+<main class="workspace"><div class="row-kicker">AI Act · Working legislative snapshot</div><h1>Ask — legal evidence workspace</h1><p>English evidence and model-generated explanations. Consolidated snapshot: 27 July 2026. Assess, Monitor and Lab are not yet integrated.</p>
+<div class="workspace-grid"><section class="pane"><div class="row-kicker">01 / Input</div><h2>Question</h2><form id="ask-form"><label for="question">Enter a legal question</label><textarea id="question" maxlength="2000" required placeholder="What does Article 14(4) require?"></textarea><label class="option"><input type="checkbox" id="generate" checked> Generate an explanation with Qwen</label><button class="primary-button" id="submit" type="submit">Retrieve evidence</button></form><p id="status" class="status" role="status" aria-live="polite">Ready</p><div class="examples"><h3>Example questions</h3><button type="button">What does Article 14(4) require?</button><button type="button">When does the AI Act apply?</button><button type="button">Which AI systems are covered by Annex III?</button></div></section>
+<section class="pane"><div class="row-kicker">02 / Evidence</div><h2>Legal source extracts</h2><p>Operative text and interpretative context are displayed separately.</p><div id="evidence"><p>Submit a question to retrieve sources.</p></div></section>
+<section class="pane"><div class="row-kicker">03 / Output</div><h2>Generated explanation</h2><p class="notice">Generated text is not official legislation or an independently verified legal conclusion. Check the linked sources.</p><div id="answer"><p>No explanation generated yet.</p></div><p id="scope"></p></section></div></main>
+<script>
+'use strict';
+// Render text without injecting model output as HTML; permit only official source links.
+const $ = id => document.getElementById(id);
+function element(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;}
+function sourceLink(url){try{const u=new URL(url);if(u.protocol==='https:'&&u.hostname==='eur-lex.europa.eu'){const a=element('a','Open official source');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}}catch(_){}return element('span','Source link unavailable');}
+function render(data){
+  $('evidence').replaceChildren();$('answer').replaceChildren();$('scope').textContent=data.scope||'';
+  const evidence=Array.isArray(data.evidence)?data.evidence:[];
+  const ids=new Map();
+  evidence.forEach((e,i)=>ids.set(e.evidence_id||`E${i+1}`,e));
+  for(const [role,label] of [['operative','Operative provisions'],['interpretative','Interpretative context']]){
+    const group=[...ids].filter(([,e])=>e.legal_role===role);if(!group.length)continue;
+    $('evidence').append(element('h3',label));for(const [id,e] of group){const card=element('article','','source');card.id='source-'+id;card.append(element('strong',id+' · '+e.legal_id),element('small',e.source_file||''),element('div',e.excerpt),sourceLink(e.url));$('evidence').append(card);}
+  }
+  if(!evidence.length)$('evidence').append(element('p','No validated evidence selected. Refine the question or inspect the source.'));
+  const gen=data.generated_answer;
+  if(gen&&gen.status==='generated'&&Array.isArray(gen.points)){
+    gen.points.forEach(p=>{const card=element('article',p.text,'point');const refs=element('div','Sources: ');for(const id of p.sources||[]){if(ids.has(id)){const a=element('a','['+id+'] ');a.href='#source-'+id;refs.append(a);}}card.append(refs);$('answer').append(card);});
+  }else{const messages={not_generated:'No explanation: insufficient validated evidence.',context_limit:'Evidence exceeds the configured prompt budget. Read the source extracts.',unvalidated_output:'Model output did not pass citation-format checks. Read the source extracts.',generation_unavailable:'The explanation service is unavailable. Legal evidence remains available.'};$('answer').append(element('p',gen?messages[gen.status]||'No validated explanation.':'Evidence-only mode.'));}
+  $('status').textContent='Status: '+data.status+' · route: '+data.route;
+}
+// Submit the question to the same-origin FastAPI server and display its response.
+$('ask-form').addEventListener('submit',async event=>{event.preventDefault();const q=$('question').value.trim();if(!q)return;$('submit').disabled=true;$('status').textContent='Retrieving evidence and preparing requested output…';$('evidence').replaceChildren();$('answer').replaceChildren();$('scope').textContent='';try{const response=await fetch('./api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,generate:$('generate').checked})});if(!response.ok)throw new Error('HTTP '+response.status);render(await response.json());}catch(error){$('status').textContent='Request failed: '+error.message;$('answer').append(element('p','Check whether the local backend and model services are running.'));}finally{$('submit').disabled=false;}});
+document.querySelectorAll('.examples button').forEach(button=>button.addEventListener('click',()=>{$('question').value=button.textContent;$('question').focus();}));
+</script></body></html>
