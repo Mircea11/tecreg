@@ -2,6 +2,8 @@
 from contextlib import asynccontextmanager
 from threading import Lock
 import logging
+import hashlib
+from typing import Literal
 import os
 from pathlib import Path
 
@@ -9,11 +11,14 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from grounded_answer import GroundedAnswer, add_explanation
+from grounded_answer import GroundedAnswer, add_explanation, LLM_MODEL, LLM_URL, CONTEXT_LIMIT, PROMPT_LIMIT
 
 # Initialise the retrieval engine once at application startup.
 ROOT = Path(__file__).resolve().parent.parent
 logger = logging.getLogger(__name__)
+BENCHMARK_ENABLED = os.getenv('TECREG_BENCHMARK_ENABLED') == '1'
+SOURCE_SHA256 = {name: hashlib.sha256((ROOT/'src'/name).read_bytes()).hexdigest()
+                 for name in ('api.py','grounded_answer.py','legal_query_retrieval.py','experiment_store.py')}
 
 @asynccontextmanager
 async def lifespan(app):
@@ -48,12 +53,13 @@ def hero():
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     generate: bool = True
+    benchmark_selector: Literal['llm', 'deterministic'] | None = None
 
 # The benchmark checks diagnostics_schema before capturing; a stale server
 # must not be registered as the new experimental configuration.
 @app.get('/api/health')
 def health():
-    return {'status': 'ready', 'mode': 'legal_evidence_and_explanation', 'language': 'en', 'ask_revision': 'controlled-evidence-20261207', 'diagnostics_schema': 1}
+    return {'status': 'ready', 'mode': 'legal_evidence_and_explanation', 'language': 'en', 'ask_revision': 'paired-selector-20261208', 'diagnostics_schema': 1, 'benchmark_enabled': BENCHMARK_ENABLED, 'llm_model': LLM_MODEL, 'llm_url': LLM_URL, 'context_limit': CONTEXT_LIMIT, 'selector_prompt_limit': PROMPT_LIMIT, 'source_sha256': SOURCE_SHA256}
 
 # Retrieve evidence and optionally generate a separately labelled explanation.
 @app.post('/api/ask')
@@ -61,9 +67,13 @@ def ask(body: Question, request: Request):
     question = body.question.strip()
     if not question:
         raise HTTPException(422, 'Enter a question.')
+    if body.benchmark_selector is not None and not BENCHMARK_ENABLED:
+        raise HTTPException(403, 'Benchmark mode disabled.')
+    mode = body.benchmark_selector or 'llm'
     try:
         with request.app.state.lock:
-            result = request.app.state.engine.answer(question)
+            result = request.app.state.engine.answer(question, selector_mode=mode)
+            result.setdefault('diagnostics', {})['selector_mode'] = mode
             if body.generate:
                 result = add_explanation(request.app.state.client, question, result)
             return result

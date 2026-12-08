@@ -164,3 +164,11 @@ Wednesday 9 December: functional application and code freeze.
 Thursday 10 December: deployment and presentation preparation.
 Friday 11 December: preliminary class presentation.
 
+## 2026-12-08 — Revised MVP scope and future development
+
+- Code freeze Wednesday 9 December; Thursday deployment and presentation preparation; Friday 11 December preliminary class presentation.
+- MVP: Ask, Assess and LAB. Monitor is parked: controlled regulatory-source intake, monitoring, versioning and updates are future development, not an implemented service.
+- Deployment profiles: EliteBook 850 CPU / Qwen2.5-3B; Z4 CUDA / Qwen3.5-9B. Both use a shared application architecture. The Z4 native server was loaded with an 8192-token context on port 8081; a structured recruitment question was answered successfully after disabling thinking in the JSON requests. This is a smoke test, not a legal accuracy benchmark.
+- H051-04/H051-05 compare LLM and deterministic ranked evidence selection under the same Qwen3.5 configuration, corpus and question set. Historical runs are retained; structural citations and HTTP success do not establish legal accuracy. The selector override is for local benchmarking only.
+- Future model study: Qwen3.5 versus Gemma 4 26B-A4B; permanent loading versus dynamic model switching (including unloading other GPU models); compare legal quality, latency, throughput, VRAM/RAM, startup and operational complexity. No Gemma deployment in this MVP.
+- Future technical/economic study for presentation: CPU, workstation GPU, dedicated server and hosted inference alternatives; capital costs, electricity, hosting/API costs, maintenance, human review and cost per completed assessment. Compare capability, time, technical requirements and total cost. No unmeasured savings or performance claims.
