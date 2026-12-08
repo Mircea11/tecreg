@@ -172,3 +172,10 @@ Friday 11 December: preliminary class presentation.
 - H051-04/H051-05 compare LLM and deterministic ranked evidence selection under the same Qwen3.5 configuration, corpus and question set. Historical runs are retained; structural citations and HTTP success do not establish legal accuracy. The selector override is for local benchmarking only.
 - Future model study: Qwen3.5 versus Gemma 4 26B-A4B; permanent loading versus dynamic model switching (including unloading other GPU models); compare legal quality, latency, throughput, VRAM/RAM, startup and operational complexity. No Gemma deployment in this MVP.
 - Future technical/economic study for presentation: CPU, workstation GPU, dedicated server and hosted inference alternatives; capital costs, electricity, hosting/API costs, maintenance, human review and cost per completed assessment. Compare capability, time, technical requirements and total cost. No unmeasured savings or performance claims.
+
+
+## Development checkpoint — 8 December 2026: Assess C05.2/3
+
+- H051-04 and H051-05 completed on Z4 with 51 results each, PostgreSQL registration confirmed in local terminal. Median latency 5.176 s (LLM selector) and 3.889 s (deterministic selector). Structural citation checks 194/194 and 239/239. Semantic review pending; neither speed nor structural citation integrity proves legal correctness.
+- Assess: structured-input classification, preliminary obligation mapping, general snapshot application dates and 11 provisional dimensions; independent of Ask inference. See [Assess scope and limitations](docs/ASSESS_MVP.md).
+- Monitor parked. Next delivery milestones: 9 December code freeze, 10 December deployment/presentation, 11 December preliminary class presentation, 18 December public/company presentation. See [prioritised future development roadmap](docs/FUTURE_DEVELOPMENT.md), including annex subdivision, evidence deduplication, Gemma and infrastructure/economic alternatives.

@@ -1,0 +1,14 @@
+{
+  "intended_purpose": "Analyse and rank job applicants",
+  "in_scope": true,
+  "ai_system": true,
+  "provider": false,
+  "deployer": true,
+  "prohibited_practice": false,
+  "annex_i_product_or_safety_component": false,
+  "annex_iii_match": true,
+  "annex_iii_point": "4(a)",
+  "profiling": true,
+  "article_50_trigger": false,
+  "gpai_model_provider": false
+}
