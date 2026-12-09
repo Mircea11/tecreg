@@ -90,6 +90,13 @@
  .mode-switch{padding:10px 0;border-bottom:1px solid #8794a544}.mode-switch button[aria-pressed="true"]{outline:2px solid #39d6f3}
 .guided-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px}.guided-card>p{flex-basis:100%}.guided-card details,.inline-clarification{flex-basis:100%;width:100%}
 button.review-flag{cursor:pointer;border:0}.guided-card .review-flag{min-width:80px}
+ .stable-question{border:1px solid #8794a544;border-radius:6px;margin:8px 0;padding:10px 12px}
+.stable-question>summary{cursor:pointer;line-height:1.6}
+.stable-question>summary::marker{color:#39d6f3}
+.answer-preview{margin-left:10px;color:#b8c5d4}
+.question-content{padding:12px 0 4px;display:grid;gap:8px}
+.question-content label{font-weight:600}
+.question-content button{justify-self:start}
 </style>
 </head>
 <body>
@@ -260,141 +267,129 @@ function priority(key) {
     if (["controls_input_data","public_body_or_private_public_service"].includes(key)) return fieldValue("deployer") === "true" && (fieldValue("annex_iii_match") === "true" || fieldValue("annex_i_product_or_safety_component") === "true") ? "yellow" : "grey";
     return "yellow";
 }
+// Stable question nodes: never reparent or rebuild them when an answer changes.
+const shortLabels={intended_purpose:"Project purpose",ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Supplier role",deployer:"Professional use",prohibited_practice:"Prohibited uses",annex_i_product_or_safety_component:"Regulated products",annex_iii_match:"Sensitive use cases",article_50_trigger:"Transparency",gpai_model_provider:"AI model supplier",personal_data_processed:"Personal data"};
+let showResolved=false;
+let activeQuestion=null;
 function setMode(full) {
     extensive=full;
     $("fast-mode").setAttribute("aria-pressed",String(!full));
     $("full-mode").setAttribute("aria-pressed",String(full));
-    $("mode-note").textContent=full?"All fields and supporting explanations are available.":"Only unresolved priority questions are shown. You may generate a conditional report at any time.";
-    if(intake && $("critical-fields")) refreshReview();
+    $("mode-note").textContent=full?"All questions are available in their original order.":"Answer the priority questions or leave them unknown. A preliminary report is always available.";
+    if(intake && $("question-progress")) refreshReview();
 }
 $("fast-mode").onclick=()=>setMode(false);
 $("full-mode").onclick=()=>setMode(true);
-function clarifyField(key) {
+function clarifyField(key, fromReport=false) {
     const row=$("row-"+key);
     if(!row)return;
-    const d=row.closest("details");
-    if(d){d.hidden=false;d.open=true;}
-    const inline=row.closest(".inline-clarification");
-    if(inline)inline.hidden=false;
-    row.scrollIntoView({behavior:"smooth",block:"center"});
-    $("field-"+key).focus({preventScroll:true});
+    if(activeQuestion && activeQuestion!==key) {
+        $("row-"+activeQuestion).open=false;
+    }
+    activeQuestion=key;
+    row.hidden=false;
+    row.open=true;
+    if(fromReport) {
+        // Explicit navigation only; no automatic scroll on answers.
+        row.scrollIntoView({block:"center",behavior:"auto"});
+    }
 }
 function refreshReview() {
-    const groups = {red:$("critical-fields"),yellow:$("potential-fields"),green:$("supported-fields"),grey:$("optional-fields")};
-    const counts = {red:0,yellow:0,green:0,grey:0};
-    for (const f of schema) {
-        const row = $("row-" + f.key);
-        const value = fieldValue(f.key);
-        const candidate = intake.proposals[f.key];
-        const p = priority(f.key);
-        const color = value !== "" ? "green" : p === "red" ? "red" : candidate ? "yellow" : p;
-        const badge = $("flag-" + f.key);
-        badge.className = "review-flag flag-" + color;
-        badge.textContent = color === "green" ? "Reported" : color === "red" ? "Critical" : color === "yellow" ? "Check" : "Optional";
-        groups[color].appendChild(row);
-        counts[color]++;
+    let answered=0,critical=0,potential=0;
+    for(const f of schema){
+        const row=$("row-"+f.key),value=fieldValue(f.key),p=priority(f.key);
+        const done=value!=="";
+        const finding=intake.guidance?.findings?.[f.key];
+        const color=done?"green":p==="grey"?"grey":p==="red"?"red":"yellow";
+        if(done)answered++;else if(color==="red")critical++;else if(color==="yellow")potential++;
+        const badge=$("flag-"+f.key);
+        badge.className="review-flag flag-"+color;
+        badge.textContent=done?"Available":color==="red"?"Clarify":color==="yellow"?"Review":"Conditional";
+        $("answer-"+f.key).textContent=done?(f.type==="boolean"?(value==="true"?"Yes":"No"):"Provided"):"";
+        row.hidden=!(extensive||activeQuestion===f.key||(!done&&p==="red")||(done&&showResolved));
+        if(!row.hidden && row.open) activeQuestion=f.key;
     }
-    $("critical-summary").textContent = "Information needed to clarify the assessment (" + counts.red + ")";
-    $("potential-summary").textContent = "Potential / further checks (" + counts.yellow + ")";
-    $("supported-summary").textContent = "Project information to review (" + counts.green + ")";
-    $("optional-summary").textContent = "Optional / conditional fields (" + counts.grey + ")";
-    for(const [key,color] of [["critical","red"],["supported","green"],["potential","yellow"],["optional","grey"]]){
-        const d=$(key+"-summary").parentElement;
-        d.hidden=counts[color]===0 || (!extensive && key==="optional");
-        if(!extensive)d.open=false;
-    }
-    renderGuidance();
+    $("question-progress").textContent=answered+" details available · "+critical+" priority questions · "+potential+" further checks";
+    $("resolved-toggle").textContent=showResolved?"Hide available information":"Review available information";
+    $("resolved-toggle").hidden=extensive;
 }
-function renderGuidance() {
-    const parent=$("guided-findings");
+function renderFields(){
+    const parent=$("fields");
     parent.replaceChildren();
-    node("h3","Preliminary findings",parent);
-    const guide=intake.guidance || {};
-    const labels={ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Supplier role",deployer:"Professional use",article_50_trigger:"Transparency"};
-    const keys=extensive?Object.keys(labels):schema.filter(f=>fieldValue(f.key)===""&&priority(f.key)==="red").map(f=>f.key);
-    if(!extensive){const total=schema.filter(f=>fieldValue(f.key)!=="").length;const line=node("div",undefined,parent,"guided-card");flag(line,"green","Available");node("strong",total+" project details already available",line);const edit=node("button","Review or correct",line);edit.onclick=()=>{$("supported-summary").parentElement.open=true;};}
-    for(const key of keys){
-        const value=fieldValue(key);
-        const finding=guide.findings?.[key];
-        const card=node("div",undefined,parent,"guided-card");
-        if(value!==""){
-            flag(card,"green","Reviewed input");
-            node("strong",labels[key]+" · "+(value==="true"?"Yes":"No"),card);
-            if(extensive){const b=node("button","Edit",card);b.onclick=()=>clarifyField(key);}
-            continue;
-        }
-        const color=finding && finding.value!==null?"yellow":priority(key)==="red"?"red":"yellow";
-        const b=node("button",color==="red"?"Clarify":"Review",card,"review-flag flag-"+color);
-        b.type="button";b.onclick=()=>clarifyField(key);
-        node("strong",labels[key] || schema.find(f=>f.key===key)?.question || key,card);
-        if(finding){
-            node("p",finding.reason,card);
-            if(finding.missing)node("p",finding.missing,card,"notice");
-            if(finding.value!==null){
-                const accept=node("button","Accept provisional "+(finding.value?"Yes":"No"),card);
-                accept.onclick=()=>{$("field-"+key).value=String(finding.value);invalidateReport();refreshReview();};
-            }
-        }
-        if(!extensive){const inline=node("div",undefined,card,"inline-clarification");inline.hidden=true;inline.appendChild($("row-"+key));b.onclick=()=>{inline.hidden=!inline.hidden;if(!inline.hidden)$("field-"+key).focus();};}
-        const es=finding?[finding.evidence]:(guide.evidence?.[key]||[]);
-        const help=guide.questions?.[key]?.help;
-        if(help||es.length){
-            const d=node("details",undefined,card);
-            node("summary","Legal basis",d);
-            if(help)node("p",help,d);
-            if(finding)node("p",finding.quote,d);
-            for(const e of es)renderPassage(d,e);
-        }
-    }
-    if(!extensive){$("critical-summary").parentElement.hidden=true;}
-}
-function renderFields() {
-    const parent = $("fields");
-    parent.replaceChildren();
-    $("ack").checked = false;
-    for (const [key,label,open] of [["critical","Critical questions",true],["supported","Reported facts",false],["potential","Potential checks",false],["optional","Optional fields",false]]) {
-        const d = node("details",undefined,parent);
-        d.open = open;
-        node("summary",label,d).id = key + "-summary";
-        node("div",undefined,d).id = key + "-fields";
-    }
-    for (const f of schema) {
-        const row = node("div",undefined,$("optional-fields"),"fact-row");
-        row.id = "row-" + f.key;
-        const label = node("label",undefined,row);
-        flag(label,"grey","Optional").id = "flag-" + f.key;
-        label.append(document.createTextNode(f.question));
-        if(f.help){const help=node("details",undefined,row);node("summary","Why this matters",help);node("p",f.help,help,"notice");}
-        label.htmlFor = "field-" + f.key;
-        const candidate = intake.proposals[f.key];
+    $("guided-findings").replaceChildren();
+    $("ack").checked=false;
+    activeQuestion=null;
+    showResolved=false;
+    node("p","",parent,"notice").id="question-progress";
+    const toggle=node("button","Review available information",parent);
+    toggle.id="resolved-toggle";toggle.type="button";
+    toggle.onclick=()=>{showResolved=!showResolved;refreshReview();};
+    const list=node("div",undefined,parent,"stable-question-list");
+    const preferred=["intended_purpose","ai_system","in_scope","provider","deployer","gpai_model_provider","prohibited_practice","annex_i_product_or_safety_component","annex_i_third_party_required","annex_iii_match","article_50_trigger","personal_data_processed"];
+    const ordered=[...preferred.map(k=>schema.find(f=>f.key===k)).filter(Boolean),...schema.filter(f=>!preferred.includes(f.key))];
+    for(const f of ordered){
+        const row=node("details",undefined,list,"stable-question");
+        row.id="row-"+f.key;
+        const summary=node("summary",undefined,row);
+        flag(summary,"grey","Conditional").id="flag-"+f.key;
+        node("strong",shortLabels[f.key]||f.question,summary);
+        node("span","",summary,"answer-preview").id="answer-"+f.key;
+        summary.addEventListener("click",event=>{
+            event.preventDefault();
+            if(row.open){row.open=false;activeQuestion=null;refreshReview();}
+            else clarifyField(f.key);
+        });
+        const content=node("div",undefined,row,"question-content");
+        const label=node("label",f.question,content);
+        label.htmlFor="field-"+f.key;
+        const candidate=intake.proposals[f.key],finding=intake.guidance?.findings?.[f.key];
         let control;
-        if (f.type === "boolean") {
-            control = node("select",undefined,row);
-            for (const [value,text] of [["","Unknown"],["true","Yes"],["false","No"]]) node("option",text,control).value = value;
-        } else {
-            control = node("input",undefined,row);
-            control.type = f.type;
-            if (f.type === "text") {control.placeholder="Unknown";control.maxLength=500;}
+        if(f.type==="boolean"){
+            control=node("select",undefined,content);
+            for(const [value,title] of [["","Unknown / not sure"],["true","Yes"],["false","No"]])node("option",title,control).value=value;
+        }else{
+            control=node("input",undefined,content);control.type=f.type;
+            if(f.type==="text"){control.placeholder="Unknown";control.maxLength=500;}
         }
-        control.id = "field-" + f.key;
+        control.id="field-"+f.key;
+        if(candidate&&(candidate.kind==="reported_fact_candidate"||["profiling","gpai_model_provider","article_50_emotion_biometric"].includes(f.key)))control.value=String(candidate.value);
         control.addEventListener("change",()=>{invalidateReport();refreshReview();});
-        if (candidate) {
-            if (candidate.kind === "reported_fact_candidate" || ["profiling","gpai_model_provider","article_50_emotion_biometric"].includes(f.key)) control.value = String(candidate.value);
-            const d = node("details",undefined,row);
-            node("summary","Suggested: " + String(candidate.value) + " · evidence",d);
-            node("p",candidate.quote,d);
-            node("p",candidate.reason,d,"notice");
-            const accept = node("button","Use suggestion",d);
-            accept.onclick = () => {control.value=String(candidate.value);invalidateReport();refreshReview();};
+        if(finding){
+            node("p","Preliminary interpretation: "+finding.reason,content);
+            if(finding.missing)node("p","Still to clarify: "+finding.missing,content,"notice");
+            if(finding.value!==null){
+                const accept=node("button","Use suggested answer ("+(finding.value?"Yes":"No")+")",content);
+                accept.type="button";accept.onclick=()=>{control.value=String(finding.value);invalidateReport();refreshReview();};
+            }
+        }else if(candidate&&control.value===""){
+            const accept=node("button","Use suggested answer",content);accept.type="button";
+            accept.onclick=()=>{control.value=String(candidate.value);invalidateReport();refreshReview();};
         }
+        const evidence=intake.guidance?.evidence?.[f.key]||[];
+        if(f.help||candidate||finding||evidence.length){
+            const d=node("details",undefined,content);
+            node("summary","Why this matters / supporting evidence",d);
+            if(f.help)node("p",f.help,d);
+            if(candidate)node("p",candidate.quote,d);
+            if(finding)node("p",finding.quote,d);
+            for(const e of evidence)renderPassage(d,e);
+        }
+        const next=node("button","Done · next question",content);
+        next.type="button";
+        next.onclick=()=>{
+            row.open=false;activeQuestion=null;
+            const remaining=ordered.slice(ordered.indexOf(f)+1).find(x=>fieldValue(x.key)===""&&priority(x.key)==="red");
+            // Keep the completed row visible while proceeding; no reordering or scrolling.
+            if(remaining){activeQuestion=remaining.key;refreshReview();clarifyField(remaining.key);}
+            else refreshReview();
+        };
     }
     setMode(extensive);
 }
 
 function invalidateReport() {
     $("ack").checked = false;
-    $("report-panel").hidden = true;
-    report = null;
+    if(report){$("review-message").textContent="Answers updated. Generate the report again to refresh the findings.";$("download").disabled=true;}
 }
 
 $("description").addEventListener("input", () => {
@@ -444,6 +439,7 @@ async function generateReport() {
         });
 
         renderReport();
+        $("download").disabled=false;
         $("review-message").textContent = "Assessment generated.";
         $("report-panel").hidden = false;
         $("report-panel").scrollIntoView({behavior:"smooth"});
@@ -501,7 +497,7 @@ function renderReport() {
             if(f){
                 const b=node("button",p==="red"?"Clarify":"Review",row,"review-flag flag-"+(p==="red"?"red":"yellow"));
                 b.type="button";
-                b.onclick=()=>clarifyField(key);
+                b.onclick=()=>clarifyField(key,true);
             } else {
                 flag(row,p==="red"?"red":"yellow",p==="red"?"Critical":"Review");
             }
