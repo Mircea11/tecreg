@@ -126,7 +126,9 @@ def enrich_report(report, intake, engine, model_call):
             except Exception:
                 logger.exception("Assess legal retrieval failed")
                 cache[query] = []
-        row["legal_evidence"] = cache[query]
+        # A broad prohibited-practice flag does not identify a specific Article 5
+        # practice. Do not present unrelated paragraphs as evidence of that practice.
+        row["legal_evidence"] = [] if row["id"] == "A05" else cache[query]
         row["certainty"] = "conditional" if row["legal_evidence"] else "insufficient"
     # Restrict generative checks to candidate obligations for the assessed operator.
     # Semantic similarity alone never establishes applicability.
