@@ -224,6 +224,7 @@ async function startIntake(manual) {
     $("manual").disabled = true;
     $("review-panel").hidden = true;
     $("report-panel").hidden = true;
+    routeVersion++; routing=null;
     intake = null;
     report = null;
 
@@ -254,18 +255,33 @@ async function startIntake(manual) {
 const scopeFields = new Set(["intended_purpose","in_scope","ai_system","gpai_model_provider"]);
 function flag(parent, color, label) { return node("span", label, parent, "review-flag flag-" + color); }
 function fieldValue(key) { const el = $("field-" + key); return el ? el.value : ""; }
-function priority(key) {
-    if (key === "in_scope" || key === "intended_purpose") return "red";
-    if (fieldValue("in_scope") === "false") return "grey";
-    if (scopeFields.has(key)) return "red";
-    if (fieldValue("in_scope") === "") return "grey";
-    if (key === "systemic_risk" || key === "model_placed_on_market_date") return fieldValue("gpai_model_provider") === "true" ? "red" : "grey";
-    if (fieldValue("ai_system") !== "true") return "grey";
-    if (["provider","deployer","prohibited_practice","annex_i_product_or_safety_component","annex_iii_match","article_50_trigger"].includes(key)) return "red";
-    if (key === "annex_i_third_party_required") return fieldValue("annex_i_product_or_safety_component") === "true" ? "red" : "grey";
-    if (["annex_iii_point","profiling","no_significant_risk_or_material_influence","article_6_3_condition"].includes(key)) return fieldValue("annex_iii_match") === "true" ? "red" : "grey";
-    if (["controls_input_data","public_body_or_private_public_service"].includes(key)) return fieldValue("deployer") === "true" && (fieldValue("annex_iii_match") === "true" || fieldValue("annex_i_product_or_safety_component") === "true") ? "yellow" : "grey";
-    return "yellow";
+let routing=null, routeVersion=0, routingPending=false;
+function currentReview(){
+    const review={facts:{},context:{}};
+    for(const f of schema){
+        const value=fieldValue(f.key);
+        if(value!=="")review[f.group][f.key]=f.type==="boolean"?value==="true":value;
+    }
+    return review;
+}
+function priority(key){
+    return routing?.missing_fields.includes(key)?"red":routing?.active_fields.includes(key)?"yellow":"grey";
+}
+async function refreshRoute(){
+    const version=++routeVersion;
+    routingPending=true;
+    $("generate").disabled=true;
+    try{
+        const result=await request("/api/assess/route",currentReview());
+        if(version!==routeVersion)return;
+        routing=result;
+        refreshReview();
+        $("review-message").textContent="";
+    }catch(error){
+        if(version===routeVersion){routing=null; $("review-message").textContent="Screening unavailable: "+error.message;refreshReview();}
+    }finally{
+        if(version===routeVersion){routingPending=false;$("generate").disabled=!routing;}
+    }
 }
 // Stable question nodes: never reparent or rebuild them when an answer changes.
 const shortLabels={intended_purpose:"Project purpose",ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Supplier role",deployer:"Professional use",prohibited_practice:"Prohibited uses",annex_i_product_or_safety_component:"Regulated products",annex_iii_match:"Sensitive use cases",article_50_trigger:"Transparency",gpai_model_provider:"AI model supplier",personal_data_processed:"Personal data"};
@@ -277,7 +293,7 @@ function setMode(full) {
     extensive=full;
     $("fast-mode").setAttribute("aria-pressed",String(!full));
     $("full-mode").setAttribute("aria-pressed",String(full));
-    $("mode-note").textContent=full?"All questions are available in their original order.":"Answer the priority questions or leave them unknown. A preliminary report is always available.";
+    $("mode-note").textContent=full?"All relevant questions for the active assessment branch are available.":"Answer the priority questions or leave them unknown. A preliminary report is always available.";
     if(intake && $("question-progress")) refreshReview();
 }
 $("fast-mode").onclick=()=>setMode(false);
@@ -299,25 +315,28 @@ function clarifyField(key, fromReport=false) {
 }
 function refreshReview() {
     let answered=0,critical=0,potential=0;
+    $("gate-status").textContent=routing?routing.reason:"Calculating relevant assessment questions…";
     for(const f of schema){
         const row=$("row-"+f.key),value=fieldValue(f.key),p=priority(f.key);
+        const eligible=routing?.active_fields.includes(f.key)??false;
         const done=value!=="";
         const finding=intake.guidance?.findings?.[f.key];
-        const alert=f.key==="prohibited_practice"&&value==="true";
-        const color=alert?"red":done?"green":p==="grey"?"grey":p==="red"?"red":"yellow";
-        if(done)answered++;else if(color==="red")critical++;else if(color==="yellow")potential++;
+        const alert=eligible&&f.key==="prohibited_practice"&&value==="true";
+        const color=!eligible?"grey":alert?"red":done?"green":p==="red"?"red":"yellow";
+        if(eligible){if(done)answered++;else if(color==="red")critical++;else if(color==="yellow")potential++;}
         const badge=$("flag-"+f.key);
         badge.className="review-flag flag-"+color;
-        badge.textContent=alert?"Risk flagged":done?"Answered":color==="red"?"Clarify":color==="yellow"?"Review":"Conditional";
+        badge.textContent=!eligible?"Inactive":alert?"Risk flagged":done?"Answered":color==="red"?"Clarify":"Review";
         $("answer-"+f.key).textContent=done?(f.type==="boolean"?(value==="true"?"Yes":"No"):"Provided"):"";
-        row.hidden=!(extensive||activeQuestion===f.key||alert||(!done&&p==="red")||(done&&showResolved)||(!done&&p==="yellow"&&showFurther));
+        row.hidden=!eligible||!(extensive||activeQuestion===f.key||alert||(!done&&p==="red")||(done&&showResolved));
+        if(!eligible&&row.open){row.open=false;if(activeQuestion===f.key)activeQuestion=null;}
         if(!row.hidden && row.open) activeQuestion=f.key;
     }
     $("question-progress").textContent=answered+" details available · "+critical+" priority questions · "+potential+" further checks";
     $("resolved-toggle").textContent=(showResolved?"Hide answered questions":"Show answered questions")+" ("+answered+")";
     $("resolved-toggle").setAttribute("aria-expanded",String(showResolved));
     $("resolved-toggle").hidden=extensive;
-    $("further-toggle").hidden=extensive||potential===0;
+    $("further-toggle").hidden=true;
     $("further-toggle").setAttribute("aria-expanded",String(showFurther));
     $("further-toggle").textContent=showFurther?"Hide further checks":"Show further checks ("+potential+")";
 }
@@ -330,6 +349,8 @@ function renderFields(){
     showResolved=false;
     showFurther=false;
     visitedQuestions.clear();
+    routing=null;
+    node("p","",parent,"notice").id="gate-status";
     node("p","",parent,"notice").id="question-progress";
     const toggle=node("button","Review available information",parent);
     toggle.id="resolved-toggle";toggle.type="button";
@@ -364,17 +385,17 @@ function renderFields(){
         }
         control.id="field-"+f.key;
         if(candidate&&(candidate.kind==="reported_fact_candidate"||["profiling","gpai_model_provider","article_50_emotion_biometric"].includes(f.key)))control.value=String(candidate.value);
-        control.addEventListener("change",()=>{invalidateReport();refreshReview();});
+        control.addEventListener("change",()=>{invalidateReport();refreshRoute();});
         if(finding){
             node("p","Preliminary interpretation: "+finding.reason,content);
             if(finding.missing)node("p","Still to clarify: "+finding.missing,content,"notice");
             if(finding.value!==null){
                 const accept=node("button","Use suggested answer ("+(finding.value?"Yes":"No")+")",content);
-                accept.type="button";accept.onclick=()=>{control.value=String(finding.value);invalidateReport();refreshReview();};
+                accept.type="button";accept.onclick=()=>{control.value=String(finding.value);invalidateReport();refreshRoute();};
             }
         }else if(candidate&&control.value===""){
             const accept=node("button","Use suggested answer",content);accept.type="button";
-            accept.onclick=()=>{control.value=String(candidate.value);invalidateReport();refreshReview();};
+            accept.onclick=()=>{control.value=String(candidate.value);invalidateReport();refreshRoute();};
         }
         const evidence=intake.guidance?.evidence?.[f.key]||[];
         if(f.help||candidate||finding||evidence.length){
@@ -397,6 +418,7 @@ function renderFields(){
         };
     }
     setMode(extensive);
+    refreshRoute();
 }
 
 function invalidateReport() {
@@ -415,6 +437,7 @@ $("as-of").addEventListener("change", invalidateReport);
 $("ack").addEventListener("change",()=>{$("confirmation").classList.remove("attention");$("review-message").textContent="";});
 
 async function generateReport() {
+    if(routingPending||!routing)return;
     if (!intake || !$("ack").checked) {
         $("review-message").textContent = "Please tick the highlighted confirmation box immediately above. Unknown answers are allowed.";
         $("confirmation").classList.add("attention");
@@ -496,6 +519,7 @@ function renderReport() {
     const parent = $("report");
     parent.replaceChildren();
     const c = report.classification;
+    if(report.progressive)node("p",report.progressive.reason,parent,"notice");
     node("p", "Assessment: " + report.as_of + " · Legal snapshot: " + report.snapshot,parent,"notice");
     const scope = node("div",undefined,parent,"compact-finding");
     const scopeKnown = c.scope === "reported_in_scope" || c.scope === "reported_out_of_scope";
@@ -508,7 +532,7 @@ function renderReport() {
         flag(risk,c.risk_classification==="prohibition_review_priority"?"red":"yellow",c.risk_classification==="prohibition_review_priority"?"Critical review":"Preliminary");
         node("strong","Risk: " + c.risk_classification.replaceAll("_"," "),risk);
     }
-    const reviewed = {...intake.review.facts,...intake.review.context};
+    const reviewed = Object.fromEntries(Object.entries({...intake.review.facts,...intake.review.context}).filter(([key])=>!report.progressive||report.progressive.active_fields.includes(key)));
     const facts = node("details",undefined,parent);
     node("summary","Reported facts (" + Object.keys(reviewed).length + ")",facts);
     for (const [key,value] of Object.entries(reviewed)) {
@@ -563,6 +587,7 @@ function renderReport() {
         }
     }
     const coverage=node("details",undefined,parent);
+    coverage.hidden=!!report.progressive?.terminal&&report.obligations.length===0;
     node("summary","Management overview — 11 assessment areas",coverage);
     coverage.open=extensive;
     node("p","These areas group the same obligations into management topics. They are not additional duties or a compliance score. Unmapped areas have not been assessed.",coverage,"notice");
@@ -610,7 +635,7 @@ $("manual").onclick = () => startIntake(true);
 $("generate").onclick = generateReport;
 
 $("download").onclick = () => {
-    if (!report) return;
+    if (!report || $("download").disabled) return;
 
     const blob = new Blob(
         [JSON.stringify({intake, report}, null, 2)],
