@@ -107,7 +107,8 @@ Not a certificate of compliance.</p>
 <textarea id="description" maxlength="8000"
 placeholder="Describe the organisation, intended use, AI functionality, users, data and operational context."></textarea>
 
-<button id="extract">Extract fact candidates</button>
+<button id="template" type="button">Insert description template</button>
+<button id="extract">Analyse project</button>
 <button id="manual">Manual review</button>
 
 <p id="message" role="status"></p>
@@ -116,8 +117,7 @@ placeholder="Describe the organisation, intended use, AI functionality, users, d
 <section class="assess-panel" id="review-panel" hidden>
 <h2>2. Review and complete the facts</h2>
 <p>Model suggestions are not confirmed facts.
-Enter or explicitly accept each value.
-Leave uncertain information as Unknown.</p>
+Review the prefilled factual candidates and correct them as needed. Expand additional questions only when relevant. Leave uncertain information as Unknown.</p>
 
 <div id="fields"></div>
 
@@ -221,14 +221,16 @@ function renderFields() {
     parent.replaceChildren();
     $("ack").checked = false;
 
+    const extra = node("details", undefined, parent);
+    node("summary", "Additional questions and legal review", extra);
+    const primary = new Set(["intended_purpose","personal_data_processed","article_50_interaction","article_50_synthetic","gpai_model_provider"]);
     for (const f of schema) {
-        const row = node("div", undefined, parent, "fact-row");
+        const candidate = intake.proposals[f.key];
+        const row = node("div", undefined, candidate || primary.has(f.key) ? parent : extra, "fact-row");
         row.id = "row-" + f.key;
 
         const label = node("label", f.question, row);
         label.htmlFor = "field-" + f.key;
-
-        const candidate = intake.proposals[f.key];
 
         let control;
 
@@ -256,6 +258,7 @@ function renderFields() {
         control.addEventListener("change", invalidateReport);
 
         if (candidate) {
+            if (candidate.kind === "reported_fact_candidate") control.value = String(candidate.value);
             const box = node("div", undefined, row, "candidate");
 
             node("p", "Suggested: " + String(candidate.value), box);
@@ -270,6 +273,7 @@ function renderFields() {
             };
         }
     }
+    parent.appendChild(extra);
 }
 
 function invalidateReport() {
@@ -369,6 +373,10 @@ function renderReport() {
         if (field) {
             const link = node("a", " — Review", item);
             link.href = "#row-" + key;
+            link.onclick = () => {
+                const details = $("row-" + key).closest("details");
+                if (details) details.open = true;
+            };
         }
     }
 
@@ -412,7 +420,7 @@ function renderReport() {
         const ref = obligation.reference;
 
         if (ref && typeof ref === "object") {
-            const linkUrl = ref.url;
+            const linkUrl = ref.source_url || ref.url;
 
             if (typeof linkUrl === "string" &&
                 linkUrl.startsWith("https://eur-lex.europa.eu/")) {
@@ -455,6 +463,12 @@ function renderReport() {
     }
 }
 
+$("template").onclick = () => {
+    const field = $("description");
+    field.value += (field.value ? "\n\n" : "") + "Project name:\nOrganisation:\nPurpose:\nUsers and countries:\nAI functionality and models:\nData processed:\nDecisions and human review:\nDeployment and distribution:\nSecurity and documentation:\n";
+    field.dispatchEvent(new Event("input"));
+    field.focus();
+};
 $("extract").onclick = () => startIntake(false);
 $("manual").onclick = () => startIntake(true);
 $("generate").onclick = generateReport;
