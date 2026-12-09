@@ -25,15 +25,37 @@ class MVPTests(unittest.TestCase):
             confirmed_report(i,"2026-12-09")
 
     def test_evidence_and_suggestion(self):
-        e = {"legal_id":"02024R1689-20260727:art_4","excerpt":"AI literacy","url":"https://eur-lex.europa.eu/example"}
+        e = {"legal_id":"02024R1689-20260727:art_4","excerpt":"AI literacy","legal_role":"operative","url":"https://eur-lex.europa.eu/example"}
         class Engine:
             def answer(self, *args, **kwargs):
                 return {"evidence":[e]}
-        r = {"obligations":[{"reference":{"legal_id":e["legal_id"]},"obligation":"AI literacy","status":"grey"}],"classification":{"intended_purpose":"Test"},"missing_facts":[]}
+        r = {"obligations":[{"reference":{"legal_id":e["legal_id"]},"id":"A04","role":"provider","applicability":"candidate","obligation":"AI literacy","status":"grey"}],"classification":{"intended_purpose":"Test","scope":"reported_in_scope"},"missing_facts":[]}
         out = enrich_report(r, {"review":{}}, Engine(), lambda *_: json.dumps({"suggestions":[{"action":"Check training","legal_id":e["legal_id"]},{"action":"Invented","legal_id":"invalid"}]}))
         self.assertEqual(out["obligations"][0]["status"],"grey")
         self.assertEqual(out["obligations"][0]["legal_evidence"],[e])
         self.assertEqual(len(out["proactive_suggestions"]),1)
+
+    def test_scope_gate(self):
+        class Engine:
+            def answer(self, *args, **kwargs):
+                return {"evidence":[{"legal_id":"02024R1689-20260727:art_58_2"},{"legal_id":"02024R1689-20260727:art_2_1"}]}
+        def forbidden(*args):
+            self.fail("Generation must not run while scope is unresolved or excluded")
+        for scope in ("undetermined", "reported_out_of_scope"):
+            r = {"classification":{"scope":scope},"obligations":[],"missing_facts":["in_scope"]}
+            out = enrich_report(r, {"review":{}}, Engine(), forbidden)
+            self.assertEqual(out["proactive_suggestions"],[])
+            self.assertEqual(len(out["additional_legal_evidence"]),1)
+            self.assertTrue(out["additional_legal_evidence"][0]["legal_id"].endswith("art_2_1"))
+
+    def test_no_unrelated_discovery(self):
+        class Engine:
+            def answer(self, *args, **kwargs):
+                raise AssertionError("No obligation means no retrieval query")
+        r = {"classification":{"scope":"reported_in_scope"},"obligations":[],"missing_facts":[]}
+        out = enrich_report(r, {"review":{}}, Engine(), lambda *_: self.fail("No evidence"))
+        self.assertEqual(out["proactive_suggestions"],[])
+        self.assertEqual(out["additional_legal_evidence"],[])
 
 if __name__ == "__main__":
     unittest.main()
