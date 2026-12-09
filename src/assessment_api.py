@@ -15,6 +15,7 @@ from assessment_intake import (
 
 from assessment_guidance import guidance, QUESTIONS
 from assessment_progressive import route
+from assessment_sources import analyse_sources
 from assessment_evidence import exact_evidence, OBLIGATION_POINTS
 
 router = APIRouter()
@@ -26,6 +27,30 @@ class IntakeRequest(BaseModel):
     description: str = Field(min_length=1, max_length=8000)
     manual: bool = False
 
+
+class SourceDocument(BaseModel):
+    name: str = Field(min_length=1,max_length=255)
+    data: str = Field(max_length=6666668)
+
+class SourcesRequest(BaseModel):
+    description: str = Field(default="",max_length=8000)
+    documents: list[SourceDocument] = Field(min_length=1,max_length=8)
+
+@router.post("/api/assess/sources")
+def assessment_sources(body: SourcesRequest, request: Request):
+    try:
+        if sum(len(d.data) for d in body.documents)>14_000_000:
+            raise ValueError("Combined uploads exceed 10 MB")
+        with request.app.state.lock:
+            result=analyse_sources(body.description,[d.model_dump() for d in body.documents],live_model)
+        return result
+    except ImportError as exc:
+        raise HTTPException(status_code=422,detail="Missing optional document parser. Install pypdf, python-docx, python-pptx and openpyxl.") from exc
+    except (ValueError,TypeError) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Document extraction unavailable")
+        raise HTTPException(status_code=422,detail="Document could not be read; check format and encryption.") from exc
 
 class ReportRequest(BaseModel):
     intake: dict
