@@ -165,17 +165,23 @@ def confirmed_report(intake,as_of):
         if not isinstance(obj,dict) or set(obj)-set(allowed): raise ValueError('Unknown confirmed fields')
         for k,v in obj.items():
             if v is not None: check_value(k,v)
-    state, f, c = project_review(f,c)
     for key in ('system_placed_on_market_date','model_placed_on_market_date'):
         if c.get(key) and date.fromisoformat(c[key]) > date.fromisoformat(as_of):
             raise ValueError(key+': future placement date; leave unknown until placement occurs')
     if f.get('gpai_model_provider') is False and f.get('systemic_risk') is True:
         raise ValueError('Systemic-risk provider duties require a GPAI model-provider role; review these answers.')
+    state, f, c = project_review(f,c)
     # Unknown strings use the existing engine's empty-string representation.
     f={k:v for k,v in f.items() if v is not None}
     result=build_report(Facts(**f),as_of,c,{})
+    if state['stage'] == 'critical':
+        result['obligations'] = [o for o in result['obligations'] if o['id']=='A05' or o['role']=='GPAI model provider']
+        ids = {o['id'] for o in result['obligations']}
+        for dimension in result['dimensions']:
+            dimension['obligation_ids'] = [k for k in dimension['obligation_ids'] if k in ids]
     result['progressive'] = state
     result['missing_facts'] = state['missing_fields'] + [k for k in result['missing_facts'] if k not in FACTS and k not in CONTEXT and k not in state['missing_fields']]
+    state['screening_complete'] = state['stage'] == 'obligations' and not result['missing_facts']
     result['intake']={'description_sha256':intake['description_sha256'],'basis':'Human-reported values; not independent verification','confirmed_fields':sorted([k for k,v in {**f,**c}.items() if v is not None])}
     return result
 
