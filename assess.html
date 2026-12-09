@@ -87,6 +87,9 @@
 .guided-card{border:1px solid #8794a544;border-radius:6px;padding:12px;margin:8px 0}
 .guided-card p{margin:6px 0}.guided-card button{margin:6px 8px 0 0}
 .confirmation-box.attention{outline:2px solid #e8c34b}
+ .mode-switch{padding:10px 0;border-bottom:1px solid #8794a544}.mode-switch button[aria-pressed="true"]{outline:2px solid #39d6f3}
+.guided-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px}.guided-card>p{flex-basis:100%}.guided-card details{flex-basis:100%}
+button.review-flag{cursor:pointer;border:0}.guided-card .review-flag{min-width:80px}
 </style>
 </head>
 <body>
@@ -146,7 +149,7 @@ DEPLOYMENT
 <p>Model suggestions are not confirmed facts.
 Resolve red questions first. Review reported facts before confirming. Yellow indicates a potential check; grey indicates an optional or conditional field.</p>
 
-<div id="guided-findings"></div><div id="fields"></div>
+<div class="mode-switch"><button id="fast-mode" type="button" aria-pressed="true">Fast Track</button> <button id="full-mode" type="button" aria-pressed="false">Extensive Review</button><p id="mode-note" class="notice"></p></div><div id="guided-findings"></div><div id="fields"></div>
 
 <div id="confirmation" class="confirmation-box">
 <label for="ack"><input type="checkbox" id="ack"> I have checked the information above. Unanswered questions may remain unknown.</label>
@@ -175,6 +178,7 @@ const $ = id => document.getElementById(id);
 let intake = null;
 let schema = [];
 let report = null;
+let extensive = false;
 
 function node(tag, text, parent, cls) {
     const el = document.createElement(tag);
@@ -255,6 +259,23 @@ function priority(key) {
     if (["controls_input_data","public_body_or_private_public_service"].includes(key)) return fieldValue("deployer") === "true" && (fieldValue("annex_iii_match") === "true" || fieldValue("annex_i_product_or_safety_component") === "true") ? "yellow" : "grey";
     return "yellow";
 }
+function setMode(full) {
+    extensive=full;
+    $("fast-mode").setAttribute("aria-pressed",String(!full));
+    $("full-mode").setAttribute("aria-pressed",String(full));
+    $("mode-note").textContent=full?"All fields and supporting explanations are available.":"Only unresolved priority questions are shown. You may generate a conditional report at any time.";
+    if(intake && $("critical-fields")) refreshReview();
+}
+$("fast-mode").onclick=()=>setMode(false);
+$("full-mode").onclick=()=>setMode(true);
+function clarifyField(key) {
+    const row=$("row-"+key);
+    if(!row)return;
+    const d=row.closest("details");
+    if(d){d.hidden=false;d.open=true;}
+    row.scrollIntoView({behavior:"smooth",block:"center"});
+    $("field-"+key).focus({preventScroll:true});
+}
 function refreshReview() {
     const groups = {red:$("critical-fields"),yellow:$("potential-fields"),green:$("supported-fields"),grey:$("optional-fields")};
     const counts = {red:0,yellow:0,green:0,grey:0};
@@ -274,38 +295,50 @@ function refreshReview() {
     $("potential-summary").textContent = "Potential / further checks (" + counts.yellow + ")";
     $("supported-summary").textContent = "Project information to review (" + counts.green + ")";
     $("optional-summary").textContent = "Optional / conditional fields (" + counts.grey + ")";
+    for(const [key,color] of [["critical","red"],["supported","green"],["potential","yellow"],["optional","grey"]]){
+        const d=$(key+"-summary").parentElement;
+        d.hidden=counts[color]===0 || (!extensive && key==="optional");
+        if(!extensive && key!=="critical")d.open=false;
+    }
+    renderGuidance();
 }
 function renderGuidance() {
-    const parent = $("guided-findings");
+    const parent=$("guided-findings");
     parent.replaceChildren();
-    node("h3","What TECREG understands so far",parent);
-    const guide = intake.guidance || {};
-    const findings = guide.findings || {};
-    const labels = {ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Your role as a supplier",deployer:"Your role as a user",article_50_trigger:"Transparency"};
-    for (const key of ["ai_system","in_scope","provider","deployer","article_50_trigger"]) {
-        const finding = findings[key];
-        const card = node("div",undefined,parent,"guided-card");
-        flag(card,finding && finding.value !== null?"yellow":"red",finding && finding.value !== null?"Preliminary":"Clarify");
-        node("strong",labels[key],card);
-        if (finding) {
-            node("p",finding.reason,card);
-            if(finding.missing) node("p","Still needed: "+finding.missing,card);
-            const details=node("details",undefined,card);
-            node("summary","Project evidence and legal basis",details);
-            node("p",finding.quote,details);
-            renderPassage(details,finding.evidence);
-            if(finding.value !== null){
-                const b=node("button","Accept preliminary interpretation",card);
-                b.onclick=()=>{$("field-"+key).value=String(finding.value);invalidateReport();refreshReview();b.textContent="Accepted — editable below";};
-            }
-        } else {
-            const q=guide.questions?.[key];
-            node("p",q?q.help:"More project information is needed; no conclusion has been inferred.",card,"notice");
-            for(const e of guide.evidence?.[key] || []) renderPassage(card,e);
+    node("h3","Preliminary findings",parent);
+    const guide=intake.guidance || {};
+    const labels={ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Supplier role",deployer:"Professional use",article_50_trigger:"Transparency"};
+    for(const key of Object.keys(labels)){
+        const value=fieldValue(key);
+        const finding=guide.findings?.[key];
+        const card=node("div",undefined,parent,"guided-card");
+        if(value!==""){
+            flag(card,"green","Reviewed input");
+            node("strong",labels[key]+" · "+(value==="true"?"Yes":"No"),card);
+            if(extensive){const b=node("button","Edit",card);b.onclick=()=>clarifyField(key);}
+            continue;
         }
-        const link=node("a"," · Review or clarify",card);
-        link.href="#row-"+key;
-        link.onclick=()=>{$("row-"+key).closest("details").open=true;};
+        const color=finding && finding.value!==null?"yellow":priority(key)==="red"?"red":"yellow";
+        const b=node("button",color==="red"?"Clarify":"Review",card,"review-flag flag-"+color);
+        b.type="button";b.onclick=()=>clarifyField(key);
+        node("strong",labels[key],card);
+        if(finding){
+            node("p",finding.reason,card);
+            if(finding.missing)node("p",finding.missing,card,"notice");
+            if(finding.value!==null){
+                const accept=node("button","Accept provisional "+(finding.value?"Yes":"No"),card);
+                accept.onclick=()=>{$("field-"+key).value=String(finding.value);invalidateReport();refreshReview();};
+            }
+        }
+        const es=finding?[finding.evidence]:(guide.evidence?.[key]||[]);
+        const help=guide.questions?.[key]?.help;
+        if(help||es.length){
+            const d=node("details",undefined,card);
+            node("summary","Legal basis",d);
+            if(help)node("p",help,d);
+            if(finding)node("p",finding.quote,d);
+            for(const e of es)renderPassage(d,e);
+        }
     }
 }
 function renderFields() {
@@ -339,7 +372,7 @@ function renderFields() {
         control.id = "field-" + f.key;
         control.addEventListener("change",()=>{invalidateReport();refreshReview();});
         if (candidate) {
-            if (candidate.kind === "reported_fact_candidate") control.value = String(candidate.value);
+            if (candidate.kind === "reported_fact_candidate" || ["profiling","gpai_model_provider","article_50_emotion_biometric"].includes(f.key)) control.value = String(candidate.value);
             const d = node("details",undefined,row);
             node("summary","Suggested: " + String(candidate.value) + " · evidence",d);
             node("p",candidate.quote,d);
@@ -348,8 +381,7 @@ function renderFields() {
             accept.onclick = () => {control.value=String(candidate.value);invalidateReport();refreshReview();};
         }
     }
-    refreshReview();
-    renderGuidance();
+    setMode(extensive);
 }
 
 function invalidateReport() {
@@ -393,6 +425,7 @@ async function generateReport() {
     }
 
     intake.review = review;
+    intake.review_mode = extensive ? "extensive" : "fast";
 
     $("generate").disabled = true;
     $("review-message").textContent = "Generating report...";
@@ -463,7 +496,7 @@ function renderReport() {
             if(f){
                 const a=node("a"," · Review",row);
                 a.href="#row-"+key;
-                a.onclick=()=>{$("row-"+key).closest("details").open=true;};
+                a.onclick=(event)=>{event.preventDefault();clarifyField(key);};
             }
         }
     }
@@ -496,6 +529,7 @@ function renderReport() {
     }
     const details=node("details",undefined,parent);
     node("summary","Technical details, reporting dimensions and limitations",details);
+    details.open=extensive;
     const dimensions=node("ul",undefined,details);
     for(const d of report.dimensions) node("li",d.id+" — "+d.name+": "+(d.obligation_ids.join(", ")||"Not mapped"),dimensions);
     for(const l of report.limitations) node("p",l,details,"notice");
