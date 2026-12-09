@@ -145,6 +145,12 @@ AI AND DATA
 DEPLOYMENT
   Deployment and distribution:
   Security and documentation:</pre><button id="template" type="button">Insert template once</button></details>
+<div class="confirmation-box">
+<label for="source-files"><strong>Project documents</strong> — optional, select multiple files</label>
+<input id="source-files" type="file" multiple accept=".txt,.md,.pdf,.docx,.pptx,.csv,.xlsx">
+<p class="notice">Up to eight files, 5 MB each, 10 MB total. Documents are processed locally by this TECREG server. Scanned pages require future OCR support. Website links are not yet retrieved automatically.</p>
+<div id="source-list" role="status"></div>
+</div>
 <button id="extract">Analyse project</button>
 <button id="manual">Manual review</button>
 
@@ -216,6 +222,15 @@ async function request(url, body) {
 
 $("as-of").value = new Date().toISOString().slice(0,10);
 
+$("source-files").onchange=()=>{
+    $("source-list").textContent=Array.from($("source-files").files).map(f=>f.name+" ("+Math.ceil(f.size/1024)+" KB)").join(" · ");
+};
+async function encodeFile(file){
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    let binary="";
+    for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+    return {name:file.name,data:btoa(binary)};
+}
 async function startIntake(manual) {
     $("message").textContent = manual
         ? "Preparing manual review..."
@@ -231,13 +246,28 @@ async function startIntake(manual) {
     try {
         schema = (await request("/api/assess/schema")).fields;
 
-        intake = await request("/api/assess/intake", {
-            description:$("description").value,
-            manual
-        });
+        const files=Array.from($("source-files").files);
+        if(files.length){
+            if(manual)throw Error("Document intake requires Analyse project. For manual review, remove files and enter a description.");
+            if(files.length>8||files.some(f=>f.size>5000000)||files.reduce((n,f)=>n+f.size,0)>10000000)throw Error("Upload limits exceeded.");
+            $("message").textContent="Analysing documents in bounded sections. Large documents require multiple local model calls.";
+            intake=await request("/api/assess/sources",{description:$("description").value,documents:await Promise.all(files.map(encodeFile))});
+        }else{
+            intake = await request("/api/assess/intake", {description:$("description").value,manual});
+        }
 
         renderFields();
         $("review-panel").hidden = false;
+        if(intake.source_inventory){
+            const panel=$("guided-findings");
+            const d=node("details",undefined,panel);
+            d.open=true;
+            node("summary","Document analysis — "+intake.source_inventory.length+" sources",d);
+            for(const source of intake.source_inventory)node("p",source.id+" · "+source.name+" · "+source.characters+" extracted characters",d);
+            const conflicts=Object.keys(intake.source_conflicts||{}).length;
+            const failures=(intake.source_failures||[]).length;
+            node("p",conflicts+" conflicting fields · "+failures+" sections with no validated extraction or errors. Review conflicts and do not assume complete coverage.",d,"notice");
+        }
 
         $("message").textContent =
             Object.keys(intake.proposals).length +
@@ -409,6 +439,14 @@ function renderFields(){
             const accept=node("button","Use suggested answer",content);accept.type="button";
             accept.onclick=()=>{control.value=String(candidate.value);invalidateReport();refreshRoute();};
         }
+        const conflicts=intake.source_conflicts?.[f.key]||[];
+        if(conflicts.length){
+            node("p","Conflicting source claims — choose the current fact or leave unknown.",content,"notice");
+            for(const claim of conflicts){
+                node("p",claim.source_name+" · "+claim.section+" — "+String(claim.value)+": "+claim.quote,content);
+            }
+        }
+        if(candidate?.source_name)node("p","Source: "+candidate.source_name+" · "+candidate.section+" — "+candidate.quote,content,"notice");
         const evidence=intake.guidance?.evidence?.[f.key]||[];
         if(f.help||candidate||finding||evidence.length){
             const d=node("details",undefined,content);
