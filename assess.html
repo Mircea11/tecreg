@@ -498,13 +498,14 @@ function renderReport() {
             const f=schema.find(x=>x.key===key);
             const row=node("div",undefined,parent,"compact-finding");
             const p=f?priority(key):"yellow";
-            flag(row,p==="red"?"red":"yellow",p==="red"?"Critical":"Review");
-            node("span",f?f.question:key.replaceAll("_"," "),row);
             if(f){
-                const a=node("a"," · Review",row);
-                a.href="#row-"+key;
-                a.onclick=(event)=>{event.preventDefault();clarifyField(key);};
+                const b=node("button",p==="red"?"Clarify":"Review",row,"review-flag flag-"+(p==="red"?"red":"yellow"));
+                b.type="button";
+                b.onclick=()=>clarifyField(key);
+            } else {
+                flag(row,p==="red"?"red":"yellow",p==="red"?"Critical":"Review");
             }
+            node("span",f?f.question:key.replaceAll("_"," "),row);
         }
     }
     if(report.obligations.length){
