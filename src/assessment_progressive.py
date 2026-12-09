@@ -78,6 +78,8 @@ def project_review(facts, context=None):
     c={k:v for k,v in (context or {}).items() if k in active}
     if state["stage"]=="not_ai":
         f["in_scope"]=False
+    if state["stage"] in {"identify","scope"}:
+        f.pop("in_scope",None)
     # Critical screening ends system questions; preserve an independently
     # reported model-provider role for subsequent model-specific review.
     return state,f,c
