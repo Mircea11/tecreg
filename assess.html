@@ -303,19 +303,22 @@ function refreshReview() {
         const row=$("row-"+f.key),value=fieldValue(f.key),p=priority(f.key);
         const done=value!=="";
         const finding=intake.guidance?.findings?.[f.key];
-        const color=done?"green":p==="grey"?"grey":p==="red"?"red":"yellow";
+        const alert=f.key==="prohibited_practice"&&value==="true";
+        const color=alert?"red":done?"green":p==="grey"?"grey":p==="red"?"red":"yellow";
         if(done)answered++;else if(color==="red")critical++;else if(color==="yellow")potential++;
         const badge=$("flag-"+f.key);
         badge.className="review-flag flag-"+color;
-        badge.textContent=done?"Available":color==="red"?"Clarify":color==="yellow"?"Review":"Conditional";
+        badge.textContent=alert?"Risk flagged":done?"Answered":color==="red"?"Clarify":color==="yellow"?"Review":"Conditional";
         $("answer-"+f.key).textContent=done?(f.type==="boolean"?(value==="true"?"Yes":"No"):"Provided"):"";
-        row.hidden=!(extensive||visitedQuestions.has(f.key)||activeQuestion===f.key||(!done&&p==="red")||(done&&showResolved)||(!done&&p==="yellow"&&showFurther));
+        row.hidden=!(extensive||activeQuestion===f.key||alert||(!done&&p==="red")||(done&&showResolved)||(!done&&p==="yellow"&&showFurther));
         if(!row.hidden && row.open) activeQuestion=f.key;
     }
     $("question-progress").textContent=answered+" details available · "+critical+" priority questions · "+potential+" further checks";
-    $("resolved-toggle").textContent=showResolved?"Hide available information":"Review available information";
+    $("resolved-toggle").textContent=(showResolved?"Hide answered questions":"Show answered questions")+" ("+answered+")";
+    $("resolved-toggle").setAttribute("aria-expanded",String(showResolved));
     $("resolved-toggle").hidden=extensive;
-    $("further-toggle").hidden=extensive;
+    $("further-toggle").hidden=extensive||potential===0;
+    $("further-toggle").setAttribute("aria-expanded",String(showFurther));
     $("further-toggle").textContent=showFurther?"Hide further checks":"Show further checks ("+potential+")";
 }
 function renderFields(){
@@ -473,6 +476,22 @@ function renderPassage(parent, passage) {
     }
 }
 
+function obligationDisplay(o){
+    if(o.applicability==="critical_review"||o.status==="red")return ["red","Critical review"];
+    if(o.applicability==="not_applicable_on_reported_facts"||o.status==="N/A")return ["grey","N/A"];
+    if(o.applicability==="candidate"||o.applicability==="undetermined"||o.status==="amber")return ["yellow","Review required"];
+    if(o.status==="green"&&o.applicability==="applies_on_reported_facts")return ["green","Evidence supports"];
+    return ["grey","Evidence missing"];
+}
+function dimensionDisplay(rows){
+    if(!rows.length)return ["grey","Not mapped"];
+    const states=rows.map(obligationDisplay);
+    for(const color of ["red","yellow"]){if(states.some(x=>x[0]===color))return color==="red"?["red","Critical review"]:["yellow","Review required"];}
+    const applicable=states.filter(x=>x[1]!=="N/A");
+    if(!applicable.length)return ["grey","N/A"];
+    if(applicable.some(x=>x[0]==="grey"))return ["grey","Evidence missing"];
+    return ["green","Evidence supports mapped duties"];
+}
 function renderReport() {
     const parent = $("report");
     parent.replaceChildren();
@@ -486,7 +505,7 @@ function renderReport() {
     for(const passage of report.additional_legal_evidence || []) renderPassage(scope,passage);
     if(c.scope === "reported_in_scope"){
         const risk = node("div",undefined,parent,"compact-finding");
-        flag(risk,"yellow","Preliminary");
+        flag(risk,c.risk_classification==="prohibition_review_priority"?"red":"yellow",c.risk_classification==="prohibition_review_priority"?"Critical review":"Preliminary");
         node("strong","Risk: " + c.risk_classification.replaceAll("_"," "),risk);
     }
     const reviewed = {...intake.review.facts,...intake.review.context};
@@ -494,7 +513,7 @@ function renderReport() {
     node("summary","Reported facts (" + Object.keys(reviewed).length + ")",facts);
     for (const [key,value] of Object.entries(reviewed)) {
         const row = node("div",undefined,facts,"compact-finding");
-        flag(row,"green","Reported");
+        flag(row,key==="prohibited_practice"&&value===true?"red":"grey",key==="prohibited_practice"&&value===true?"Risk flagged":"Reported");
         const f=schema.find(x=>x.key===key);
         node("span",(f?f.question:key)+" — "+String(value),row);
     }
@@ -515,15 +534,17 @@ function renderReport() {
         }
     }
     if(report.obligations.length){
-        node("h3","Potential obligations ("+report.obligations.length+")",parent);
+        node("h3","Obligations and review priorities ("+report.obligations.length+")",parent);
+        node("p","Colour indicates review priority; evidence status is shown separately. An answered question is not proof of compliance.",parent,"notice");
         for(const o of report.obligations){
             const d=node("details",undefined,parent,"compact-finding");
             const title=node("summary",undefined,d);
-            const na=o.applicability==="not_applicable_on_reported_facts";
-            flag(title,na?"grey":"yellow",na?"N/A":"Potential");
+            const [color,status]=obligationDisplay(o);
+            flag(title,color,status);
+            d.id="obligation-"+o.id;
             title.append(document.createTextNode(o.obligation));
             node("p",o.condition,d);
-            node("p","Compliance evidence: "+o.status+" — "+o.status_basis,d,"notice");
+            node("p","Evidence: "+({grey:"Not verified",green:"Supports fulfilment",amber:"Partial evidence",red:"Reported deficiency","N/A":"Not applicable"}[o.status]||o.status)+" — "+o.status_basis,d,"notice");
             node("p",o.recommendation,d);
             for(const date of o.general_application_dates || []) node("p",date.date+" · "+date.status,d,"notice");
             for(const passage of o.legal_evidence || []) renderPassage(d,passage);
@@ -541,11 +562,32 @@ function renderReport() {
             renderPassage(row,suggestion.evidence);
         }
     }
+    const coverage=node("details",undefined,parent);
+    node("summary","Management overview — 11 assessment areas",coverage);
+    coverage.open=extensive;
+    node("p","These areas group the same obligations into management topics. They are not additional duties or a compliance score. Unmapped areas have not been assessed.",coverage,"notice");
+    const relevant=node("div",undefined,coverage);
+    const rest=node("details",undefined,coverage);
+    node("summary","Areas not mapped in this assessment",rest);
+    rest.open=extensive;
+    for(const d of report.dimensions){
+        const rows=report.obligations.filter(o=>d.obligation_ids.includes(o.id));
+        const [color,status]=dimensionDisplay(rows);
+        const item=node("details",undefined,rows.length?relevant:rest,"compact-finding");
+        const title=node("summary",undefined,item);
+        flag(title,color,status);
+        title.append(document.createTextNode(d.name+" ("+rows.length+")"));
+        if(!rows.length)node("p","No obligation mapped by the current assessment. No compliance conclusion.",item);
+        for(const o of rows){
+            const line=node("div",undefined,item);
+            const [c,l]=obligationDisplay(o);flag(line,c,l);
+            node("span",o.obligation,line);
+            node("p",o.recommendation,line,"notice");
+        }
+    }
     const details=node("details",undefined,parent);
-    node("summary","Technical details, reporting dimensions and limitations",details);
-    details.open=extensive;
-    const dimensions=node("ul",undefined,details);
-    for(const d of report.dimensions) node("li",d.id+" — "+d.name+": "+(d.obligation_ids.join(", ")||"Not mapped"),dimensions);
+    node("summary","Technical details and limitations",details);
+    details.open=false;
     for(const l of report.limitations) node("p",l,details,"notice");
     const raw=node("details",undefined,details);
     node("summary","Classification data",raw);
