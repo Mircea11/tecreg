@@ -88,7 +88,7 @@
 .guided-card p{margin:6px 0}.guided-card button{margin:6px 8px 0 0}
 .confirmation-box.attention{outline:2px solid #e8c34b}
  .mode-switch{padding:10px 0;border-bottom:1px solid #8794a544}.mode-switch button[aria-pressed="true"]{outline:2px solid #39d6f3}
-.guided-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px}.guided-card>p{flex-basis:100%}.guided-card details{flex-basis:100%}
+.guided-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px}.guided-card>p{flex-basis:100%}.guided-card details,.inline-clarification{flex-basis:100%;width:100%}
 button.review-flag{cursor:pointer;border:0}.guided-card .review-flag{min-width:80px}
 </style>
 </head>
@@ -248,8 +248,9 @@ const scopeFields = new Set(["intended_purpose","in_scope","ai_system","gpai_mod
 function flag(parent, color, label) { return node("span", label, parent, "review-flag flag-" + color); }
 function fieldValue(key) { const el = $("field-" + key); return el ? el.value : ""; }
 function priority(key) {
-    if (scopeFields.has(key)) return "red";
+    if (key === "in_scope" || key === "intended_purpose") return "red";
     if (fieldValue("in_scope") === "false") return "grey";
+    if (scopeFields.has(key)) return "red";
     if (fieldValue("in_scope") === "") return "grey";
     if (key === "systemic_risk" || key === "model_placed_on_market_date") return fieldValue("gpai_model_provider") === "true" ? "red" : "grey";
     if (fieldValue("ai_system") !== "true") return "grey";
@@ -273,6 +274,8 @@ function clarifyField(key) {
     if(!row)return;
     const d=row.closest("details");
     if(d){d.hidden=false;d.open=true;}
+    const inline=row.closest(".inline-clarification");
+    if(inline)inline.hidden=false;
     row.scrollIntoView({behavior:"smooth",block:"center"});
     $("field-"+key).focus({preventScroll:true});
 }
@@ -298,7 +301,7 @@ function refreshReview() {
     for(const [key,color] of [["critical","red"],["supported","green"],["potential","yellow"],["optional","grey"]]){
         const d=$(key+"-summary").parentElement;
         d.hidden=counts[color]===0 || (!extensive && key==="optional");
-        if(!extensive && key!=="critical")d.open=false;
+        if(!extensive)d.open=false;
     }
     renderGuidance();
 }
@@ -308,7 +311,9 @@ function renderGuidance() {
     node("h3","Preliminary findings",parent);
     const guide=intake.guidance || {};
     const labels={ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Supplier role",deployer:"Professional use",article_50_trigger:"Transparency"};
-    for(const key of Object.keys(labels)){
+    const keys=extensive?Object.keys(labels):schema.filter(f=>fieldValue(f.key)===""&&priority(f.key)==="red").map(f=>f.key);
+    if(!extensive){const total=schema.filter(f=>fieldValue(f.key)!=="").length;const line=node("div",undefined,parent,"guided-card");flag(line,"green","Available");node("strong",total+" project details already available",line);const edit=node("button","Review or correct",line);edit.onclick=()=>{$("supported-summary").parentElement.open=true;};}
+    for(const key of keys){
         const value=fieldValue(key);
         const finding=guide.findings?.[key];
         const card=node("div",undefined,parent,"guided-card");
@@ -321,7 +326,7 @@ function renderGuidance() {
         const color=finding && finding.value!==null?"yellow":priority(key)==="red"?"red":"yellow";
         const b=node("button",color==="red"?"Clarify":"Review",card,"review-flag flag-"+color);
         b.type="button";b.onclick=()=>clarifyField(key);
-        node("strong",labels[key],card);
+        node("strong",labels[key] || schema.find(f=>f.key===key)?.question || key,card);
         if(finding){
             node("p",finding.reason,card);
             if(finding.missing)node("p",finding.missing,card,"notice");
@@ -330,6 +335,7 @@ function renderGuidance() {
                 accept.onclick=()=>{$("field-"+key).value=String(finding.value);invalidateReport();refreshReview();};
             }
         }
+        if(!extensive){const inline=node("div",undefined,card,"inline-clarification");inline.hidden=true;inline.appendChild($("row-"+key));b.onclick=()=>{inline.hidden=!inline.hidden;if(!inline.hidden)$("field-"+key).focus();};}
         const es=finding?[finding.evidence]:(guide.evidence?.[key]||[]);
         const help=guide.questions?.[key]?.help;
         if(help||es.length){
@@ -340,6 +346,7 @@ function renderGuidance() {
             for(const e of es)renderPassage(d,e);
         }
     }
+    if(!extensive){$("critical-summary").parentElement.hidden=true;}
 }
 function renderFields() {
     const parent = $("fields");
