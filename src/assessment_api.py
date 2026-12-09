@@ -14,6 +14,7 @@ from assessment_intake import (
 )
 
 from assessment_guidance import guidance, QUESTIONS
+from assessment_progressive import route
 from assessment_evidence import exact_evidence, OBLIGATION_POINTS
 
 router = APIRouter()
@@ -63,6 +64,24 @@ def assessment_schema():
 
     return {"fields": fields}
 
+
+class RouteRequest(BaseModel):
+    facts: dict = Field(default_factory=dict)
+    context: dict = Field(default_factory=dict)
+
+@router.post("/api/assess/route")
+def assessment_route(body: RouteRequest):
+    from assessment_intake import check_value
+    try:
+        for obj, allowed in ((body.facts, FACTS), (body.context, CONTEXT)):
+            if set(obj)-set(allowed):
+                raise ValueError("Unknown assessment field")
+            for key, value in obj.items():
+                if value is not None:
+                    check_value(key,value)
+        return route(body.facts, body.context)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
 
 @router.post("/api/assess/intake")
 def assessment_intake(body: IntakeRequest, request: Request):
