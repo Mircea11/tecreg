@@ -102,11 +102,19 @@ def propose(description, model_call):
     system = common + 'Allowed factual fields: ' + json.dumps(plain,ensure_ascii=False) + (
               '\nOther fields are allowed ONLY when explicitly reported as such, never infer a legal classification: ' +
               json.dumps({k:v for k,v in {**FACTS,**CONTEXT}.items() if k not in PLAIN},ensure_ascii=False))
-    candidates,rejected=validate_proposals(description,strict_json(model_call(system,description)))
+    def extract(prompt):
+        try:
+            return validate_proposals(
+                description, strict_json(model_call(prompt,description))
+            )
+        except (ValueError, TypeError) as exc:
+            return {}, [{'field':'?', 'reason':str(exc)}]
+
+    candidates,rejected=extract(system)
     attempts=[{'mode':'factual_and_explicit_reported','accepted':len(candidates),'rejected':len(rejected)}]
     if not candidates or 'intended_purpose' not in candidates:
         retry=common+'Allowed fields for this retry: '+json.dumps(plain,ensure_ascii=False)
-        retry_candidates,retry_rejected=validate_proposals(description,strict_json(model_call(retry,description)))
+        retry_candidates,retry_rejected=extract(retry)
         for k,v in retry_candidates.items():
             if k not in PLAIN:
                 retry_rejected.append({'field':k,'reason':'Not permitted in factual-only retry'})
@@ -124,7 +132,7 @@ def propose(description, model_call):
 
 def live_model(system,description):
     payload={'model':'tecreg-qwen35','messages':[{'role':'system','content':system},{'role':'user','content':json.dumps({'project_description':description},ensure_ascii=False)}],
-             'temperature':0,'max_tokens':2200,'chat_template_kwargs':{'enable_thinking':False}}
+             'temperature':0,'max_tokens':2200,'response_format':{'type':'json_object'},'chat_template_kwargs':{'enable_thinking':False}}
     req=Request('http://127.0.0.1:8081/v1/chat/completions',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
     with urlopen(req,timeout=120) as r: data=json.load(r)
     choice=data['choices'][0]

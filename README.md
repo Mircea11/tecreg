@@ -179,3 +179,46 @@ Friday 11 December: preliminary class presentation.
 - H051-04 and H051-05 completed on Z4 with 51 results each, PostgreSQL registration confirmed in local terminal. Median latency 5.176 s (LLM selector) and 3.889 s (deterministic selector). Structural citation checks 194/194 and 239/239. Semantic review pending; neither speed nor structural citation integrity proves legal correctness.
 - Assess: structured-input classification, preliminary obligation mapping, general snapshot application dates and 11 provisional dimensions; independent of Ask inference. See [Assess scope and limitations](docs/ASSESS_MVP.md).
 - Monitor parked. Next delivery milestones: 9 December code freeze, 10 December deployment/presentation, 11 December preliminary class presentation, 18 December public/company presentation. See [prioritised future development roadmap](docs/FUTURE_DEVELOPMENT.md), including annex subdivision, evidence deduplication, Gemma and infrastructure/economic alternatives.
+
+## Development checkpoint — 9 December 2026: G177 and Assess C05.4
+
+### Infrastructure
+- Ubuntu kernel 7.0.0-48, NVIDIA driver 595.112.07.
+- CUDA toolkit 13.5.1. CUDA graphs remain enabled.
+- PostgreSQL, Qdrant, BGE-M3, Qwen3.5 and FastAPI operational.
+- GitHub SSH restored; repository-specific SSH configuration verified
+  through successful pull and push dry-run.
+
+### G177 operational benchmark
+- G177-03 and G177-04 completed: 177 results each.
+- Both campaigns registered in PostgreSQL.
+- All 354 requests returned HTTP 200.
+- LLM selector: 155 generated, 5 extractive fallback,
+  2 partial, 15 not generated.
+- Deterministic selector: 150 generated, 18 extractive fallback,
+  3 partial, 6 not generated.
+- Median latency: 5.828 s versus 4.109 s.
+- Mean latency: 6.045 s versus 4.087 s.
+- Citation integrity: 797/797 versus 854/854.
+- Questions 17-177 resumed after infrastructure upgrade.
+- Semantic correctness and provision-level retrieval review pending.
+- Preserve all historical experiments and configurations.
+
+### Assess C05.4
+- Modified src/assessment_intake.py.
+- Added JSON response format to the llama-server request.
+- Added invalid JSON recovery within the extraction procedure.
+- Existing regression suite: 46/46 passed.
+- First successful live extraction: tecreg_intake_03.json.
+- Intended purpose accepted with a verbatim source quotation.
+- Two proposals rejected by strict boolean validation.
+- Extraction quality remains incomplete.
+- Unknown values remain unknown; human confirmation mandatory.
+
+### Next unfinished step
+C05.5: integrate description intake, human fact review,
+clarification and preliminary assessment report into FastAPI
+and the existing browser interface.
+
+Reuse the existing classification, obligation and reporting
+engines. Do not modify the benchmarked Ask pipeline.
