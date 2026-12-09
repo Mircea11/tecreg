@@ -364,7 +364,7 @@ function renderFields(){
         row.id="row-"+f.key;
         const summary=node("summary",undefined,row);
         flag(summary,"grey","Conditional").id="flag-"+f.key;
-        node("strong",shortLabels[f.key]||f.question,summary);
+        node("strong",f.key==="annex_iii_point"?"Sensitive use — specific activity":shortLabels[f.key]||f.question,summary);
         node("span","",summary,"answer-preview").id="answer-"+f.key;
         summary.addEventListener("click",event=>{
             event.preventDefault();
@@ -376,7 +376,19 @@ function renderFields(){
         label.htmlFor="field-"+f.key;
         const candidate=intake.proposals[f.key],finding=intake.guidance?.findings?.[f.key];
         let control;
-        if(f.type==="boolean"){
+        if(f.key==="annex_iii_point"){
+            label.textContent="What does your AI application do in this sensitive area?";
+            control=node("select",undefined,content);
+            const choices=[["","Not sure / none selected"],["1(a)","Remote biometric identification"],["1(b)","Biometric categorisation by sensitive characteristics"],["1(c)","Emotion recognition"],["2","Safety components for critical infrastructure"],["3(a)","Education admission or access"],["3(b)","Evaluate learning outcomes"],["3(c)","Determine education level"],["3(d)","Monitor prohibited behaviour during tests"],["4(a)","Recruitment: analyse, filter, rank or evaluate applicants"],["4(b)","Employment decisions, task allocation or worker monitoring"],["5(a)","Eligibility for public assistance or services"],["5(b)","Creditworthiness assessment"],["5(c)","Life or health insurance risk and pricing"],["5(d)","Emergency dispatch or patient triage"],["6(a)","Law enforcement victim risk"],["6(b)","Law enforcement polygraphs"],["6(c)","Law enforcement evidence reliability"],["6(d)","Law enforcement offending risk"],["6(e)","Law enforcement profiling"],["7(a)","Migration polygraphs"],["7(b)","Migration risk assessment"],["7(c)","Asylum, visa or residence applications"],["7(d)","Migration identification"],["8(a)","Judicial research or application of law"],["8(b)","Influence elections or referendums"]];
+            for(const [value,title] of choices)node("option",title,control).value=value;
+            const purpose=fieldValue("intended_purpose");
+            if(/recruit|job applicant|candidate selection/i.test(purpose)){
+                node("p","Suggested category: recruitment and selection — Annex III 4(a). Confirm that the application actually evaluates, filters or ranks applicants.",content,"notice");
+                const use=node("button","Confirm recruitment use (4(a))",content);
+                use.type="button";use.onclick=()=>{control.value="4(a)";invalidateReport();refreshRoute();};
+            }
+            node("p","Select the actual function, not the legal reference. Leave unknown if uncertain. Multiple use cases require separate review in this prototype.",content,"notice");
+        }else if(f.type==="boolean"){
             control=node("select",undefined,content);
             for(const [value,title] of [["","Unknown / not sure"],["true","Yes"],["false","No"]])node("option",title,control).value=value;
         }else{
@@ -554,7 +566,8 @@ function renderReport() {
             } else {
                 flag(row,p==="red"?"red":"yellow",p==="red"?"Critical":"Review");
             }
-            node("span",f?f.question:key.replaceAll("_"," "),row);
+            node("span",key==="annex_iii_point"?"Identify the specific sensitive activity":key==="article_111_high_risk_transition_review"?"Verify the applicable transition and deadline (Article 111)":f?f.question:key.replaceAll("_"," "),row);
+            if(key==="article_111_high_risk_transition_review")node("p","Check the actual market placement date, subsequent significant design changes and applicable transitional rules with a qualified reviewer. This remains an external legal-review task; the prototype cannot resolve it automatically.",row,"notice");
         }
     }
     if(report.obligations.length){
@@ -570,6 +583,11 @@ function renderReport() {
             node("p",o.condition,d);
             node("p","Evidence: "+({grey:"Not verified",green:"Supports fulfilment",amber:"Partial evidence",red:"Reported deficiency","N/A":"Not applicable"}[o.status]||o.status)+" — "+o.status_basis,d,"notice");
             node("p",o.recommendation,d);
+            if(o.status!=="N/A"){
+                node("h4","What to review next",d);
+                node("p",o.evidence_requested||"Document the applicability and implementation evidence.",d);
+                node("p","Collect the relevant records, check whether they support fulfilment, and document any gaps. Evidence review is not yet available in this preliminary report.",d,"notice");
+            }
             for(const date of o.general_application_dates || []) node("p",date.date+" · "+date.status,d,"notice");
             for(const passage of o.legal_evidence || []) renderPassage(d,passage);
             if(!(o.legal_evidence || []).length) node("p","No retrieved passage; verification required.",d);
