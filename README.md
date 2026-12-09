@@ -236,3 +236,14 @@ engines. Do not modify the benchmarked Ask pipeline.
 - Monitor remains parked.
 - Simplify the homepage around two functional entry points:
   Ask and Assess.
+
+## 2026-12-09 — Assess MVP development branch
+
+- Baseline main: 92ce295. Development branch: assess-mvp-20261209.
+- Local regression validation at 3b50d6e: 50/50 tests passed, Python compilation passed.
+- Added conservative extraction guards, environment-specific inference settings, prefilled factual candidates, optional description template, expandable review, existing Ask evidence-engine reuse, advisory suggestions linked to retrieved passages and certainty labels.
+- Homepage refinement at 11baa38 retains original assets and separates operational Ask/Assess from planned Monitor and wider regulatory coverage.
+- Live extraction, evidence relevance, suggestion quality and browser validation remain pending. No new legal accuracy claim.
+- Deferred: unified file/URL intake (TXT, Markdown, DOCX, PPTX, PDF, XLSX/CSV, website and GitHub), OCR fallback, monetary estimates for recommendations, persistent assessment history, PDF page mapping, wider 26-document corpus coverage, Monitor. LAB remains presentation/documentation only.
+- Preserve historical G177 results; do not rerun or overwrite them for this checkpoint.
+- Next: refresh browser, test intake and report against TECREG description, inspect actual exported report, then correct defects and validate before merging to main.
