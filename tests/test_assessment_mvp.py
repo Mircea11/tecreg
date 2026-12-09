@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from assessment_intake import validate_proposals, propose, confirmed_report
 from assessment_api import enrich_report
 from assessment_guidance import guidance
+from assessment_evidence import exact_evidence
 
 class MVPTests(unittest.TestCase):
     def test_uncertain_privacy(self):
@@ -26,7 +27,7 @@ class MVPTests(unittest.TestCase):
             confirmed_report(i,"2026-12-09")
 
     def test_evidence_and_suggestion(self):
-        e = {"legal_id":"02024R1689-20260727:art_4","excerpt":"AI literacy","legal_role":"operative","url":"https://eur-lex.europa.eu/example"}
+        e = {"legal_id":"02024R1689-20260727:art_4_1","excerpt":"AI literacy","legal_role":"operative","url":"https://eur-lex.europa.eu/example"}
         class Engine:
             def answer(self, *args, **kwargs):
                 return {"evidence":[e]}
@@ -74,6 +75,14 @@ class MVPTests(unittest.TestCase):
                 return {"evidence":[{"legal_id":"02024R1689-20260727:art_3_1","legal_role":"operative","excerpt":"Definition"}]}
         result=guidance({"description":"A website."},Engine(),lambda *_:json.dumps({"findings":[{"field":"ai_system","value":True,"quote":"invented AI","legal_id":"02024R1689-20260727:art_3_1","reason":"Inference","missing":""}]}))
         self.assertFalse(result["guidance"]["findings"])
+
+    def test_exact_paragraph(self):
+        class Engine:
+            records = [{"legal_id":"02024R1689-20260727:art_50_1","legal_role":"operative","text":"Direct interaction disclosure.","language":"en","document_id":"02024R1689-20260727","source_anchor":"art_50","source_file":"snapshot.html"}]
+        result = exact_evidence(Engine(), ("art_50_1",), [{"legal_id":"02024R1689-20260727:art_50_4","legal_role":"operative","excerpt":"Unrelated paragraph"}])
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]["excerpt"],"Direct interaction disclosure.")
+        self.assertEqual(exact_evidence(Engine(), ("art_50_2",)), [])
 
 if __name__ == "__main__":
     unittest.main()
