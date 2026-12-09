@@ -1,5 +1,6 @@
 """Conservative preliminary guidance; never silently confirms legal conclusions."""
 from assessment_intake import strict_json
+from assessment_evidence import exact_evidence
 
 QUESTIONS = {
     "ai_system": ("Does the software infer or generate outputs from inputs using an AI model?", "Article 3(1) considers machine-based systems that infer outputs such as predictions, content, recommendations or decisions, with some autonomy. Ordinary fixed-rule software alone is not sufficient."),
@@ -31,7 +32,8 @@ def guidance(intake, engine, model_call):
             matches = [e for e in rows if e.get("legal_role") == "operative" and
                 (e.get("legal_id","").split(":")[-1] == prefix or e.get("legal_id","").split(":")[-1].startswith(prefix+"_")) and
                 0 < len(e.get("excerpt","")) <= 2200]
-            evidence[key] = matches[:2]
+            points = {"in_scope":("art_2_1","art_2_6","art_2_8"),"article_50_trigger":("art_50_1","art_50_2")}.get(key,(prefix,))
+            evidence[key] = exact_evidence(engine, points, matches)
         except Exception:
             evidence[key] = []
     intake["guidance"] = {"questions":{k:{"question":q,"help":h} for k,(q,h) in QUESTIONS.items()},
