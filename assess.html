@@ -75,6 +75,12 @@
 .badge.grey {background:#697586;}
 .notice {font-size:.9em;opacity:.85;}
 [hidden] {display:none!important;}
+ .review-flag{display:inline-block;font-size:.78rem;border-radius:4px;padding:2px 6px;margin-right:8px;font-weight:600}
+.flag-red{background:#a52a35;color:white}.flag-yellow{background:#e8c34b;color:#18202a}.flag-green{background:#257343;color:white}.flag-grey{background:#526070;color:white}
+.compact-finding{padding:10px 0;border-bottom:1px solid #8794a533}
+.template-preview{white-space:pre-wrap;border-left:3px solid #39d6f3;padding:10px 14px;background:#102943;color:#e5edf5}
+.assess-main details{margin:8px 0}.assess-main summary{cursor:pointer}
+.assess-main .fact-row{padding:8px 0;margin:4px 0}
 </style>
 </head>
 <body>
@@ -107,7 +113,22 @@ Not a certificate of compliance.</p>
 <textarea id="description" maxlength="8000"
 placeholder="Describe the organisation, intended use, AI functionality, users, data and operational context."></textarea>
 
-<button id="template" type="button">Insert description template</button>
+<details id="template-help"><summary>Optional description template</summary><pre class="template-preview">PROJECT
+  Project name:
+  Organisation:
+
+PURPOSE AND USERS
+  Intended purpose:
+  Users and countries:
+
+AI AND DATA
+  AI functionality and models:
+  Data processed:
+  Decisions and human review:
+
+DEPLOYMENT
+  Deployment and distribution:
+  Security and documentation:</pre><button id="template" type="button">Insert template once</button></details>
 <button id="extract">Analyse project</button>
 <button id="manual">Manual review</button>
 
@@ -117,7 +138,7 @@ placeholder="Describe the organisation, intended use, AI functionality, users, d
 <section class="assess-panel" id="review-panel" hidden>
 <h2>2. Review and complete the facts</h2>
 <p>Model suggestions are not confirmed facts.
-Review the prefilled factual candidates and correct them as needed. Expand additional questions only when relevant. Leave uncertain information as Unknown.</p>
+Resolve red questions first. Review reported facts before confirming. Yellow indicates a potential check; grey indicates an optional or conditional field.</p>
 
 <div id="fields"></div>
 
@@ -216,64 +237,81 @@ async function startIntake(manual) {
     }
 }
 
+const scopeFields = new Set(["intended_purpose","in_scope","ai_system","gpai_model_provider"]);
+function flag(parent, color, label) { return node("span", label, parent, "review-flag flag-" + color); }
+function fieldValue(key) { const el = $("field-" + key); return el ? el.value : ""; }
+function priority(key) {
+    if (scopeFields.has(key)) return "red";
+    if (fieldValue("in_scope") === "false") return "grey";
+    if (fieldValue("in_scope") === "") return "grey";
+    if (key === "systemic_risk" || key === "model_placed_on_market_date") return fieldValue("gpai_model_provider") === "true" ? "red" : "grey";
+    if (fieldValue("ai_system") !== "true") return "grey";
+    if (["provider","deployer","prohibited_practice","annex_i_product_or_safety_component","annex_iii_match","article_50_trigger"].includes(key)) return "red";
+    if (key === "annex_i_third_party_required") return fieldValue("annex_i_product_or_safety_component") === "true" ? "red" : "grey";
+    if (["annex_iii_point","profiling","no_significant_risk_or_material_influence","article_6_3_condition"].includes(key)) return fieldValue("annex_iii_match") === "true" ? "red" : "grey";
+    if (["controls_input_data","public_body_or_private_public_service"].includes(key)) return fieldValue("deployer") === "true" && (fieldValue("annex_iii_match") === "true" || fieldValue("annex_i_product_or_safety_component") === "true") ? "yellow" : "grey";
+    return "yellow";
+}
+function refreshReview() {
+    const groups = {red:$("critical-fields"),yellow:$("potential-fields"),green:$("supported-fields"),grey:$("optional-fields")};
+    const counts = {red:0,yellow:0,green:0,grey:0};
+    for (const f of schema) {
+        const row = $("row-" + f.key);
+        const value = fieldValue(f.key);
+        const candidate = intake.proposals[f.key];
+        const p = priority(f.key);
+        const color = value !== "" ? "green" : p === "red" ? "red" : candidate ? "yellow" : p;
+        const badge = $("flag-" + f.key);
+        badge.className = "review-flag flag-" + color;
+        badge.textContent = color === "green" ? "Reported" : color === "red" ? "Critical" : color === "yellow" ? "Check" : "Optional";
+        groups[color].appendChild(row);
+        counts[color]++;
+    }
+    $("critical-summary").textContent = "Critical questions (" + counts.red + ")";
+    $("potential-summary").textContent = "Potential / further checks (" + counts.yellow + ")";
+    $("supported-summary").textContent = "Reported facts (" + counts.green + ")";
+    $("optional-summary").textContent = "Optional / conditional fields (" + counts.grey + ")";
+}
 function renderFields() {
     const parent = $("fields");
     parent.replaceChildren();
     $("ack").checked = false;
-
-    const extra = node("details", undefined, parent);
-    node("summary", "Additional questions and legal review", extra);
-    const primary = new Set(["intended_purpose","personal_data_processed","article_50_interaction","article_50_synthetic","gpai_model_provider"]);
+    for (const [key,label,open] of [["critical","Critical questions",true],["supported","Reported facts",false],["potential","Potential checks",false],["optional","Optional fields",false]]) {
+        const d = node("details",undefined,parent);
+        d.open = open;
+        node("summary",label,d).id = key + "-summary";
+        node("div",undefined,d).id = key + "-fields";
+    }
     for (const f of schema) {
-        const candidate = intake.proposals[f.key];
-        const row = node("div", undefined, candidate || primary.has(f.key) ? parent : extra, "fact-row");
+        const row = node("div",undefined,$("optional-fields"),"fact-row");
         row.id = "row-" + f.key;
-
-        const label = node("label", f.question, row);
+        const label = node("label",undefined,row);
+        flag(label,"grey","Optional").id = "flag-" + f.key;
+        label.append(document.createTextNode(f.question));
         label.htmlFor = "field-" + f.key;
-
+        const candidate = intake.proposals[f.key];
         let control;
-
         if (f.type === "boolean") {
-            control = node("select", undefined, row);
-
-            for (const [value, text] of [
-                ["", "Unknown"],
-                ["true", "Yes"],
-                ["false", "No"]
-            ]) {
-                const option = node("option", text, control);
-                option.value = value;
-            }
+            control = node("select",undefined,row);
+            for (const [value,text] of [["","Unknown"],["true","Yes"],["false","No"]]) node("option",text,control).value = value;
         } else {
-            control = node("input", undefined, row);
+            control = node("input",undefined,row);
             control.type = f.type;
-            if (f.type === "text") {
-                control.placeholder = "Unknown";
-                control.maxLength = 500;
-            }
+            if (f.type === "text") {control.placeholder="Unknown";control.maxLength=500;}
         }
-
         control.id = "field-" + f.key;
-        control.addEventListener("change", invalidateReport);
-
+        control.addEventListener("change",()=>{invalidateReport();refreshReview();});
         if (candidate) {
             if (candidate.kind === "reported_fact_candidate") control.value = String(candidate.value);
-            const box = node("div", undefined, row, "candidate");
-
-            node("p", "Suggested: " + String(candidate.value), box);
-            node("p", "Source: " + candidate.quote, box);
-            node("p", candidate.reason, box, "notice");
-
-            const accept = node("button", "Accept suggestion", box);
-
-            accept.onclick = () => {
-                control.value = String(candidate.value);
-                invalidateReport();
-            };
+            const d = node("details",undefined,row);
+            node("summary","Suggested: " + String(candidate.value) + " · evidence",d);
+            node("p",candidate.quote,d);
+            node("p",candidate.reason,d,"notice");
+            const accept = node("button","Use suggestion",d);
+            accept.onclick = () => {control.value=String(candidate.value);invalidateReport();refreshReview();};
         }
     }
-    parent.appendChild(extra);
+    refreshReview();
 }
 
 function invalidateReport() {
@@ -351,158 +389,91 @@ function renderPassage(parent, passage) {
 function renderReport() {
     const parent = $("report");
     parent.replaceChildren();
-
-    node("h3", "Classification", parent);
-    node("p", "Risk: " +
-        report.classification.risk_classification, parent);
-
-    node("p", "Assessment date: " + report.as_of, parent);
-    node("p", "Snapshot: " + report.snapshot, parent);
-    node("p", "Status legend: Green — reviewed support; Amber — partial or concern; Red — reported deficiency; Grey — insufficient evidence; N/A — not applicable on reported facts.", parent, "notice");
-
-    const details = node("details", undefined, parent);
-    node("summary", "Classification details", details);
-    node("pre", JSON.stringify(
-        report.classification, null, 2
-    ), details);
-
-    node("h3", "Missing facts and review requirements", parent);
-
-    const missing = new Set(report.missing_facts);
-    const missingList = node("ul", undefined, parent);
-
-    for (const f of schema) {
-        $("row-" + f.key).classList.toggle(
-            "missing-field", missing.has(f.key)
-        );
+    const c = report.classification;
+    node("p", "Assessment: " + report.as_of + " · Legal snapshot: " + report.snapshot,parent,"notice");
+    const scope = node("div",undefined,parent,"compact-finding");
+    const scopeKnown = c.scope === "reported_in_scope" || c.scope === "reported_out_of_scope";
+    flag(scope,scopeKnown?"green":"red",scopeKnown?"Reported":"Critical");
+    node("strong",c.scope === "reported_out_of_scope" ? "Reported outside AI Act scope" : c.scope === "reported_in_scope" ? "Reported within AI Act scope" : "AI Act applicability unresolved",scope);
+    node("p",scopeKnown?"Based on reviewed user information; not an independent legal conclusion.":"Confirm scope and any exclusions before assessing obligations.",scope);
+    for(const passage of report.additional_legal_evidence || []) renderPassage(scope,passage);
+    if(c.scope === "reported_in_scope"){
+        const risk = node("div",undefined,parent,"compact-finding");
+        flag(risk,"yellow","Preliminary");
+        node("strong","Risk: " + c.risk_classification.replaceAll("_"," "),risk);
     }
-
-    for (const key of missing) {
-        const field = schema.find(f => f.key === key);
-        const item = node(
-            "li", field ? field.question : key, missingList
-        );
-
-        if (field) {
-            const link = node("a", " — Review", item);
-            link.href = "#row-" + key;
-            link.onclick = () => {
-                const details = $("row-" + key).closest("details");
-                if (details) details.open = true;
-            };
-        }
+    const reviewed = {...intake.review.facts,...intake.review.context};
+    const facts = node("details",undefined,parent);
+    node("summary","Reported facts (" + Object.keys(reviewed).length + ")",facts);
+    for (const [key,value] of Object.entries(reviewed)) {
+        const row = node("div",undefined,facts,"compact-finding");
+        flag(row,"green","Reported");
+        const f=schema.find(x=>x.key===key);
+        node("span",(f?f.question:key)+" — "+String(value),row);
     }
-
-    node("h3", "Candidate obligations", parent);
-
-    const table = node("table", undefined, parent);
-    const header = node("tr", undefined, table);
-
-    for (const text of [
-        "Obligation", "Applicability", "Status",
-        "Dates / Evidence / Reference"
-    ]) node("th", text, header);
-
-    for (const obligation of report.obligations) {
-        const row = node("tr", undefined, table);
-
-        node("td", obligation.id + " — " +
-            obligation.obligation, row);
-
-        const applicability = node(
-            "td", obligation.applicability, row
-        );
-
-        node("p", obligation.condition, applicability, "notice");
-
-        const status = node("td", undefined, row);
-        node("span", obligation.status, status,
-            "badge " + obligation.status);
-
-        const evidence = node("td", undefined, row);
-
-        for (const schedule of
-            obligation.general_application_dates || []) {
-
-            node("p", schedule.date + " — " +
-                schedule.status, evidence);
-        }
-
-        node("p", obligation.evidence_requested, evidence);
-        node("p", "Certainty: " + (obligation.certainty || "insufficient"), evidence);
-        node("p", obligation.recommendation, evidence);
-        for (const passage of obligation.legal_evidence || []) {
-            renderPassage(evidence, passage);
-        }
-        if (!(obligation.legal_evidence || []).length) {
-            node("p", "No validated passage retrieved; review required.", evidence, "notice");
-        }
-
-        const ref = obligation.reference;
-
-        if (ref && typeof ref === "object") {
-            const linkUrl = ref.source_url || ref.url;
-
-            if (typeof linkUrl === "string" &&
-                linkUrl.startsWith("https://eur-lex.europa.eu/")) {
-
-                const link = node(
-                    "a", "Official legal reference", evidence
-                );
-
-                link.href = linkUrl;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-            } else {
-                node("p", JSON.stringify(ref), evidence, "notice");
+    if(report.missing_facts.length){
+        node("h3","Resolve next",parent);
+        for(const key of report.missing_facts){
+            const f=schema.find(x=>x.key===key);
+            const row=node("div",undefined,parent,"compact-finding");
+            const p=f?priority(key):"yellow";
+            flag(row,p==="red"?"red":"yellow",p==="red"?"Critical":"Review");
+            node("span",f?f.question:key.replaceAll("_"," "),row);
+            if(f){
+                const a=node("a"," · Review",row);
+                a.href="#row-"+key;
+                a.onclick=()=>{$("row-"+key).closest("details").open=true;};
             }
-        } else {
-            node("p", String(ref || ""), evidence, "notice");
         }
     }
-
-    node("h3", "Proactive checks and recommendations", parent);
-    node("p", "Advisory suggestions, not established obligations. Review the cited passages.", parent, "notice");
-    for (const suggestion of report.proactive_suggestions || []) {
-        node("p", suggestion.action, parent);
-        renderPassage(parent, suggestion.evidence);
+    if(report.obligations.length){
+        node("h3","Potential obligations ("+report.obligations.length+")",parent);
+        for(const o of report.obligations){
+            const d=node("details",undefined,parent,"compact-finding");
+            const title=node("summary",undefined,d);
+            const na=o.applicability==="not_applicable_on_reported_facts";
+            flag(title,na?"grey":"yellow",na?"N/A":"Potential");
+            title.append(document.createTextNode(o.obligation));
+            node("p",o.condition,d);
+            node("p","Compliance evidence: "+o.status+" — "+o.status_basis,d,"notice");
+            node("p",o.recommendation,d);
+            for(const date of o.general_application_dates || []) node("p",date.date+" · "+date.status,d,"notice");
+            for(const passage of o.legal_evidence || []) renderPassage(d,passage);
+            if(!(o.legal_evidence || []).length) node("p","No retrieved passage; verification required.",d);
+            const ref=o.reference?.source_url;
+            if(typeof ref==="string" && ref.startsWith("https://eur-lex.europa.eu/")){const a=node("a","Official reference",d);a.href=ref;a.target="_blank";a.rel="noopener noreferrer";}
+        }
+    } else node("p","No obligations mapped on the reviewed facts. This does not establish compliance.",parent,"notice");
+    if((report.proactive_suggestions || []).length){
+        node("h3","Suggested next actions",parent);
+        for(const suggestion of report.proactive_suggestions){
+            const row=node("div",undefined,parent,"compact-finding");
+            flag(row,"yellow","Advisory");
+            node("span",suggestion.action,row);
+            renderPassage(row,suggestion.evidence);
+        }
     }
-    if (!(report.proactive_suggestions || []).length) {
-        node("p", "No validated suggestions available.", parent);
-    }
-    const discovery = node("details", undefined, parent);
-    node("summary", "Additional potentially relevant legislation", discovery);
-    for (const passage of report.additional_legal_evidence || []) renderPassage(discovery, passage);
-
-    node("h3", "11 reporting dimensions", parent);
-
-    const dimensions = node("table", undefined, parent);
-
-    for (const dimension of report.dimensions) {
-        const row = node("tr", undefined, dimensions);
-
-        node("td", dimension.id + " — " + dimension.name, row);
-
-        node("td", dimension.obligation_ids.length
-            ? dimension.obligation_ids.join(", ")
-            : "Not mapped on current facts", row);
-    }
-
-    node("h3", "Limitations", parent);
-
-    const limitations = node("ul", undefined, parent);
-
-    for (const limitation of report.limitations) {
-        node("li", limitation, limitations);
-    }
+    const details=node("details",undefined,parent);
+    node("summary","Technical details, reporting dimensions and limitations",details);
+    const dimensions=node("ul",undefined,details);
+    for(const d of report.dimensions) node("li",d.id+" — "+d.name+": "+(d.obligation_ids.join(", ")||"Not mapped"),dimensions);
+    for(const l of report.limitations) node("p",l,details,"notice");
+    const raw=node("details",undefined,details);
+    node("summary","Classification data",raw);
+    node("pre",JSON.stringify(c,null,2),raw);
 }
+
 
 $("template").onclick = () => {
     const field = $("description");
-    field.value += (field.value ? "\n\n" : "") + "Project name:\nOrganisation:\nPurpose:\nUsers and countries:\nAI functionality and models:\nData processed:\nDecisions and human review:\nDeployment and distribution:\nSecurity and documentation:\n";
+    const marker = "=== PROJECT DESCRIPTION TEMPLATE ===";
+    if (field.value.includes(marker)) return;
+    field.value += (field.value ? "\n\n" : "") + marker + "\n" + $("template-help").querySelector("pre").textContent;
+    $("template").disabled = true;
     field.dispatchEvent(new Event("input"));
     field.focus();
 };
+$("description").addEventListener("input",()=>{$("template").disabled=$("description").value.includes("=== PROJECT DESCRIPTION TEMPLATE ===");});
 $("extract").onclick = () => startIntake(false);
 $("manual").onclick = () => startIntake(true);
 $("generate").onclick = generateReport;
