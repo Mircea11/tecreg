@@ -4,6 +4,13 @@ Unknown remains unknown. Dormant answers remain in the audit trail but cannot
 activate obligations. No automatic exemption or compliance certificate.
 """
 from assessment import Facts, classify
+import re
+
+ANNEX_POINTS = {"1(a)","1(b)","1(c)","2","3(a)","3(b)","3(c)","3(d)","4(a)","4(b)","5(a)","5(b)","5(c)","5(d)","6(a)","6(b)","6(c)","6(d)","6(e)","7(a)","7(b)","7(c)","7(d)","8(a)","8(b)"}
+
+def valid_annex_point(value):
+    return isinstance(value,str) and value.strip().lower().replace(" ","") in ANNEX_POINTS
+
 
 BASE = ("intended_purpose", "ai_system", "gpai_model_provider")
 ROLE = ("provider", "deployer")
@@ -13,6 +20,8 @@ TRANSPARENCY = ("article_50_interaction", "article_50_synthetic", "article_50_em
 def route(facts, context=None):
     f = dict(facts)
     c = dict(context or {})
+    if not valid_annex_point(f.get("annex_iii_point")):
+        f.pop("annex_iii_point",None)
     v = {**f, **c}
     active = []
     def add(*keys):
@@ -79,6 +88,10 @@ def project_review(facts, context=None):
     state=route(facts,context)
     active=set(state["active_fields"])
     f={k:v for k,v in facts.items() if k in active}
+    if not valid_annex_point(f.get("annex_iii_point")):
+        f.pop("annex_iii_point",None)
+    elif "annex_iii_point" in f:
+        f["annex_iii_point"]=f["annex_iii_point"].strip().lower().replace(" ","")
     c={k:v for k,v in (context or {}).items() if k in active}
     if state["stage"]=="not_ai":
         f["in_scope"]=False
