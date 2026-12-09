@@ -14,6 +14,7 @@ from assessment_intake import (
 )
 
 from assessment_guidance import guidance, QUESTIONS
+from assessment_evidence import exact_evidence, OBLIGATION_POINTS
 
 router = APIRouter()
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,8 +121,8 @@ def enrich_report(report, intake, engine, model_call):
                     if e.get("legal_id", "").split(":")[-1].split("_")[0:2] == provision.split("_")[0:2]]
                 # Keep paragraph-sized passages. Full articles remain available via the official link.
                 cache[query] = [e for e in matches if 0 < len(e.get("excerpt","")) <= 2200][:3]
-                if row["id"] == "A02_PRIVACY":
-                    cache[query] = [e for e in cache[query] if e["legal_id"].split(":")[-1] == "art_2_7"]
+                if row["id"] in OBLIGATION_POINTS:
+                    cache[query] = exact_evidence(engine, OBLIGATION_POINTS[row["id"]], matches)
             except Exception:
                 logger.exception("Assess legal retrieval failed")
                 cache[query] = []
