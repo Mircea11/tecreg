@@ -25,7 +25,7 @@ def route(facts, context=None):
                 "inactive_fields":sorted(set(v)-set(active))}
     add(*BASE)
     if f.get("in_scope") is False:
-        add("in_scope")
+        active[:] = ["intended_purpose","in_scope"]
         return finish("outside_scope","Reported exclusion; review its legal basis. Other laws may apply.",True)
     if f.get("ai_system") is False and f.get("gpai_model_provider") is False:
         return finish("not_ai","Neither an AI system nor provision of a GPAI model is reported. Other laws may apply.",True)
@@ -40,6 +40,8 @@ def route(facts, context=None):
             return finish("roles","Identify the organisation's role before mapping duties.")
         add("prohibited_practice")
         if f.get("prohibited_practice") is True:
+            if f.get("gpai_model_provider") is True:
+                add("systemic_risk","model_placed_on_market_date")
             return finish("critical","Reported prohibited-practice indicator. Identify the specific practice and exceptions before proceeding.",True)
         if f.get("prohibited_practice") is None:
             return finish("prohibition","Screen intended uses before assessing other duties.")
@@ -49,7 +51,9 @@ def route(facts, context=None):
         if f.get("annex_iii_match") is True:
             add("annex_iii_point","profiling")
             if f.get("profiling") is not True:
-                add("no_significant_risk_or_material_influence","article_6_3_condition")
+                add("no_significant_risk_or_material_influence")
+                if f.get("no_significant_risk_or_material_influence") is not False:
+                    add("article_6_3_condition")
         if any(v.get(k) is None or v.get(k)=="" for k in active):
             return finish("risk_screen","Resolve relevant high-risk routes; unrelated branches stay dormant.")
         add("personal_data_processed")
@@ -80,6 +84,6 @@ def project_review(facts, context=None):
         f["in_scope"]=False
     if state["stage"] in {"identify","scope"}:
         f.pop("in_scope",None)
-    # Critical screening ends system questions; preserve an independently
+    # Derive a negative feature-screen result only when all relevant feature\n    # questions are explicitly answered negatively, not from missing data.\n    features = [k for k in TRANSPARENCY if k in active]\n    if features and all(c.get(k) is False for k in features) and f.get("provider") is not None and f.get("deployer") is not None:\n        f["article_50_trigger"] = False\n    # Critical screening ends system questions; preserve an independently
     # reported model-provider role for subsequent model-specific review.
     return state,f,c
