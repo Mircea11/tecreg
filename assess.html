@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TECREG — Assess</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.assess-main {
+    max-width:1100px;
+    margin:32px auto;
+    padding:20px;
+}
+.assess-panel {
+    border:1px solid #8794a533;
+    border-radius:8px;
+    padding:24px;
+    margin:20px 0;
+}
+.assess-main textarea,
+.assess-main input,
+.assess-main select {
+    box-sizing:border-box;
+    padding:10px;
+    border:1px solid #8794a5;
+    border-radius:4px;
+    font:inherit;
+    background:#fff;
+    color:#182637;
+}
+.assess-main textarea {width:100%; min-height:180px;}
+.assess-main button {
+    background:#173b60;
+    color:white;
+    padding:10px 18px;
+    border:0;
+    border-radius:4px;
+    cursor:pointer;
+    margin:6px 6px 6px 0;
+}
+.assess-main button:disabled {opacity:.5; cursor:wait;}
+.fact-row {
+    border-bottom:1px solid #8794a533;
+    padding:16px 0;
+}
+.fact-row label {display:block; font-weight:600;}
+.fact-row input,.fact-row select {
+    width:100%;
+    max-width:650px;
+    margin:8px 0;
+}
+.candidate {
+    border-left:3px solid #477fa6;
+    padding:8px 12px;
+    margin:8px 0;
+}
+.missing-field {border-left:3px solid #c69335;padding-left:12px;}
+.assess-main table {width:100%;border-collapse:collapse;}
+.assess-main th,.assess-main td {
+    border-bottom:1px solid #8794a566;
+    text-align:left;
+    padding:10px;
+    vertical-align:top;
+}
+.badge {
+    display:inline-block;
+    padding:4px 8px;
+    border-radius:4px;
+    color:#fff;
+    background:#697586;
+}
+.badge.green {background:#257343;}
+.badge.amber {background:#a36512;}
+.badge.red {background:#a52a35;}
+.badge.grey {background:#697586;}
+.notice {font-size:.9em;opacity:.85;}
+[hidden] {display:none!important;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<nav class="top-nav">
+<a class="brand" href="./">
+<span class="brand-tec">tec</span><span class="brand-reg">Reg</span>
+</a>
+<span class="brand-subtitle">EU Technology Regulation Observatory</span>
+<div class="nav-links">
+<a href="./">Home</a>
+<a href="workspace.html">Ask</a>
+<a href="assess.html" class="active">Assess</a>
+<a href="docs">API</a>
+</div>
+</nav>
+</header>
+
+<main class="assess-main">
+
+<h1>Assess — preliminary regulatory assessment</h1>
+<p>AI Act working snapshot: 27 July 2026.
+Human-confirmed facts and deterministic assessment.
+Not a certificate of compliance.</p>
+
+<section class="assess-panel">
+<h2>1. Describe your AI system</h2>
+
+<textarea id="description" maxlength="8000"
+placeholder="Describe the organisation, intended use, AI functionality, users, data and operational context."></textarea>
+
+<button id="extract">Extract fact candidates</button>
+<button id="manual">Manual review</button>
+
+<p id="message" role="status"></p>
+</section>
+
+<section class="assess-panel" id="review-panel" hidden>
+<h2>2. Review and complete the facts</h2>
+<p>Model suggestions are not confirmed facts.
+Enter or explicitly accept each value.
+Leave uncertain information as Unknown.</p>
+
+<div id="fields"></div>
+
+<p>
+<label>
+<input type="checkbox" id="ack">
+I have reviewed the supplied facts.
+</label>
+</p>
+
+<label for="as-of">Assessment date</label>
+<input type="date" id="as-of" min="2026-07-27">
+
+<button id="generate">Generate assessment</button>
+<p id="review-message" role="status"></p>
+</section>
+
+<section class="assess-panel" id="report-panel" hidden>
+<h2>3. Preliminary assessment report</h2>
+<div id="report"></div>
+<button id="download">Download JSON report</button>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+let intake = null;
+let schema = [];
+let report = null;
+
+function node(tag, text, parent, cls) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    if (parent) parent.appendChild(el);
+    return el;
+}
+
+async function request(url, body) {
+    const options = body === undefined ? {} : {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body)
+    };
+    const response = await fetch(url, options);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            typeof data.detail === "string"
+            ? data.detail
+            : JSON.stringify(data.detail || data)
+        );
+    }
+    return data;
+}
+
+$("as-of").value = new Date().toISOString().slice(0,10);
+
+async function startIntake(manual) {
+    $("message").textContent = manual
+        ? "Preparing manual review..."
+        : "Extracting fact candidates...";
+    $("extract").disabled = true;
+    $("manual").disabled = true;
+    $("review-panel").hidden = true;
+    $("report-panel").hidden = true;
+    intake = null;
+    report = null;
+
+    try {
+        schema = (await request("/api/assess/schema")).fields;
+
+        intake = await request("/api/assess/intake", {
+            description:$("description").value,
+            manual
+        });
+
+        renderFields();
+        $("review-panel").hidden = false;
+
+        $("message").textContent =
+            Object.keys(intake.proposals).length +
+            " candidates; " +
+            intake.rejected_proposals.length +
+            " rejected proposals. Human review required.";
+
+    } catch (error) {
+        $("message").textContent = error.message;
+    } finally {
+        $("extract").disabled = false;
+        $("manual").disabled = false;
+    }
+}
+
+function renderFields() {
+    const parent = $("fields");
+    parent.replaceChildren();
+    $("ack").checked = false;
+
+    for (const f of schema) {
+        const row = node("div", undefined, parent, "fact-row");
+        row.id = "row-" + f.key;
+
+        const label = node("label", f.question, row);
+        label.htmlFor = "field-" + f.key;
+
+        const candidate = intake.proposals[f.key];
+
+        let control;
+
+        if (f.type === "boolean") {
+            control = node("select", undefined, row);
+
+            for (const [value, text] of [
+                ["", "Unknown"],
+                ["true", "Yes"],
+                ["false", "No"]
+            ]) {
+                const option = node("option", text, control);
+                option.value = value;
+            }
+        } else {
+            control = node("input", undefined, row);
+            control.type = f.type;
+            if (f.type === "text") {
+                control.placeholder = "Unknown";
+                control.maxLength = 500;
+            }
+        }
+
+        control.id = "field-" + f.key;
+        control.addEventListener("change", invalidateReport);
+
+        if (candidate) {
+            const box = node("div", undefined, row, "candidate");
+
+            node("p", "Suggested: " + String(candidate.value), box);
+            node("p", "Source: " + candidate.quote, box);
+            node("p", candidate.reason, box, "notice");
+
+            const accept = node("button", "Accept suggestion", box);
+
+            accept.onclick = () => {
+                control.value = String(candidate.value);
+                invalidateReport();
+            };
+        }
+    }
+}
+
+function invalidateReport() {
+    $("ack").checked = false;
+    $("report-panel").hidden = true;
+    report = null;
+}
+
+$("description").addEventListener("input", () => {
+    intake = null;
+    report = null;
+    $("review-panel").hidden = true;
+    $("report-panel").hidden = true;
+});
+
+$("as-of").addEventListener("change", invalidateReport);
+
+async function generateReport() {
+    if (!intake || !$("ack").checked) {
+        $("review-message").textContent =
+            "Explicit human review is required.";
+        return;
+    }
+
+    const review = {
+        acknowledged:true,
+        facts:{},
+        context:{}
+    };
+
+    for (const f of schema) {
+        const value = $("field-" + f.key).value;
+
+        if (value !== "") {
+            review[f.group][f.key] =
+                f.type === "boolean" ? value === "true" : value;
+        }
+    }
+
+    intake.review = review;
+
+    $("generate").disabled = true;
+    $("review-message").textContent = "Generating report...";
+
+    try {
+        report = await request("/api/assess/report", {
+            intake,
+            as_of:$("as-of").value
+        });
+
+        renderReport();
+        $("review-message").textContent = "Assessment generated.";
+        $("report-panel").hidden = false;
+        $("report-panel").scrollIntoView({behavior:"smooth"});
+
+    } catch (error) {
+        $("review-message").textContent = error.message;
+    } finally {
+        $("generate").disabled = false;
+    }
+}
+
+function renderReport() {
+    const parent = $("report");
+    parent.replaceChildren();
+
+    node("h3", "Classification", parent);
+    node("p", "Risk: " +
+        report.classification.risk_classification, parent);
+
+    node("p", "Assessment date: " + report.as_of, parent);
+    node("p", "Snapshot: " + report.snapshot, parent);
+
+    const details = node("details", undefined, parent);
+    node("summary", "Classification details", details);
+    node("pre", JSON.stringify(
+        report.classification, null, 2
+    ), details);
+
+    node("h3", "Missing facts and review requirements", parent);
+
+    const missing = new Set(report.missing_facts);
+    const missingList = node("ul", undefined, parent);
+
+    for (const f of schema) {
+        $("row-" + f.key).classList.toggle(
+            "missing-field", missing.has(f.key)
+        );
+    }
+
+    for (const key of missing) {
+        const field = schema.find(f => f.key === key);
+        const item = node(
+            "li", field ? field.question : key, missingList
+        );
+
+        if (field) {
+            const link = node("a", " — Review", item);
+            link.href = "#row-" + key;
+        }
+    }
+
+    node("h3", "Candidate obligations", parent);
+
+    const table = node("table", undefined, parent);
+    const header = node("tr", undefined, table);
+
+    for (const text of [
+        "Obligation", "Applicability", "Status",
+        "Dates / Evidence / Reference"
+    ]) node("th", text, header);
+
+    for (const obligation of report.obligations) {
+        const row = node("tr", undefined, table);
+
+        node("td", obligation.id + " — " +
+            obligation.obligation, row);
+
+        const applicability = node(
+            "td", obligation.applicability, row
+        );
+
+        node("p", obligation.condition, applicability, "notice");
+
+        const status = node("td", undefined, row);
+        node("span", obligation.status, status,
+            "badge " + obligation.status);
+
+        const evidence = node("td", undefined, row);
+
+        for (const schedule of
+            obligation.general_application_dates || []) {
+
+            node("p", schedule.date + " — " +
+                schedule.status, evidence);
+        }
+
+        node("p", obligation.evidence_requested, evidence);
+
+        const ref = obligation.reference;
+
+        if (ref && typeof ref === "object") {
+            const linkUrl = ref.url;
+
+            if (typeof linkUrl === "string" &&
+                linkUrl.startsWith("https://eur-lex.europa.eu/")) {
+
+                const link = node(
+                    "a", "Official legal reference", evidence
+                );
+
+                link.href = linkUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+            } else {
+                node("p", JSON.stringify(ref), evidence, "notice");
+            }
+        } else {
+            node("p", String(ref || ""), evidence, "notice");
+        }
+    }
+
+    node("h3", "11 reporting dimensions", parent);
+
+    const dimensions = node("table", undefined, parent);
+
+    for (const dimension of report.dimensions) {
+        const row = node("tr", undefined, dimensions);
+
+        node("td", dimension.id + " — " + dimension.name, row);
+
+        node("td", dimension.obligation_ids.length
+            ? dimension.obligation_ids.join(", ")
+            : "Not mapped on current facts", row);
+    }
+
+    node("h3", "Limitations", parent);
+
+    const limitations = node("ul", undefined, parent);
+
+    for (const limitation of report.limitations) {
+        node("li", limitation, limitations);
+    }
+}
+
+$("extract").onclick = () => startIntake(false);
+$("manual").onclick = () => startIntake(true);
+$("generate").onclick = generateReport;
+
+$("download").onclick = () => {
+    if (!report) return;
+
+    const blob = new Blob(
+        [JSON.stringify({intake, report}, null, 2)],
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "tecreg-assessment.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+</script>
+</body>
+</html>

@@ -222,3 +222,17 @@ and the existing browser interface.
 
 Reuse the existing classification, obligation and reporting
 engines. Do not modify the benchmarked Ask pipeline.
+
+## 2026-12-09 — Application scope refinement
+
+- The operational application contains two functional modules:
+  Ask and Assess.
+- LAB is removed from the application interface scope.
+- Experimental results, evaluation scripts, PostgreSQL records
+  and historical benchmarks remain preserved.
+- Experimental methodology and results belong to the presentation
+  and technical documentation.
+- A presentation slideshow may later be integrated into the homepage.
+- Monitor remains parked.
+- Simplify the homepage around two functional entry points:
+  Ask and Assess.

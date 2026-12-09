@@ -32,6 +32,9 @@ async def lifespan(app):
 
 app = FastAPI(title='TECREG', version='0.3.1', lifespan=lifespan)
 
+from assessment_api import router as assessment_router
+app.include_router(assessment_router)
+
 # Serve only the explicit public frontend files, never the repository root or data directory.
 @app.get('/', include_in_schema=False)
 def home():
