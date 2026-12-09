@@ -74,18 +74,23 @@ def classify(f: Facts):
               'roles': [], 'missing_facts': missing,
               'limitations': ['No compliance or certification conclusion.',
                               'Application dates, transitional rules and obligation-level conditions require the next assessment stage.',
-                              'No automated legal fact extraction in this checkpoint.']}
+                              'Classification uses reviewed inputs; extracted candidates are not independent verification.']}
     refs.add('art_2')
     if f.in_scope is False:
         report.update(scope='reported_out_of_scope', prohibition='not_evaluated',
                       risk_classification='not_evaluated', article_50='not_evaluated', gpai='not_evaluated')
     elif f.in_scope is None:
         ask('in_scope')
+    elif f.ai_system is False and f.gpai_model_provider is False:
+        report.update(scope='reported_out_of_scope', prohibition='not_evaluated',
+                      risk_classification='not_evaluated', article_50='not_evaluated',
+                      gpai='not_triggered', scope_reason='Neither AI system nor GPAI model provision reported')
+        refs.add('art_3')
     else:
         report['scope'] = 'reported_in_scope'
         if not f.intended_purpose.strip():
             ask('intended_purpose')
-        for role in ('provider', 'deployer'):
+        for role in (('provider', 'deployer') if f.ai_system is True else ()):
             value = getattr(f, role)
             if value is True:
                 report['roles'].append(role)
