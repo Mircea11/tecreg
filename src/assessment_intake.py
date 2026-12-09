@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from dataclasses import fields
 from assessment import Facts
 from assessment_report import build_report
+from assessment_progressive import project_review
 from datetime import date
 
 # These prompts describe candidate inputs, not an exhaustive legal checklist.
@@ -164,6 +165,7 @@ def confirmed_report(intake,as_of):
         if not isinstance(obj,dict) or set(obj)-set(allowed): raise ValueError('Unknown confirmed fields')
         for k,v in obj.items():
             if v is not None: check_value(k,v)
+    state, f, c = project_review(f,c)
     for key in ('system_placed_on_market_date','model_placed_on_market_date'):
         if c.get(key) and date.fromisoformat(c[key]) > date.fromisoformat(as_of):
             raise ValueError(key+': future placement date; leave unknown until placement occurs')
@@ -172,6 +174,8 @@ def confirmed_report(intake,as_of):
     # Unknown strings use the existing engine's empty-string representation.
     f={k:v for k,v in f.items() if v is not None}
     result=build_report(Facts(**f),as_of,c,{})
+    result['progressive'] = state
+    result['missing_facts'] = state['missing_fields'] + [k for k in result['missing_facts'] if k not in FACTS and k not in CONTEXT and k not in state['missing_fields']]
     result['intake']={'description_sha256':intake['description_sha256'],'basis':'Human-reported values; not independent verification','confirmed_fields':sorted([k for k,v in {**f,**c}.items() if v is not None])}
     return result
 
