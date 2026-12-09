@@ -81,6 +81,12 @@
 .template-preview{white-space:pre-wrap;border-left:3px solid #39d6f3;padding:10px 14px;background:#102943;color:#e5edf5}
 .assess-main details{margin:8px 0}.assess-main summary{cursor:pointer}
 .assess-main .fact-row{padding:8px 0;margin:4px 0}
+ .confirmation-box{padding:14px;border:1px solid #39d6f3;border-radius:6px;margin:18px 0}
+#template-help{border-left:3px solid #39d6f3;padding:10px 14px;background:#102943;color:#e5edf5}
+#template-help summary{font-weight:600;color:#39d6f3}
+.guided-card{border:1px solid #8794a544;border-radius:6px;padding:12px;margin:8px 0}
+.guided-card p{margin:6px 0}.guided-card button{margin:6px 8px 0 0}
+.confirmation-box.attention{outline:2px solid #e8c34b}
 </style>
 </head>
 <body>
@@ -108,12 +114,12 @@ Human-confirmed facts and deterministic assessment.
 Not a certificate of compliance.</p>
 
 <section class="assess-panel">
-<h2>1. Describe your AI system</h2>
+<h2>1. Describe your application</h2><p>Tell us what you built, what it does, who uses it and where. No knowledge of the AI Act is needed.</p>
 
 <textarea id="description" maxlength="8000"
 placeholder="Describe the organisation, intended use, AI functionality, users, data and operational context."></textarea>
 
-<details id="template-help"><summary>Optional description template</summary><pre class="template-preview">PROJECT
+<details id="template-help"><summary>Need help describing your project? · View a template</summary><pre class="template-preview">PROJECT
   Project name:
   Organisation:
 
@@ -140,19 +146,17 @@ DEPLOYMENT
 <p>Model suggestions are not confirmed facts.
 Resolve red questions first. Review reported facts before confirming. Yellow indicates a potential check; grey indicates an optional or conditional field.</p>
 
-<div id="fields"></div>
+<div id="guided-findings"></div><div id="fields"></div>
 
-<p>
-<label>
-<input type="checkbox" id="ack">
-I have reviewed the supplied facts.
-</label>
-</p>
+<div id="confirmation" class="confirmation-box">
+<label for="ack"><input type="checkbox" id="ack"> I have checked the information above. Unanswered questions may remain unknown.</label>
+<p class="notice">Confirm the project information, not legal compliance. TECREG will produce a conditional assessment where information is missing.</p>
+</div>
 
 <label for="as-of">Assessment date</label>
 <input type="date" id="as-of" min="2026-07-27">
 
-<button id="generate">Generate assessment</button>
+<button id="generate">Generate preliminary report</button>
 <p id="review-message" role="status"></p>
 </section>
 
@@ -225,9 +229,8 @@ async function startIntake(manual) {
 
         $("message").textContent =
             Object.keys(intake.proposals).length +
-            " candidates; " +
-            intake.rejected_proposals.length +
-            " rejected proposals. Human review required.";
+            " project facts identified. Review the preliminary interpretation and answer what you know."; 
+        $("review-panel").scrollIntoView({behavior:"smooth"});
 
     } catch (error) {
         $("message").textContent = error.message;
@@ -267,10 +270,43 @@ function refreshReview() {
         groups[color].appendChild(row);
         counts[color]++;
     }
-    $("critical-summary").textContent = "Critical questions (" + counts.red + ")";
+    $("critical-summary").textContent = "Information needed to clarify the assessment (" + counts.red + ")";
     $("potential-summary").textContent = "Potential / further checks (" + counts.yellow + ")";
-    $("supported-summary").textContent = "Reported facts (" + counts.green + ")";
+    $("supported-summary").textContent = "Project information to review (" + counts.green + ")";
     $("optional-summary").textContent = "Optional / conditional fields (" + counts.grey + ")";
+}
+function renderGuidance() {
+    const parent = $("guided-findings");
+    parent.replaceChildren();
+    node("h3","What TECREG understands so far",parent);
+    const guide = intake.guidance || {};
+    const findings = guide.findings || {};
+    const labels = {ai_system:"AI functionality",in_scope:"AI Act applicability",provider:"Your role as a supplier",deployer:"Your role as a user",article_50_trigger:"Transparency"};
+    for (const key of ["ai_system","in_scope","provider","deployer","article_50_trigger"]) {
+        const finding = findings[key];
+        const card = node("div",undefined,parent,"guided-card");
+        flag(card,finding && finding.value !== null?"yellow":"red",finding && finding.value !== null?"Preliminary":"Clarify");
+        node("strong",labels[key],card);
+        if (finding) {
+            node("p",finding.reason,card);
+            if(finding.missing) node("p","Still needed: "+finding.missing,card);
+            const details=node("details",undefined,card);
+            node("summary","Project evidence and legal basis",details);
+            node("p",finding.quote,details);
+            renderPassage(details,finding.evidence);
+            if(finding.value !== null){
+                const b=node("button","Accept preliminary interpretation",card);
+                b.onclick=()=>{$("field-"+key).value=String(finding.value);invalidateReport();refreshReview();b.textContent="Accepted — editable below";};
+            }
+        } else {
+            const q=guide.questions?.[key];
+            node("p",q?q.help:"More project information is needed; no conclusion has been inferred.",card,"notice");
+            for(const e of guide.evidence?.[key] || []) renderPassage(card,e);
+        }
+        const link=node("a"," · Review or clarify",card);
+        link.href="#row-"+key;
+        link.onclick=()=>{$("row-"+key).closest("details").open=true;};
+    }
 }
 function renderFields() {
     const parent = $("fields");
@@ -288,6 +324,7 @@ function renderFields() {
         const label = node("label",undefined,row);
         flag(label,"grey","Optional").id = "flag-" + f.key;
         label.append(document.createTextNode(f.question));
+        if(f.help){const help=node("details",undefined,row);node("summary","Why this matters",help);node("p",f.help,help,"notice");}
         label.htmlFor = "field-" + f.key;
         const candidate = intake.proposals[f.key];
         let control;
@@ -312,6 +349,7 @@ function renderFields() {
         }
     }
     refreshReview();
+    renderGuidance();
 }
 
 function invalidateReport() {
@@ -328,11 +366,14 @@ $("description").addEventListener("input", () => {
 });
 
 $("as-of").addEventListener("change", invalidateReport);
+$("ack").addEventListener("change",()=>{$("confirmation").classList.remove("attention");$("review-message").textContent="";});
 
 async function generateReport() {
     if (!intake || !$("ack").checked) {
-        $("review-message").textContent =
-            "Explicit human review is required.";
+        $("review-message").textContent = "Please tick the highlighted confirmation box immediately above. Unknown answers are allowed.";
+        $("confirmation").classList.add("attention");
+        $("confirmation").scrollIntoView({behavior:"smooth",block:"center"});
+        $("ack").focus();
         return;
     }
 
