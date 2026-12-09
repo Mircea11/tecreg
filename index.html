@@ -7,6 +7,7 @@
 <title>tecReg — European Technology Regulation Observatory</title>
 <meta content="tecReg is a practical regulatory intelligence platform for European AI, data and cybersecurity regulation." name="description"/>
 <link href="style.css" rel="stylesheet"/>
+<style>@media(max-width:850px){.hero .hero-grid{grid-template-columns:1fr!important}} .featured-card{text-decoration:none;color:inherit}</style>
 </head>
 <body>
 <!-- =========================================================
@@ -21,17 +22,11 @@
         EU Technology Regulation Observatory
       </span>
 <div class="nav-links">
-<a class="active" href="#">Home</a>
-<a href="#regulations">Regulations</a>
-<a href="#workflow">Tools</a>
-<a href="#status">Status</a>
-<a href="#mission">About</a>
+<a class="active" href="/">Home</a>
 <a href="workspace.html">Ask</a>
-<a href="assess.html">Assess</a></div>
-<div class="nav-actions">
-
-
-<a class="nav-button primary-button" href="workspace.html">Open Ask workspace</a>
+<a href="assess.html">Assess</a>
+<a href="#status">Development</a>
+<a href="#mission">About</a>
 </div>
 </nav>
 </header>
@@ -39,68 +34,22 @@
        HERO
        ========================================================= -->
 <section class="hero">
-<div class="hero-grid">
+<div class="hero-grid" style="grid-template-columns:minmax(0,1fr) minmax(240px,320px)">
 <!-- Main hero -->
 <div class="hero-main">
 <div class="hero-content">
-<div class="signal-line">
-<span class="signal-dot"></span>
-<span>SIGNAL</span>
-<span class="signal-arrow">›</span>
-<span>MONITOR</span>
-<span class="signal-arrow">›</span>
-<span>UNDERSTAND</span>
-<span class="signal-arrow">›</span>
-<span>PREPARE</span>
-</div>
+<div class="signal-line"><span class="signal-dot"></span><span>EXPLORE</span><span class="signal-arrow">›</span><span>UNDERSTAND</span><span class="signal-arrow">›</span><span>ASSESS</span></div>
 <h1>
             AI, Data &amp; Cybersecurity
             <span>Regulation Observatory</span>
 </h1>
-<p class="hero-description">
-            A practical intelligence platform tracking European tec regulation
-            for developers, companies and professionals — from early signals to
-            implementation.
-          </p>
-<div class="hero-buttons">
-<a class="hero-button hero-button-primary" href="workspace.html">Open Ask workspace</a>
-<a class="hero-button hero-button-secondary" href="assess.html">Open Assess workspace</a>
+<p class="hero-description">Explore European technology legislation and prepare evidence-supported preliminary assessments of AI systems.</p>
 </div>
 </div>
-</div>
-<!-- Featured regulations -->
-<aside class="featured-panel">
-<article class="featured-card featured-new">
-<div class="featured-content">
-<span class="featured-label">Available</span>
-<strong>EU AI Act</strong>
-<small>Ask — legislative snapshot</small>
-</div>
-<span class="card-arrow">›</span>
-</article>
-<article class="featured-card featured-updated">
-<div class="featured-content">
-<span class="featured-label">Planned</span>
-<strong>NIS2 Guidance</strong>
-<small>Not indexed in this MVP</small>
-</div>
-<span class="card-arrow">›</span>
-</article>
-<article class="featured-card featured-focus">
-<div class="featured-content">
-<span class="featured-label">Planned</span>
-<strong>Data Act</strong>
-<small>Not indexed in this MVP</small>
-</div>
-<span class="card-arrow">›</span>
-</article>
+<aside class="featured-panel" style="grid-template-rows:repeat(2,1fr)">
+<a class="featured-card featured-new" href="workspace.html"><div class="featured-content"><span class="featured-label">Available</span><strong>Ask</strong><small>Explore legislation and inspect cited legal evidence.</small></div><span class="card-arrow">›</span></a>
+<a class="featured-card featured-focus" href="assess.html"><div class="featured-content"><span class="featured-label">Available · preliminary</span><strong>Assess</strong><small>Analyse a project, review facts and identify regulatory obligations.</small></div><span class="card-arrow">›</span></a>
 </aside>
-<!-- Regulatory activity -->
-<aside class="activity-panel"><div class="activity-header">Verified development snapshot</div>
-<div class="activity-card"><div class="activity-icon">▣</div><strong>912</strong><span>English legal records</span></div>
-<div class="activity-card"><div class="activity-icon">◎</div><strong>912</strong><span>French aligned records</span></div>
-<div class="activity-card"><div class="activity-icon">▦</div><strong>14</strong><span>Consolidated annexes</span></div>
-<div class="activity-card"><div class="activity-icon">↗</div><strong>227</strong><span>Recitals per language</span></div></aside>
 </div>
 </section>
 <!-- =========================================================
@@ -127,7 +76,7 @@
 </div>
 </div>
 <div class="row-content mission-content">
-<p class="mission-statement">tecReg organises European technology regulation into searchable evidence. This local prototype covers a working AI Act legislative snapshot; assessment and source management are in development.</p>
+<p class="mission-statement">tecReg organises European technology regulation into searchable evidence. The current prototype provides legal evidence search and preliminary AI Act assessments. It does not certify compliance.</p>
 <div class="mission-principles">
 <div class="principle">
 <span class="principle-icon">◇</span>
@@ -213,218 +162,15 @@
 </div>
 </div>
 </section>
-<!-- Regulations -->
-<section class="control-row regulations-row" id="regulations">
-<div class="row-identity">
-<div class="row-icon">
-          ▣
-        </div>
-<div class="row-heading">
-<span class="row-kicker">
-            Key regulations at a glance
-          </span>
-<h2>
-            Key regulations<br/>
-            at a glance
-          </h2>
-<p>
-            Track the most relevant European<br/>
-            tecnology regulations in one place.
-          </p>
-</div>
-</div>
-<div class="row-content">
-<div class="regulation-grid">
-<article class="regulation-card">
-<div class="regulation-icon">
-              ▣
-            </div>
-<div>
-<h3>EU AI Act</h3>
-<p>Ask available</p>
-</div>
-<span class="regulation-arrow">›</span>
-</article>
-<article class="regulation-card">
-<div class="regulation-icon">
-              ◇
-            </div>
-<div>
-<h3>NIS2 Directive</h3>
-<p>Not indexed in this MVP</p>
-</div>
-<span class="regulation-arrow">›</span>
-</article>
-<article class="regulation-card">
-<div class="regulation-icon">
-              ◫
-            </div>
-<div>
-<h3>Data Act</h3>
-<p>Not indexed in this MVP</p>
-</div>
-<span class="regulation-arrow">›</span>
-</article>
-<article class="regulation-card">
-<div class="regulation-icon">
-              ▤
-            </div>
-<div>
-<h3>Cyber Resilience Act</h3>
-<p>Not indexed in this MVP</p>
-</div>
-<span class="regulation-arrow">›</span>
-</article>
-</div>
-</div>
-</section>
-<!-- Workflow -->
-<section class="control-row workflow-row" id="workflow">
-<div class="row-identity">
-<div class="row-icon">
-          ⚙
-        </div>
-<div class="row-heading">
-<span class="row-kicker">
-            From regulation to implementation
-          </span>
-<h2>
-            From regulation<br/>
-            to implementation
-          </h2>
-<p>
-            Turn complex regulatory information<br/>
-            into structured practical action.
-          </p>
-</div>
-</div>
-<div class="row-content">
-<div class="workflow-grid">
-<article class="workflow-card">
-<div class="workflow-icon">◉</div>
-<div>
-<h3>Monitor</h3>
-<p>
-                Track signals and<br/>
-                early developments.
-              </p>
-</div>
-<span class="workflow-arrow">›</span>
-</article>
-<article class="workflow-card">
-<div class="workflow-icon">⌕</div>
-<div>
-<h3>Analyse</h3>
-<p>
-                Understand impact<br/>
-                and obligations.
-              </p>
-</div>
-<span class="workflow-arrow">›</span>
-</article>
-<article class="workflow-card">
-<div class="workflow-icon">▤</div>
-<div>
-<h3>Prepare</h3>
-<p>
-                Access practical<br/>
-                guidance and resources.
-              </p>
-</div>
-<span class="workflow-arrow">›</span>
-</article>
-<article class="workflow-card">
-<div class="workflow-icon">⚙</div>
-<div>
-<h3>Implement</h3>
-<p>
-                Apply insights<br/>
-                in your organisation.
-              </p>
-</div>
-</article>
-</div>
-</div>
-</section>
+<section class="control-row regulations-row" id="regulations"><div class="row-identity"><div class="row-icon">▣</div><div class="row-heading"><span class="row-kicker">Current coverage</span><h2>EU AI Act</h2></div></div><div class="row-content"><p>English legal evidence · Working legislative snapshot: 27 July 2026</p></div></section>
 <!-- Observatory/status -->
 <section class="control-row status-row" id="status">
-<div class="row-identity">
-<div class="row-icon">
-          ▥
-        </div>
-<div class="row-heading">
-<span class="row-kicker">
-            Building a complete observatory
-          </span>
-<h2>
-            Building a complete<br/>
-            observatory
-          </h2>
-<p>
-            A growing platform with expanding<br/>
-            coverage and capabilities.
-          </p>
-</div>
-</div>
-<div class="row-content status-content">
-<div class="status-tools">
-<article class="status-card">
-<div class="status-icon">◫</div>
-<div>
-<h3>Expanded regulation coverage</h3>
-<p>
-                More topics, sectors and cross-cutting areas.
-              </p>
-</div>
-<span>›</span>
-</article>
-<article class="status-card">
-<div class="status-icon">⌘</div>
-<div>
-<h3>New tools and resources</h3>
-<p>
-                Templates, trackers and implementation support.
-              </p>
-</div>
-<span>›</span>
-</article>
-<article class="status-card">
-<div class="status-icon">▥</div>
-<div>
-<h3>Deeper insights and analysis</h3>
-<p>
-                Expert analysis and comparative views.
-              </p>
-</div>
-<span>›</span>
-</article>
-</div>
-<div class="progress-panel">
-<span class="progress-title">
-            Current progress and next steps
-          </span>
-<div class="progress-line">
-<div class="progress-stage completed">
-<span class="progress-dot">✓</span>
-<small>AI Act evidence search available</small>
-</div>
-<div class="progress-connector"></div>
-<div class="progress-stage current">
-<span class="progress-dot"></span>
-<small>Preliminary assessment available</small>
-</div>
-<div class="progress-connector future"></div>
-<div class="progress-stage future">
-<span class="progress-dot"></span>
-<small>
-                Additional sectors<br/>
-                coming soon
-              </small>
-</div>
-</div>
-</div>
-</div>
-</section>
+<div class="row-identity"><div class="row-icon">▥</div><div class="row-heading"><span class="row-kicker">Planned</span><h2>Further development</h2></div></div>
+<div class="row-content status-content"><div class="status-tools">
+<article class="status-card"><div class="status-icon">◉</div><div><h3>Monitor</h3><p>Legislative updates and regulatory monitoring.</p></div></article>
+<article class="status-card"><div class="status-icon">◫</div><div><h3>Extended coverage</h3><p>GDPR, NIS2, Data Act, CRA and other instruments from the 26-document research corpus.</p></div></article>
+<article class="status-card"><div class="status-icon">⌘</div><div><h3>Extended assessment</h3><p>Document and URL intake, OCR, implementation cost estimates and assessment history.</p></div></article>
+</div></div></section>
 </main>
 <!-- =========================================================
        FOOTER
@@ -434,13 +180,10 @@
 <span class="brand-tec">tec</span><span class="brand-reg">Reg</span>
 </div>
 <div>
-      European tecnology regulation intelligence
+      European technology regulation intelligence
     </div>
 <div class="footer-links">
-<a href="#mission">About</a>
-
-
-
+<a href="#mission">About</a> <a href="docs">API</a> <a href="https://github.com/Mircea11/tecreg">GitHub</a>
 </div>
 </footer>
 </body>
