@@ -336,6 +336,18 @@ async function generateReport() {
     }
 }
 
+function renderPassage(parent, passage) {
+    const d = node("details", undefined, parent);
+    node("summary", passage.legal_id, d);
+    node("p", passage.excerpt, d);
+    if (typeof passage.url === "string" && passage.url.startsWith("https://eur-lex.europa.eu/")) {
+        const a = node("a", "Read official provision", d);
+        a.href = passage.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+    }
+}
+
 function renderReport() {
     const parent = $("report");
     parent.replaceChildren();
@@ -346,6 +358,7 @@ function renderReport() {
 
     node("p", "Assessment date: " + report.as_of, parent);
     node("p", "Snapshot: " + report.snapshot, parent);
+    node("p", "Status legend: Green — reviewed support; Amber — partial or concern; Red — reported deficiency; Grey — insufficient evidence; N/A — not applicable on reported facts.", parent, "notice");
 
     const details = node("details", undefined, parent);
     node("summary", "Classification details", details);
@@ -416,6 +429,14 @@ function renderReport() {
         }
 
         node("p", obligation.evidence_requested, evidence);
+        node("p", "Certainty: " + (obligation.certainty || "insufficient"), evidence);
+        node("p", obligation.recommendation, evidence);
+        for (const passage of obligation.legal_evidence || []) {
+            renderPassage(evidence, passage);
+        }
+        if (!(obligation.legal_evidence || []).length) {
+            node("p", "No validated passage retrieved; review required.", evidence, "notice");
+        }
 
         const ref = obligation.reference;
 
@@ -439,6 +460,19 @@ function renderReport() {
             node("p", String(ref || ""), evidence, "notice");
         }
     }
+
+    node("h3", "Proactive checks and recommendations", parent);
+    node("p", "Advisory suggestions, not established obligations. Review the cited passages.", parent, "notice");
+    for (const suggestion of report.proactive_suggestions || []) {
+        node("p", suggestion.action, parent);
+        renderPassage(parent, suggestion.evidence);
+    }
+    if (!(report.proactive_suggestions || []).length) {
+        node("p", "No validated suggestions available.", parent);
+    }
+    const discovery = node("details", undefined, parent);
+    node("summary", "Additional potentially relevant legislation", discovery);
+    for (const passage of report.additional_legal_evidence || []) renderPassage(discovery, passage);
 
     node("h3", "11 reporting dimensions", parent);
 
