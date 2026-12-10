@@ -123,7 +123,7 @@ button.review-flag{cursor:pointer;border:0}.guided-card .review-flag{min-width:8
 Human-confirmed facts and deterministic assessment.
 Not a certificate of compliance.</p>
 
-<section class="assess-panel">
+<p id="pilot-policy" class="notice" role="status" hidden></p><p id="pilot-privacy" class="notice" hidden>Use non-confidential information only. A trial cookie and local operational metadata help enforce usage limits and monitor service reliability. This is a preliminary information service.</p><section class="assess-panel">
 <h2>1. Describe your application</h2><p>Tell us what you built, what it does, who uses it and where. No knowledge of the AI Act is needed.</p>
 
 <textarea id="description" maxlength="8000"
@@ -148,7 +148,7 @@ DEPLOYMENT
 <div class="confirmation-box">
 <label for="source-files"><strong>Project documents</strong> — optional, select multiple files</label>
 <input id="source-files" type="file" multiple accept=".txt,.md,.pdf,.docx,.pptx,.csv,.xlsx">
-<p class="notice">Up to eight files, 5 MB each, 10 MB total. Documents are processed locally by this TECREG server. Scanned pages require future OCR support. Website links are not yet retrieved automatically.</p>
+<p class="notice">Up to eight files, 5 MB each, 10 MB total. Documents are processed by this TECREG server. Scanned pages require future OCR support. Website links are not yet retrieved automatically.</p>
 <div id="source-list" role="status"></div>
 </div>
 <button id="extract">Analyse project</button>
@@ -705,6 +705,25 @@ $("download").onclick = () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+</script>
+<script>
+(async()=>{
+ try{
+  const r=await fetch("/api/pilot/policy",{cache:"no-store"});
+  if(!r.ok)return;
+  const p=await r.json();
+  if(!p.mode)return;
+  const el=document.getElementById("pilot-policy");
+  el.hidden=false;
+  el.textContent=p.tier+" access · "+p.requests_per_24h+" AI requests per 24 hours · "+p.interval_seconds+" seconds between requests. "+(p.documents_enabled?p.documents_per_24h+" text document request(s) per 24 hours; one TXT or Markdown file, up to "+p.document_max_characters+" characters.":"Public document intake is temporarily disabled.");
+  document.getElementById("pilot-privacy").hidden=false;
+  if(p.mode==="hybrid"&&p.tier!=="trusted"){
+   const a=document.createElement("a");a.href="/pilot-login";a.textContent=" Trusted tester access";el.append(a);
+  }
+  const input=document.getElementById("source-files");
+  if(input){input.multiple=false;input.accept=".txt,.md";input.disabled=!p.documents_enabled;}
+ }catch(_){}
+})();
 </script>
 </body>
 </html>
