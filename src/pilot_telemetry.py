@@ -1,5 +1,9 @@
 """Private local operational database; no content, raw IPs or credentials."""
 import os
+import hashlib
+import hmac
+import ipaddress
+import secrets
 import sqlite3
 import time
 from pathlib import Path
@@ -31,6 +35,28 @@ class Telemetry:
             CREATE INDEX IF NOT EXISTS reservations_ts ON reservations(ts);
             CREATE INDEX IF NOT EXISTS reservations_session ON reservations(session,ts);
             """)
+            for table in ("events","reservations"):
+                if "ip_key" not in {r[1] for r in c.execute("PRAGMA table_info("+table+")")}:
+                    c.execute("ALTER TABLE "+table+" ADD COLUMN ip_key TEXT NOT NULL DEFAULT ''")
+            c.execute("CREATE INDEX IF NOT EXISTS reservations_ip ON reservations(ip_key,ts)")
+        key_path=self.path.with_suffix(".ipkey")
+        try:
+            fd=os.open(key_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd,"wb") as stream:
+                stream.write(secrets.token_bytes(32))
+        key_path.chmod(0o600)
+        self.secret=key_path.read_bytes()
+        if len(self.secret)!=32:
+            raise RuntimeError("Invalid pilot IP pseudonym key.")
+    def ip_key(self,address):
+        ip=ipaddress.ip_address(address)
+        if isinstance(ip,ipaddress.IPv6Address) and ip.ipv4_mapped:
+            ip=ip.ipv4_mapped
+        group=str(ipaddress.ip_network(str(ip)+"/64",strict=False)) if ip.version==6 else str(ip)
+        return hmac.new(self.secret,group.encode(),hashlib.sha256).hexdigest()
     @contextmanager
     def db(self):
         c=sqlite3.connect(self.path,timeout=5)
@@ -42,7 +68,7 @@ class Telemetry:
             raise
         finally:
             c.close()
-    def reserve(self,session,tier,route,now=None):
+    def reserve(self,session,tier,route,now=None,ip_key=""):
         now=time.time() if now is None else now
         limit,interval,docs=(30,15,5) if tier=="trusted" else (5,120,1)
         with self.db() as c:
@@ -51,26 +77,30 @@ class Telemetry:
             rows=c.execute("SELECT ts,route FROM reservations WHERE session=? ORDER BY ts",(session,)).fetchall()
             count=c.execute("SELECT count(*) FROM reservations WHERE ts>?",(now-3600,)).fetchone()[0]
             if count>=30: return "Hourly service limit reached; try later.",3600
-            if len(rows)>=limit: return "Daily trial limit reached.",max(1,int(rows[0][0]+DAY-now)+1)
-            if route=="/api/assess/sources" and sum(r[1]==route for r in rows)>=docs:
-                return "Daily document limit reached.",DAY
-            if rows and now-rows[-1][0]<interval:
-                return "Please wait before the next AI request.",max(1,int(interval-now+rows[-1][0])+1)
-            c.execute("INSERT INTO reservations VALUES (?,?,?)",(now,session,route))
+            groups=[rows]
+            if ip_key:
+                groups.append(c.execute("SELECT ts,route FROM reservations WHERE ip_key=? ORDER BY ts",(ip_key,)).fetchall())
+            for group in groups:
+                if len(group)>=limit: return "Daily trial limit reached.",max(1,int(group[0][0]+DAY-now)+1)
+                if route=="/api/assess/sources" and sum(r[1]==route for r in group)>=docs:
+                    return "Daily document limit reached.",DAY
+                if group and now-group[-1][0]<interval:
+                    return "Please wait before the next AI request.",max(1,int(interval-now+group[-1][0])+1)
+            c.execute("INSERT INTO reservations(ts,session,route,ip_key) VALUES (?,?,?,?)",(now,session,route,ip_key))
         return None
-    def record(self,session,tier,route,method,status,elapsed_ms,received_bytes):
+    def record(self,session,tier,route,method,status,elapsed_ms,received_bytes,ip_key=""):
         now=time.time()
         with self.db() as c:
             c.execute("DELETE FROM events WHERE ts<?",(now-30*DAY,))
-            c.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?,?)",(now,session,tier,route,method,status,elapsed_ms,received_bytes))
+            c.execute("INSERT INTO events(ts,session,tier,route,method,status,elapsed_ms,received_bytes,ip_key) VALUES (?,?,?,?,?,?,?,?,?)",(now,session,tier,route,method,status,elapsed_ms,received_bytes,ip_key))
     def report(self,hours=24):
         since=time.time()-hours*3600
         with self.db() as c:
             c.execute("DELETE FROM events WHERE ts<?",(time.time()-30*DAY,))
-            totals=c.execute("SELECT count(*),count(DISTINCT NULLIF(session,'')),sum(status=429),sum(status>=500),sum(received_bytes) FROM events WHERE ts>=?",(since,)).fetchone()
+            totals=c.execute("SELECT count(*),count(DISTINCT NULLIF(session,'')),sum(status=429),sum(status>=500),sum(received_bytes),count(DISTINCT NULLIF(ip_key,'')) FROM events WHERE ts>=?",(since,)).fetchone()
             rows=c.execute("SELECT route,status,count(*),round(avg(elapsed_ms)),max(elapsed_ms) FROM events WHERE ts>=? GROUP BY route,status ORDER BY route,status",(since,)).fetchall()
             admitted=c.execute("SELECT route,count(*) FROM reservations WHERE ts>=? GROUP BY route",(max(since,time.time()-DAY),)).fetchall()
-        return {"hours":hours,"requests":totals[0],"observed_sessions":totals[1],"rate_or_busy_rejections":totals[2] or 0,"server_errors":totals[3] or 0,"request_bytes":totals[4] or 0,"admitted_last_24h_or_less":dict(admitted),"by_route_and_status":[dict(zip(("route","status","count","mean_ms","max_ms"),r)) for r in rows],"scope":"Gateway traffic only; session counts are not people; retention 30 days."}
+        return {"hours":hours,"requests":totals[0],"observed_sessions":totals[1],"observed_ip_groups":totals[5],"rate_or_busy_rejections":totals[2] or 0,"server_errors":totals[3] or 0,"request_bytes":totals[4] or 0,"admitted_last_24h_or_less":dict(admitted),"by_route_and_status":[dict(zip(("route","status","count","mean_ms","max_ms"),r)) for r in rows],"scope":"Gateway traffic only; session and IP-group counts are not people; retention 30 days."}
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
