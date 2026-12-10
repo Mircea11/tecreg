@@ -1,31 +1,47 @@
 """Single-worker pilot gateway. Bind only to loopback; terminate TLS at tunnel."""
 import asyncio
 import base64
+import hashlib
 import hmac
 import json
 import os
+import re
+import secrets
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import Response, JSONResponse
+from fastapi.responses import Response, JSONResponse, RedirectResponse
+
+from pilot_telemetry import Telemetry, EXPENSIVE
 
 UPSTREAM = "http://127.0.0.1:8002"
 MAX_BODY = 1_000_000
 PUBLIC_ORIGINS = {"https://tecreg.eu", "https://www.tecreg.eu"}
 PAGES = {"/", "/workspace.html", "/assess.html", "/style.css", "/assets/hero-europe-night.jpg"}
 READ = PAGES | {"/api/assess/schema"}
-POST = {"/api/ask", "/api/assess/intake", "/api/assess/route", "/api/assess/report"}
-# Document uploads are deliberately excluded pending confidentiality and resource tests.
+POST = {"/api/ask", "/api/assess/intake", "/api/assess/route", "/api/assess/report", "/api/assess/sources"}
+COOKIE = "tecreg_trial"
+PUBLIC_DOC_CHARS = 5000
 
 @asynccontextmanager
 async def lifespan(app):
     password = os.environ.get("TECREG_PILOT_PASSWORD", "")
-    if len(password) < 16:
+    mode = os.environ.get("TECREG_ACCESS_MODE", "open")
+    if mode not in {"open","hybrid","restricted"}:
+        raise RuntimeError("Unknown TECREG_ACCESS_MODE.")
+    if mode != "open" and len(password) < 16:
         raise RuntimeError("Set TECREG_PILOT_PASSWORD (at least 16 characters).")
-    app.state.password = password
+    app.state.password = password if mode != "open" else ""
+    app.state.mode = mode
     app.state.slot = asyncio.Lock()
-    async with httpx.AsyncClient(base_url=UPSTREAM, timeout=httpx.Timeout(180,connect=3), trust_env=False) as client:
+    app.state.recent = deque()
+    app.state.telemetry = Telemetry()
+    app.state.public_documents = os.environ.get("TECREG_PUBLIC_DOCUMENTS","0") == "1"
+    app.state.public_origins = {x.strip() for x in os.environ.get("TECREG_APP_ORIGINS","https://app.tecreg.eu").split(",") if x.strip()}
+    async with httpx.AsyncClient(base_url=UPSTREAM, timeout=httpx.Timeout(300,connect=3), trust_env=False) as client:
         app.state.client = client
         yield
 
@@ -38,12 +54,51 @@ def failure(code, message, extra=None):
     return JSONResponse({"detail":message}, status_code=code, headers={**headers(), **(extra or {})})
 
 def authorised(value, password):
+    if not password: return False
     try:
         if not value.startswith("Basic "): return False
         raw=base64.b64decode(value[6:],validate=True).decode("utf-8")
         return hmac.compare_digest(raw.encode(),("pilot:"+password).encode())
     except (ValueError, UnicodeError):
         return False
+
+def challenge():
+    return failure(401,"Trusted tester access requires the shared password.",{"WWW-Authenticate":'Basic realm="TECREG pilot", charset="UTF-8"'})
+
+@app.middleware("http")
+async def operational_events(request:Request, call_next):
+    path=request.url.path
+    known=READ | POST | {"/availability","/pilot-login","/api/pilot/policy"}
+    safe_path=path if path in known else "/other"
+    start=time.monotonic()
+    # Do not log availability polling as a unique visitor or set cross-site cookies.
+    token=request.cookies.get(COOKIE,"")
+    use_session=path in READ | POST | {"/pilot-login","/api/pilot/policy"}
+    fresh=use_session and not re.fullmatch(r"[a-f0-9]{64}",token)
+    if fresh: token=secrets.token_hex(32)
+    session=hashlib.sha256(token.encode()).hexdigest() if use_session else ""
+    tier="trusted" if authorised(request.headers.get("authorization",""),request.app.state.password) else "anonymous"
+    request.state.session=session
+    request.state.tier=tier
+    request.state.received_bytes=0
+    recent=request.app.state.recent
+    while recent and recent[0] < start-60: recent.popleft()
+    if len(recent)>=300:
+        # Keep high-volume rejected traffic from growing the database without bound.
+        return failure(429,"Service traffic limit reached.",{"Retry-After":"60"})
+    recent.append(start)
+    try:
+        response=await call_next(request)
+    except Exception:
+        response=failure(503,"Application temporarily unavailable.")
+    if fresh:
+        response.set_cookie(COOKIE,token,max_age=86400*30,httponly=True,secure=True,samesite="lax")
+    try:
+        request.app.state.telemetry.record(session,tier,safe_path,request.method,response.status_code,int((time.monotonic()-start)*1000),request.state.received_bytes)
+    except Exception:
+        # Fail closed for further expensive requests if storage becomes unavailable.
+        return failure(503,"Pilot monitoring unavailable.")
+    return response
 
 @app.get("/availability")
 async def availability(request:Request):
@@ -58,27 +113,62 @@ async def availability(request:Request):
         ready=False
     return JSONResponse({"status":"reachable" if ready else "unavailable"},headers=h,status_code=200 if ready else 503)
 
+@app.get("/api/pilot/policy")
+async def policy(request:Request):
+    if request.app.state.mode=="restricted" and request.state.tier!="trusted":
+        return challenge()
+    trusted=request.state.tier=="trusted"
+    return JSONResponse({"mode":request.app.state.mode,"tier":request.state.tier,
+        "requests_per_24h":30 if trusted else 5,"interval_seconds":15 if trusted else 120,
+        "documents_per_24h":5 if trusted else 1,"documents_enabled":request.app.state.public_documents,
+        "document_max_characters":PUBLIC_DOC_CHARS,"document_formats":[".txt",".md"],
+        "global_requests_per_hour":30},headers=headers())
+
+@app.get("/pilot-login")
+async def login(request:Request):
+    if request.app.state.mode=="open": return failure(404,"Trusted access is not configured.")
+    if request.state.tier!="trusted": return challenge()
+    return RedirectResponse("/workspace.html",status_code=303,headers=headers())
+
+def check_documents(body):
+    docs=body.get("documents")
+    description=body.get("description","")
+    if not isinstance(description,str) or not isinstance(docs,list) or len(docs)!=1:
+        raise ValueError("Submit one short text or Markdown document.")
+    d=docs[0]
+    if not isinstance(d,dict) or not isinstance(d.get("name"),str) or not d["name"].lower().endswith((".txt",".md")):
+        raise ValueError("Public document intake supports TXT and Markdown only.")
+    raw=base64.b64decode(d["data"],validate=True).decode("utf-8-sig")
+    if not raw.strip() or len(raw)+len(description)>PUBLIC_DOC_CHARS:
+        raise ValueError("Public document plus description must be at most 5,000 characters.")
+    if "\x00" in raw: raise ValueError("Invalid text document.")
+
 @app.api_route("/{path:path}",methods=["GET","POST","HEAD","PUT","PATCH","DELETE","OPTIONS"])
 async def proxy(path:str,request:Request):
     path="/"+path
     method=request.method
     if not ((method in {"GET","HEAD"} and path in READ) or (method=="POST" and path in POST)):
         return failure(404,"Not available in the pilot.")
-    if not authorised(request.headers.get("authorization",""),request.app.state.password):
-        return failure(401,"Pilot access required.",{"WWW-Authenticate":'Basic realm="TECREG pilot", charset="UTF-8"'})
-    # Do not proxy query overrides, cookies, client-supplied forwarding or authorization headers.
+    if request.app.state.mode=="restricted" and request.state.tier!="trusted": return challenge()
+    if path=="/api/assess/sources" and not request.app.state.public_documents:
+        return failure(403,"Public document intake is not enabled yet.")
     if request.url.query: return failure(400,"Query parameters are not supported.")
     data=b""
+    charge=False
     if method=="POST":
         origin=request.headers.get("origin")
-        expected="https://"+request.headers.get("host","")
-        if origin and origin not in {expected,"https://app.tecreg.eu","http://127.0.0.1:8780"}:
+        if origin and origin not in request.app.state.public_origins | {"http://127.0.0.1:8780"}:
             return failure(403,"Cross-origin submission is not allowed.")
         if request.headers.get("content-type","").split(";")[0].strip().lower()!="application/json":
             return failure(415,"JSON required.")
+        parts=[]
+        size=0
         async for part in request.stream():
-            data+=part
-            if len(data)>MAX_BODY: return failure(413,"Request too large.")
+            size+=len(part)
+            request.state.received_bytes=size
+            if size>MAX_BODY: return failure(413,"Request too large.")
+            parts.append(part)
+        data=b"".join(parts)
         try:
             body=json.loads(data)
             if not isinstance(body,dict): raise ValueError()
@@ -86,10 +176,12 @@ async def proxy(path:str,request:Request):
             return failure(400,"Invalid JSON.")
         if path=="/api/ask" and "benchmark_selector" in body:
             return failure(403,"Benchmark overrides are private.")
-        if path=="/api/assess/report":
-            intake=body.get("intake")
-            if not isinstance(intake,dict) or any(k.startswith("source_") for k in intake):
-                return failure(403,"Document-based reports are private during the pilot.")
+        if path=="/api/assess/sources":
+            try: check_documents(body)
+            except (ValueError,TypeError,KeyError) as exc: return failure(422,"Invalid or oversized public text document.")
+        if path=="/api/assess/report" and not isinstance(body.get("intake"),dict):
+            return failure(422,"Assessment intake required.")
+        charge=path in EXPENSIVE and not (path=="/api/assess/intake" and body.get("manual") is True)
     async def forward():
         try:
             r=await request.app.state.client.request(method,path,content=data if method=="POST" else None,headers={"Content-Type":"application/json"} if method=="POST" else {})
@@ -97,16 +189,18 @@ async def proxy(path:str,request:Request):
             return Response(r.content,status_code=r.status_code,headers={**headers(),"Content-Type":r.headers.get("content-type","application/octet-stream")})
         except httpx.HTTPError:
             return failure(503,"Application temporarily unavailable. Try again later.")
-    if method=="POST":
+    if charge:
         if request.app.state.slot.locked():
             return failure(429,"The application is busy. Please retry shortly.",{"Retry-After":"15"})
         async with request.app.state.slot:
-            # Do not offer benchmark-enabled backend to the public pilot.
             try:
                 h=await request.app.state.client.get("/api/health",timeout=3)
                 if h.status_code!=200 or h.json().get("benchmark_enabled") is not False:
                     return failure(503,"Pilot unavailable.")
             except (httpx.HTTPError,ValueError):
                 return failure(503,"Pilot unavailable.")
+            limit=request.app.state.telemetry.reserve(request.state.session,request.state.tier,path)
+            if limit:
+                return failure(429,limit[0],{"Retry-After":str(limit[1])})
             return await forward()
     return await forward()
