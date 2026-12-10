@@ -12,7 +12,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 14px;
 </style></head>
 <body><header class="site-header"><nav class="top-nav"><a class="brand" href="./"><span class="brand-tec">tec</span><span class="brand-reg">Reg</span></a><span class="brand-subtitle">EU Technology Regulation Observatory</span><div class="nav-links"><a href="./">Home</a><a href="workspace.html" class="active">Ask</a><a href="assess.html">Assess</a><a href="docs">API</a></div></nav></header>
 <main class="workspace"><div class="row-kicker">AI Act · Working legislative snapshot</div><h1>Ask — legal evidence workspace</h1><p>English evidence and model-generated explanations. Consolidated snapshot: 27 July 2026. For project-specific assessment, use Assess.</p>
-<div class="workspace-grid"><section class="pane"><div class="row-kicker">01 / Input</div><h2>Question</h2><form id="ask-form"><label for="question">Enter a legal question</label><textarea id="question" maxlength="2000" required placeholder="What does Article 14(4) require?"></textarea><label class="option"><input type="checkbox" id="generate" checked> Generate an explanation</label><button class="primary-button" id="submit" type="submit">Ask TECREG</button> <button type="button" id="reset">New question</button></form><p id="status" class="status" role="status" aria-live="polite">Ready</p><div class="examples"><h3>Example questions</h3><button type="button">What does Article 14(4) require?</button><button type="button">When does the AI Act apply?</button><button type="button">Which AI systems are covered by Annex III?</button></div></section>
+<p id="pilot-policy" class="notice" role="status" hidden></p><p id="pilot-privacy" class="notice" hidden>Use non-confidential information only. A trial cookie and local operational metadata help enforce usage limits and monitor service reliability. This is a preliminary information service.</p><div class="workspace-grid"><section class="pane"><div class="row-kicker">01 / Input</div><h2>Question</h2><form id="ask-form"><label for="question">Enter a legal question</label><textarea id="question" maxlength="2000" required placeholder="What does Article 14(4) require?"></textarea><label class="option"><input type="checkbox" id="generate" checked> Generate an explanation</label><button class="primary-button" id="submit" type="submit">Ask TECREG</button> <button type="button" id="reset">New question</button></form><p id="status" class="status" role="status" aria-live="polite">Ready</p><div class="examples"><h3>Example questions</h3><button type="button">What does Article 14(4) require?</button><button type="button">When does the AI Act apply?</button><button type="button">Which AI systems are covered by Annex III?</button></div></section>
 <section class="pane"><div class="row-kicker">02 / Evidence</div><h2>Legal source extracts</h2><p>Operative text and interpretative context are displayed separately.</p><div id="evidence"><p>Submit a question to retrieve sources.</p></div></section>
 <section class="pane"><div class="row-kicker">03 / Output</div><h2>Generated explanation</h2><p class="notice">Generated text is not official legislation or an independently verified legal conclusion. Check the linked sources.</p><div id="answer"><p>No explanation generated yet.</p></div><p id="scope"></p></section></div></main>
 <script>
@@ -38,7 +38,26 @@ function render(data){
   const labels={evidence_selected:'Evidence available',insufficient_evidence:'Insufficient relevant evidence',selection_unavailable:'Evidence selection could not be validated',clarify:'More information needed',unsupported_source:'Source unavailable',unsupported_request:'Request outside supported scope',reference_not_found:'Reference not found'};$('status').textContent=labels[data.status]||data.status;if(data.message)$('answer').prepend(element('p',data.message));
 }
 // Submit the question to the same-origin FastAPI server and display its response.
-$('ask-form').addEventListener('submit',async event=>{event.preventDefault();const q=$('question').value.trim();if(!q)return;$('submit').disabled=true;$('reset').disabled=true;$('status').textContent='Retrieving evidence and preparing requested output…';$('evidence').replaceChildren();$('answer').replaceChildren();$('scope').textContent='';try{const response=await fetch('./api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,generate:$('generate').checked})});if(!response.ok)throw new Error('HTTP '+response.status);render(await response.json());}catch(error){$('status').textContent='Request failed: '+error.message;$('answer').append(element('p','Check whether the local backend and model services are running.'));}finally{$('submit').disabled=false;$('reset').disabled=false;}});
+$('ask-form').addEventListener('submit',async event=>{event.preventDefault();const q=$('question').value.trim();if(!q)return;$('submit').disabled=true;$('reset').disabled=true;$('status').textContent='Retrieving evidence and preparing requested output…';$('evidence').replaceChildren();$('answer').replaceChildren();$('scope').textContent='';try{const response=await fetch('./api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,generate:$('generate').checked})});const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'HTTP '+response.status);render(data);}catch(error){$('status').textContent='Request failed: '+error.message;$('answer').append(element('p','Check whether the local backend and model services are running.'));}finally{$('submit').disabled=false;$('reset').disabled=false;}});
 $('reset').addEventListener('click',()=>{$('question').value='';$('evidence').replaceChildren();$('answer').replaceChildren();$('scope').textContent='';$('status').textContent='Ready';$('question').focus();});
 document.querySelectorAll('.examples button').forEach(button=>button.addEventListener('click',()=>{$('question').value=button.textContent;$('question').focus();}));
-</script></body></html>
+</script><script>
+(async()=>{
+ try{
+  const r=await fetch("/api/pilot/policy",{cache:"no-store"});
+  if(!r.ok)return;
+  const p=await r.json();
+  if(!p.mode)return;
+  const el=document.getElementById("pilot-policy");
+  el.hidden=false;
+  el.textContent=p.tier+" access · "+p.requests_per_24h+" AI requests per 24 hours · "+p.interval_seconds+" seconds between requests. "+(p.documents_enabled?p.documents_per_24h+" text document request(s) per 24 hours; one TXT or Markdown file, up to "+p.document_max_characters+" characters.":"Public document intake is temporarily disabled.");
+  document.getElementById("pilot-privacy").hidden=false;
+  if(p.mode==="hybrid"&&p.tier!=="trusted"){
+   const a=document.createElement("a");a.href="/pilot-login";a.textContent=" Trusted tester access";el.append(a);
+  }
+  const input=document.getElementById("source-files");
+  if(input){input.multiple=false;input.accept=".txt,.md";input.disabled=!p.documents_enabled;}
+ }catch(_){}
+})();
+</script>
+</body></html>
