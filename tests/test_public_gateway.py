@@ -23,7 +23,7 @@ class FakeUpstream:
 class GatewayTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
-        self.env=patch.dict(os.environ,{"TECREG_PILOT_PASSWORD":PASSWORD,"TECREG_ACCESS_MODE":"hybrid","TECREG_PILOT_DB":str(Path(self.tmp.name)/"pilot.sqlite3"),"TECREG_PUBLIC_DOCUMENTS":"1"})
+        self.env=patch.dict(os.environ,{"TECREG_PILOT_PASSWORD":PASSWORD,"TECREG_ACCESS_MODE":"hybrid","TECREG_PILOT_DB":str(Path(self.tmp.name)/"pilot.sqlite3"),"TECREG_PUBLIC_DOCUMENTS":"1","TECREG_TRUST_PROXY_IP":"0"})
         self.env.start()
         self.client=TestClient(gw.app,base_url="https://app.tecreg.eu")
         self.client.__enter__()
@@ -116,3 +116,20 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(report["requests"],2)
         self.assertEqual(report["observed_sessions"],1)
         self.assertNotIn(b"unique-private-test-string",gw.app.state.telemetry.path.read_bytes())
+
+    def test_ip_limit_across_sessions(self):
+        t=gw.app.state.telemetry
+        key=t.ip_key("192.0.2.1")
+        self.assertIsNone(t.reserve("a","anonymous","/api/ask",1000000,ip_key=key))
+        self.assertIsNotNone(t.reserve("b","anonymous","/api/ask",1000001,ip_key=key))
+        self.assertIsNone(t.reserve("b","anonymous","/api/ask",1000121,ip_key=key))
+        self.assertIsNone(t.reserve("c","anonymous","/api/ask",1000121,ip_key=t.ip_key("192.0.2.2")))
+        self.assertEqual(t.ip_key("2001:db8::1"),t.ip_key("2001:db8::2"))
+        from pilot_telemetry import Telemetry
+        self.assertEqual(Telemetry(t.path).ip_key("192.0.2.1"),key)
+    def test_missing_verified_ip_fails_closed(self):
+        gw.app.state.trust_proxy_ip=True
+        self.assertEqual(self.client.post("/api/ask",json={"question":"test"}).status_code,503)
+    def test_untrusted_peer_header_not_accepted(self):
+        gw.app.state.trust_proxy_ip=True
+        self.assertEqual(self.client.post("/api/ask",headers={"X-Forwarded-For":"192.0.2.1"},json={"question":"test"}).status_code,503)
