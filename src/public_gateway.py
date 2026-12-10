@@ -36,6 +36,8 @@ async def lifespan(app):
         raise RuntimeError("Set TECREG_PILOT_PASSWORD (at least 16 characters).")
     app.state.password = password if mode != "open" else ""
     app.state.mode = mode
+    # Enable only behind a verified, header-overwriting loopback proxy.
+    app.state.trust_proxy_ip = os.environ.get("TECREG_TRUST_PROXY_IP","0") == "1"
     app.state.slot = asyncio.Lock()
     app.state.recent = deque()
     app.state.telemetry = Telemetry()
@@ -79,6 +81,15 @@ async def operational_events(request:Request, call_next):
     session=hashlib.sha256(token.encode()).hexdigest() if use_session else ""
     tier="trusted" if authorised(request.headers.get("authorization",""),request.app.state.password) else "anonymous"
     request.state.session=session
+    request.state.ip_key=""
+    if use_session and request.app.state.trust_proxy_ip:
+        peer=request.client.host if request.client else ""
+        forwarded=request.headers.getlist("x-forwarded-for")
+        if peer in {"127.0.0.1","::1"} and len(forwarded)==1:
+            try:
+                request.state.ip_key=request.app.state.telemetry.ip_key(forwarded[0].strip())
+            except ValueError:
+                pass
     request.state.tier=tier
     request.state.received_bytes=0
     recent=request.app.state.recent
@@ -94,7 +105,7 @@ async def operational_events(request:Request, call_next):
     if fresh:
         response.set_cookie(COOKIE,token,max_age=86400*30,httponly=True,secure=True,samesite="lax")
     try:
-        request.app.state.telemetry.record(session,tier,safe_path,request.method,response.status_code,int((time.monotonic()-start)*1000),request.state.received_bytes)
+        request.app.state.telemetry.record(session,tier,safe_path,request.method,response.status_code,int((time.monotonic()-start)*1000),request.state.received_bytes,ip_key=request.state.ip_key)
     except Exception:
         # Fail closed for further expensive requests if storage becomes unavailable.
         return failure(503,"Pilot monitoring unavailable.")
@@ -122,7 +133,7 @@ async def policy(request:Request):
         "requests_per_24h":30 if trusted else 5,"interval_seconds":15 if trusted else 120,
         "documents_per_24h":5 if trusted else 1,"documents_enabled":request.app.state.public_documents,
         "document_max_characters":PUBLIC_DOC_CHARS,"document_formats":[".txt",".md"],
-        "global_requests_per_hour":30},headers=headers())
+        "global_requests_per_hour":30,"ip_limits_enabled":request.app.state.trust_proxy_ip},headers=headers())
 
 @app.get("/pilot-login")
 async def login(request:Request):
@@ -190,6 +201,8 @@ async def proxy(path:str,request:Request):
         except httpx.HTTPError:
             return failure(503,"Application temporarily unavailable. Try again later.")
     if charge:
+        if request.app.state.trust_proxy_ip and not request.state.ip_key:
+            return failure(503,"Verified client address unavailable.")
         if request.app.state.slot.locked():
             return failure(429,"The application is busy. Please retry shortly.",{"Retry-After":"15"})
         async with request.app.state.slot:
@@ -199,7 +212,7 @@ async def proxy(path:str,request:Request):
                     return failure(503,"Pilot unavailable.")
             except (httpx.HTTPError,ValueError):
                 return failure(503,"Pilot unavailable.")
-            limit=request.app.state.telemetry.reserve(request.state.session,request.state.tier,path)
+            limit=request.app.state.telemetry.reserve(request.state.session,request.state.tier,path,ip_key=request.state.ip_key)
             if limit:
                 return failure(429,limit[0],{"Retry-After":str(limit[1])})
             return await forward()
