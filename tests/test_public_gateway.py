@@ -18,6 +18,7 @@ class FakeUpstream:
     async def get(self,path,**kwargs):
         return httpx.Response(200,json={"status":"ready","benchmark_enabled":False,"llm_url":"private"}) if self.ready else httpx.Response(503)
     async def request(self,method,path,**kwargs):
+        if method=="HEAD": return httpx.Response(405)
         return httpx.Response(200,json={"path":path})
 
 class GatewayTests(unittest.TestCase):
@@ -133,3 +134,12 @@ class GatewayTests(unittest.TestCase):
     def test_untrusted_peer_header_not_accepted(self):
         gw.app.state.trust_proxy_ip=True
         self.assertEqual(self.client.post("/api/ask",headers={"X-Forwarded-For":"192.0.2.1"},json={"question":"test"}).status_code,503)
+
+    def test_head_read_only(self):
+        for path in ["/assess.html","/workspace.html","/style.css","/api/assess/schema"]:
+            r=self.client.head(path)
+            self.assertEqual(r.status_code,200)
+            self.assertEqual(r.content,b"")
+            self.assertGreater(int(r.headers["content-length"]),0)
+        self.assertEqual(self.client.head("/api/health").status_code,404)
+        self.assertEqual(self.client.head("/api/ask").status_code,404)
