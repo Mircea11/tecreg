@@ -239,10 +239,10 @@
   const panel=document.getElementById("service-state");
   const status=document.getElementById("application-status");
   const detail=document.getElementById("application-detail");
-  const publicHosts=["tecreg.eu","www.tecreg.eu","mircea11.github.io"];
+  const publicHosts=["tecreg.eu","www.tecreg.eu","mircea11.github.io","bm-hp-z4-g4-workstation.tail8d1542.ts.net"];
   const isPublic=publicHosts.includes(location.hostname);
   const links=[...document.querySelectorAll('a[href="workspace.html"],a[href="assess.html"]')];
-  const app="https://app.tecreg.eu"; // Replace only after verifying the external tunnel address.
+  const app="https://bm-hp-z4-g4-workstation.tail8d1542.ts.net"; // Temporary public beta endpoint.
   function state(kind,title,message,enabled){
     panel.dataset.state=kind;status.textContent=title;detail.textContent=message;
     links.forEach(a=>a.setAttribute("aria-disabled",String(!enabled)));
