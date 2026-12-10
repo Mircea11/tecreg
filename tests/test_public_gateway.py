@@ -2,6 +2,7 @@ import base64
 import os
 import sys
 import unittest
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 import httpx
@@ -21,9 +22,10 @@ class FakeUpstream:
 
 class GatewayTests(unittest.TestCase):
     def setUp(self):
-        self.env=patch.dict(os.environ,{"TECREG_PILOT_PASSWORD":PASSWORD})
+        self.tmp=tempfile.TemporaryDirectory()
+        self.env=patch.dict(os.environ,{"TECREG_PILOT_PASSWORD":PASSWORD,"TECREG_ACCESS_MODE":"hybrid","TECREG_PILOT_DB":str(Path(self.tmp.name)/"pilot.sqlite3"),"TECREG_PUBLIC_DOCUMENTS":"1"})
         self.env.start()
-        self.client=TestClient(gw.app)
+        self.client=TestClient(gw.app,base_url="https://app.tecreg.eu")
         self.client.__enter__()
         self.real=gw.app.state.client
         gw.app.state.client=FakeUpstream()
@@ -31,6 +33,7 @@ class GatewayTests(unittest.TestCase):
         gw.app.state.client=self.real
         self.client.__exit__(None,None,None)
         self.env.stop()
+        self.tmp.cleanup()
     def test_public_status(self):
         r=self.client.get("/availability",headers={"Origin":"https://tecreg.eu"})
         self.assertEqual(r.json(),{"status":"reachable"})
@@ -39,12 +42,15 @@ class GatewayTests(unittest.TestCase):
         gw.app.state.client=FakeUpstream(False)
         self.assertEqual(self.client.get("/availability").status_code,503)
     def test_authentication(self):
-        self.assertEqual(self.client.get("/assess.html").status_code,401)
+        self.assertEqual(self.client.get("/assess.html").status_code,200)
+        self.assertEqual(self.client.get("/pilot-login").status_code,401)
+        self.assertEqual(self.client.get("/api/pilot/policy").json()["tier"],"anonymous")
+        self.assertEqual(self.client.get("/api/pilot/policy",headers=AUTH).json()["tier"],"trusted")
         self.assertEqual(self.client.get("/assess.html",headers=AUTH).status_code,200)
     def test_private_paths(self):
         for path in ["/api/health","/docs","/openapi.json","/.env.tecreg"]:
             self.assertEqual(self.client.get(path,headers=AUTH).status_code,404)
-        self.assertEqual(self.client.post("/api/assess/sources",headers=AUTH,json={}).status_code,404)
+        self.assertEqual(self.client.post("/api/assess/sources",headers=AUTH,json={}).status_code,422)
     def test_no_benchmark(self):
         self.assertEqual(self.client.post("/api/ask",headers=AUTH,json={"question":"test","benchmark_selector":"llm"}).status_code,403)
     def test_json_and_limits(self):
@@ -60,3 +66,53 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(self.client.post("/api/ask",headers=AUTH,json={"question":"test"}).status_code,429)
         finally:
             self.client.portal.call(gw.app.state.slot.release)
+
+    def test_trial_cooldown(self):
+        self.client.get("/assess.html")
+        self.assertEqual(self.client.post("/api/ask",json={"question":"test"}).status_code,200)
+        r=self.client.post("/api/ask",json={"question":"test"})
+        self.assertEqual(r.status_code,429)
+        self.assertIn("Retry-After",r.headers)
+    def test_cheap_requests_do_not_consume_quota(self):
+        self.client.get("/assess.html")
+        for _ in range(6):
+            self.assertEqual(self.client.post("/api/assess/route",json={}).status_code,200)
+        self.assertEqual(self.client.post("/api/ask",json={"question":"test"}).status_code,200)
+    def test_document(self):
+        self.client.get("/assess.html")
+        doc={"documents":[{"name":"case.md","data":base64.b64encode(b"Test project").decode()}]}
+        self.assertEqual(self.client.post("/api/assess/sources",json=doc).status_code,200)
+        self.assertEqual(self.client.post("/api/assess/sources",json=doc).status_code,429)
+    def test_document_formats(self):
+        doc={"documents":[{"name":"test.pdf","data":"YWJj"}]}
+        self.assertEqual(self.client.post("/api/assess/sources",json=doc).status_code,422)
+    def test_document_switch(self):
+        gw.app.state.public_documents=False
+        self.assertEqual(self.client.post("/api/assess/sources",json={}).status_code,403)
+    def test_restricted_mode(self):
+        gw.app.state.mode="restricted"
+        self.assertEqual(self.client.get("/assess.html").status_code,401)
+        self.assertEqual(self.client.get("/assess.html",headers=AUTH).status_code,200)
+    def test_persistent_daily_and_document_limits(self):
+        from pilot_telemetry import Telemetry
+        t=gw.app.state.telemetry
+        now=1000000
+        self.assertIsNone(t.reserve("a","anonymous","/api/assess/sources",now))
+        self.assertIsNotNone(t.reserve("a","anonymous","/api/assess/sources",now+121))
+        for i in range(1,5):
+            self.assertIsNone(t.reserve("a","anonymous","/api/ask",now+i*121))
+        t=Telemetry(t.path)
+        self.assertIsNotNone(t.reserve("a","anonymous","/api/ask",now+605))
+        self.assertIsNone(t.reserve("a","anonymous","/api/ask",now+86401))
+    def test_global_limit(self):
+        t=gw.app.state.telemetry
+        for i in range(30):
+            self.assertIsNone(t.reserve(str(i),"anonymous","/api/ask",1000000))
+        self.assertIsNotNone(t.reserve("new","anonymous","/api/ask",1000001))
+    def test_telemetry_no_content(self):
+        self.client.get("/assess.html")
+        self.client.post("/api/ask",json={"question":"unique-private-test-string"})
+        report=gw.app.state.telemetry.report()
+        self.assertEqual(report["requests"],2)
+        self.assertEqual(report["observed_sessions"],1)
+        self.assertNotIn(b"unique-private-test-string",gw.app.state.telemetry.path.read_bytes())
