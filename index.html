@@ -163,7 +163,7 @@
 </div>
 </div>
 </section>
-<section class="control-row" id="offline-help"><div class="row-identity"><div class="row-heading"><span class="row-kicker">Service information</span><h2>Using TECREG</h2></div></div><div class="row-content"><p>The public information page remains accessible when the application server is unavailable. Ask and Assess require a live connection. The invited-user pilot accepts short, non-confidential questions and descriptions; do not submit confidential documents or personal information. If the service is unavailable, retry later. The assessment is preliminary and does not certify compliance.</p><details><summary>Example of an assessment</summary><p>An AI tool used for recruitment may trigger the Annex III employment route. The intended use, operator role, profiling and relevant exceptions must be reviewed before a classification is made. Existing safeguards and missing evidence should be considered separately from applicability.</p></details></div></section>
+<section class="control-row" id="offline-help"><div class="row-identity"><div class="row-heading"><span class="row-kicker">Service information</span><h2>Using TECREG</h2></div></div><div class="row-content"><p>The public information page remains accessible when the application server is unavailable. Ask and Assess require a live connection. The open beta offers five AI requests per browser in 24 hours, with at least two minutes between them, subject to shared capacity. When enabled, one short text or Markdown document is allowed per browser per day. Do not submit confidential documents or personal information. A first-party trial cookie and local operational records are used to enforce quotas and monitor reliability. The monitoring database records request metadata rather than submitted content. If the service is unavailable, retry later. The assessment is preliminary and does not certify compliance.</p><details><summary>Example of an assessment</summary><p>An AI tool used for recruitment may trigger the Annex III employment route. The intended use, operator role, profiling and relevant exceptions must be reviewed before a classification is made. Existing safeguards and missing evidence should be considered separately from applicability.</p></details></div></section>
 <section class="control-row regulations-row" id="regulations"><div class="row-identity"><div class="row-icon">▣</div><div class="row-heading"><span class="row-kicker">Current coverage</span><h2>EU AI Act</h2></div></div><div class="row-content"><p>English legal evidence · Working legislative snapshot: 27 July 2026</p></div></section>
 <!-- Observatory/status -->
 <section class="control-row status-row" id="status">
@@ -213,7 +213,7 @@
       ok=response.ok&&(await response.json()).status==="reachable";
     }catch(_){}
     finally{clearTimeout(timer);}
-    status.textContent=ok?"Application reachable · invited-user pilot":"Application unavailable · information remains accessible";
+    status.textContent=ok?"Application reachable · open beta":"Application unavailable · information remains accessible";
     for(const a of document.querySelectorAll('a[href^="'+app+'/"]'))a.setAttribute("aria-disabled",String(!ok));
   }
   check();
