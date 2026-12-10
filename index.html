@@ -46,9 +46,10 @@
 <p class="hero-description">Explore European technology legislation and prepare evidence-supported preliminary assessments of AI systems.</p>
 </div>
 </div>
-<aside class="featured-panel" style="grid-template-rows:repeat(2,1fr)">
-<a class="featured-card featured-new" href="workspace.html"><div class="featured-content"><span class="featured-label">Available</span><strong>Ask</strong><small>Explore legislation and inspect cited legal evidence.</small></div><span class="card-arrow">›</span></a>
-<a class="featured-card featured-focus" href="assess.html"><div class="featured-content"><span class="featured-label">Available · preliminary</span><strong>Assess</strong><small>Analyse a project, review facts and identify regulatory obligations.</small></div><span class="card-arrow">›</span></a>
+<aside class="featured-panel" style="grid-template-rows:auto repeat(2,1fr)">
+<p id="application-status" role="status" aria-live="polite">Checking application connection…</p>
+<a class="featured-card featured-new" href="workspace.html"><div class="featured-content"><span class="featured-label">Legal evidence</span><strong>Ask</strong><small>Explore legislation and inspect cited legal evidence.</small></div><span class="card-arrow">›</span></a>
+<a class="featured-card featured-focus" href="assess.html"><div class="featured-content"><span class="featured-label">Preliminary assessment</span><strong>Assess</strong><small>Analyse a project, review facts and identify regulatory obligations.</small></div><span class="card-arrow">›</span></a>
 </aside>
 </div>
 </section>
@@ -162,6 +163,7 @@
 </div>
 </div>
 </section>
+<section class="control-row" id="offline-help"><div class="row-identity"><div class="row-heading"><span class="row-kicker">Service information</span><h2>Using TECREG</h2></div></div><div class="row-content"><p>The public information page remains accessible when the application server is unavailable. Ask and Assess require a live connection. The invited-user pilot accepts short, non-confidential questions and descriptions; do not submit confidential documents or personal information. If the service is unavailable, retry later. The assessment is preliminary and does not certify compliance.</p><details><summary>Example of an assessment</summary><p>An AI tool used for recruitment may trigger the Annex III employment route. The intended use, operator role, profiling and relevant exceptions must be reviewed before a classification is made. Existing safeguards and missing evidence should be considered separately from applicability.</p></details></div></section>
 <section class="control-row regulations-row" id="regulations"><div class="row-identity"><div class="row-icon">▣</div><div class="row-heading"><span class="row-kicker">Current coverage</span><h2>EU AI Act</h2></div></div><div class="row-content"><p>English legal evidence · Working legislative snapshot: 27 July 2026</p></div></section>
 <!-- Observatory/status -->
 <section class="control-row status-row" id="status">
@@ -186,5 +188,37 @@
 <a href="#mission">About</a> <a href="docs">API</a> <a href="https://github.com/Mircea11/tecreg">GitHub</a>
 </div>
 </footer>
+<script>
+(() => {
+  const status=document.getElementById("application-status");
+  const isPublic=["tecreg.eu","www.tecreg.eu"].includes(location.hostname);
+  if(!isPublic){status.textContent="Development application · local server";return;}
+  const app="https://app.tecreg.eu";
+  for(const a of document.querySelectorAll('a[href="workspace.html"],a[href="assess.html"]')){
+    a.href=app+"/"+a.getAttribute("href");
+    a.setAttribute("aria-disabled","true");
+    a.addEventListener("click",event=>{
+      if(a.getAttribute("aria-disabled")==="true"){
+        event.preventDefault();
+        document.getElementById("offline-help").scrollIntoView({behavior:"smooth"});
+      }
+    });
+  }
+  async function check(){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),3500);
+    let ok=false;
+    try{
+      const response=await fetch(app+"/availability",{signal:controller.signal,cache:"no-store",credentials:"omit"});
+      ok=response.ok&&(await response.json()).status==="reachable";
+    }catch(_){}
+    finally{clearTimeout(timer);}
+    status.textContent=ok?"Application reachable · invited-user pilot":"Application unavailable · information remains accessible";
+    for(const a of document.querySelectorAll('a[href^="'+app+'/"]'))a.setAttribute("aria-disabled",String(!ok));
+  }
+  check();
+  setInterval(check,60000);
+})();
+</script>
 </body>
 </html>
