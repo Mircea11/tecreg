@@ -198,9 +198,13 @@ async def proxy(path:str,request:Request):
         charge=path in EXPENSIVE and not (path=="/api/assess/intake" and body.get("manual") is True)
     async def forward():
         try:
-            r=await request.app.state.client.request(method,path,content=data if method=="POST" else None,headers={"Content-Type":"application/json"} if method=="POST" else {})
+            r=await request.app.state.client.request("GET" if method=="HEAD" else method,path,content=data if method=="POST" else None,headers={"Content-Type":"application/json"} if method=="POST" else {})
             if r.status_code>=500: return failure(503,"Application temporarily unavailable. Try again later.")
-            return Response(r.content,status_code=r.status_code,headers={**headers(),"Content-Type":r.headers.get("content-type","application/octet-stream")})
+            response_headers={**headers(),"Content-Type":r.headers.get("content-type","application/octet-stream")}
+            if method=="HEAD":
+                response_headers["Content-Length"]=str(len(r.content))
+                return Response(b"",status_code=r.status_code,headers=response_headers)
+            return Response(r.content,status_code=r.status_code,headers=response_headers)
         except httpx.HTTPError:
             return failure(503,"Application temporarily unavailable. Try again later.")
     if charge:
