@@ -7,7 +7,31 @@
 <title>tecReg — European Technology Regulation Observatory</title>
 <meta content="tecReg is a practical regulatory intelligence platform for European AI, data and cybersecurity regulation." name="description"/>
 <link href="style.css" rel="stylesheet"/>
-<style>@media(max-width:850px){.hero .hero-grid{grid-template-columns:1fr!important}} .featured-card{text-decoration:none;color:inherit}</style>
+<style>
+@media(max-width:850px){.hero .hero-grid,.library-grid,.beta-limits,.control-row{grid-template-columns:1fr!important}.row-identity{border-right:0!important}.top-nav{display:flex;flex-wrap:wrap;gap:12px}.nav-links{flex-wrap:wrap;gap:14px}.hero-main{background-size:cover!important;background-position:center!important}}
+.featured-card{text-decoration:none;color:inherit}
+.featured-card[aria-disabled=true],.nav-links a[aria-disabled=true]{opacity:.64;cursor:default}
+.service-state{padding:14px 15px;border:1px solid var(--border);border-radius:var(--radius-medium);background:var(--panel-bg)}
+.service-state .state-line{display:flex;align-items:center;gap:9px;font-weight:750;color:var(--amber);margin:7px 0}
+.service-state[data-state=online] .state-line{color:var(--green)}
+.service-state[data-state=local] .state-line{color:var(--cyan)}
+.state-dot{width:9px;height:9px;background:currentColor;border-radius:50%;flex:none}
+.service-state p{color:var(--muted);font-size:12px;margin:6px 0 0}
+.featured-panel .featured-card{min-height:75px}
+.beta-limits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:9px 0}
+.beta-limits div{padding:11px 14px;border:1px solid var(--border);background:var(--card-bg);border-radius:8px}
+.beta-limits strong{font-size:20px;display:block}
+.beta-limits small,.library-intro,.subtle{font-size:13px;color:var(--muted)}
+.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.library-column{padding:14px;border:1px solid var(--border);background:var(--card-bg);border-radius:10px;min-width:0}
+.library-column h3{margin:0 0 8px;color:var(--blue-light)}
+.library-column details{border-top:1px solid var(--border-soft);padding:11px 0;font-size:13px}
+.library-column summary{cursor:pointer;font-weight:700;color:var(--text)}
+.library-column details p{margin:8px 0;color:#cbd9ea}
+.library-column details a,.text-link{color:var(--blue-light);text-decoration:underline;text-underline-offset:3px}
+.library-column details:last-child{padding-bottom:0}
+.hero-main .hero-content{max-width:670px}
+</style>
 </head>
 <body>
 <!-- =========================================================
@@ -25,6 +49,7 @@
 <a class="active" href="/">Home</a>
 <a href="workspace.html">Ask</a>
 <a href="assess.html">Assess</a>
+<a href="#examples">Examples</a>
 <a href="#status">Development</a>
 <a href="#mission">About</a>
 </div>
@@ -46,10 +71,11 @@
 <p class="hero-description">Explore European technology legislation and prepare evidence-supported preliminary assessments of AI systems.</p>
 </div>
 </div>
-<aside class="featured-panel" style="grid-template-rows:auto repeat(2,1fr)">
-<p id="application-status" role="status" aria-live="polite">Checking application connection…</p>
+<aside class="featured-panel" style="grid-template-rows:auto repeat(3,1fr)">
+<div class="service-state" id="service-state" data-state="checking"><div class="row-kicker">Open beta · live service</div><div class="state-line" role="status" aria-live="polite"><span class="state-dot"></span><span id="application-status">Checking connection…</span></div><p id="application-detail">Live tools require the application server. Examples are always accessible here.</p><p><a class="text-link" href="#offline-help">Service conditions</a></p></div>
 <a class="featured-card featured-new" href="workspace.html"><div class="featured-content"><span class="featured-label">Legal evidence</span><strong>Ask</strong><small>Explore legislation and inspect cited legal evidence.</small></div><span class="card-arrow">›</span></a>
 <a class="featured-card featured-focus" href="assess.html"><div class="featured-content"><span class="featured-label">Preliminary assessment</span><strong>Assess</strong><small>Analyse a project, review facts and identify regulatory obligations.</small></div><span class="card-arrow">›</span></a>
+<a class="featured-card featured-updated" href="#status"><div class="featured-content"><span class="featured-label">Planned</span><strong>Monitor</strong><small>Track legislative changes and regulatory developments.</small></div><span class="card-arrow">›</span></a>
 </aside>
 </div>
 </section>
@@ -163,7 +189,22 @@
 </div>
 </div>
 </section>
-<section class="control-row" id="offline-help"><div class="row-identity"><div class="row-heading"><span class="row-kicker">Service information</span><h2>Using TECREG</h2></div></div><div class="row-content"><p>The public information page remains accessible when the application server is unavailable. Ask and Assess require a live connection. The open beta offers five AI requests per browser in 24 hours, with at least two minutes between them, subject to shared capacity. When enabled, one short text or Markdown document is allowed per browser per day. Do not submit confidential documents or personal information. A first-party trial cookie and local operational records are used to enforce quotas and monitor reliability. The monitoring database records request metadata rather than submitted content. If the service is unavailable, retry later. The assessment is preliminary and does not certify compliance.</p><details><summary>Example of an assessment</summary><p>An AI tool used for recruitment may trigger the Annex III employment route. The intended use, operator role, profiling and relevant exceptions must be reviewed before a classification is made. Existing safeguards and missing evidence should be considered separately from applicability.</p></details></div></section>
+<section class="control-row" id="examples">
+<div class="row-identity"><div class="row-icon">▤</div><div class="row-heading"><span class="row-kicker">Always accessible</span><h2>Explore examples</h2><p>Ask and Assess showroom</p></div></div>
+<div class="row-content"><p class="library-intro">Browse illustrative examples without consuming credits, even when the application server is unavailable. These are curated demonstrations, not captured live outputs or individual legal assessments. The library will grow with reviewed results.</p>
+<div class="library-grid">
+<article class="library-column"><h3>Ask · legal evidence</h3>
+<details><summary>What is an AI system?</summary><p>Start with the AI Act definition: a machine-based system that operates with varying levels of autonomy and infers from inputs how to generate outputs. Review the actual function rather than relying on a product label.</p><p><strong>Evidence to inspect:</strong> Article 3(1), AI system definition.</p><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng" target="_blank" rel="noopener noreferrer">Official AI Act text ↗</a></details>
+<details><summary>What is human oversight for high-risk AI?</summary><p>Article 14 requires high-risk systems to be designed for effective human oversight. Depending on the system, the designated person should understand limitations, monitor operation and be able to intervene or stop the system.</p><p><strong>Evidence to inspect:</strong> Article 14, especially paragraph 4.</p><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng" target="_blank" rel="noopener noreferrer">Official AI Act text ↗</a></details>
+<details><summary>When does an AI chatbot need transparency?</summary><p>Article 50(1) concerns systems intended to interact directly with natural persons. Assess whether people must be informed that they are interacting with AI, including the exception where this is obvious in context.</p><p><strong>Evidence to inspect:</strong> Article 50(1) and the application dates.</p><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng" target="_blank" rel="noopener noreferrer">Official AI Act text ↗</a></details>
+</article>
+<article class="library-column"><h3>Assess · project examples</h3>
+<details><summary>Stock inventory · deterministic reporting</summary><p><strong>Scenario:</strong> SQL queries and fixed formulas produce inventory reports, without AI inference.</p><p><strong>Review:</strong> establish the actual functionality against Article 3(1). If no AI system is identified, record the reason; other data or security duties may still apply.</p></details>
+<details><summary>Recruitment · AI-assisted ranking</summary><p><strong>Scenario:</strong> a model ranks applicants for employment.</p><p><strong>Review:</strong> Annex III, point 4(a); provider and deployer roles, profiling, Article 6 conditions, human oversight and supporting evidence. Do not equate risk classification with compliance.</p></details>
+<details><summary>Legal research · private practice</summary><p><strong>Scenario:</strong> a lawyer searches public case law using a retrieval-augmented assistant.</p><p><strong>Review:</strong> confirm intended user and purpose, check the distinction between private research and use by or on behalf of judicial authorities, review privacy, confidentiality and citation reliability. A final classification requires confirmed facts.</p></details>
+</article>
+</div></div></section>
+<section class="control-row" id="offline-help"><div class="row-identity"><div class="row-icon">◉</div><div class="row-heading"><span class="row-kicker">Service information</span><h2>Open beta</h2><p>Free trial · limited resources</p></div></div><div class="row-content"><p>The public façade is independent of the application server. Live Ask and Assess depend on shared, limited computing resources. A reachable service may still be busy or reject a request when a quota is reached; retry when indicated. The examples above remain accessible without the application server.</p><div class="beta-limits"><div><strong>5</strong><small>AI requests per 24 hours</small></div><div><strong>2 min</strong><small>between expensive requests</small></div><div><strong>1</strong><small>document request per 24 hours, when enabled</small></div></div><p class="subtle">Limits are initial beta settings, per browser and verified network address group when enabled, subject to shared capacity. A document assessment and a generated report may consume separate credits. Public document intake is restricted to short TXT or Markdown files, up to 5,000 characters including the description. No registration required for anonymous access.</p><p class="subtle">Submit only non-confidential information. Trial identifiers and operational metadata support fair use and reliability monitoring. The monitoring database is not intended to retain prompts or document contents. Preliminary information, not a certificate of compliance or legal opinion.</p></div></section>
 <section class="control-row regulations-row" id="regulations"><div class="row-identity"><div class="row-icon">▣</div><div class="row-heading"><span class="row-kicker">Current coverage</span><h2>EU AI Act</h2></div></div><div class="row-content"><p>English legal evidence · Working legislative snapshot: 27 July 2026</p></div></section>
 <!-- Observatory/status -->
 <section class="control-row status-row" id="status">
@@ -171,7 +212,7 @@
 <div class="row-content status-content"><div class="status-tools">
 <article class="status-card"><div class="status-icon">◉</div><div><h3>Monitor</h3><p>Legislative updates and regulatory monitoring.</p></div></article>
 <article class="status-card"><div class="status-icon">◫</div><div><h3>Extended coverage</h3><p>GDPR, NIS2, Data Act, CRA and other instruments from the 26-document research corpus.</p></div></article>
-<article class="status-card"><div class="status-icon">⌘</div><div><h3>Extended assessment</h3><p>Document and URL intake, OCR, implementation cost estimates and assessment history.</p></div></article>
+<article class="status-card"><div class="status-icon">⌘</div><div><h3>Extended assessment</h3><p>Expanded document and URL intake, OCR, implementation cost estimates and assessment history.</p></div></article>
 </div></div></section>
 </main>
 <!-- =========================================================
@@ -185,36 +226,52 @@
       European technology regulation intelligence
     </div>
 <div class="footer-links">
-<a href="#mission">About</a> <a href="docs">API</a> <a href="https://github.com/Mircea11/tecreg">GitHub</a>
+<a href="#mission">About</a> <a href="#offline-help">Service &amp; privacy</a> <a href="https://github.com/Mircea11/tecreg">GitHub</a>
 </div>
 </footer>
 <script>
 (() => {
+  const panel=document.getElementById("service-state");
   const status=document.getElementById("application-status");
-  const isPublic=["tecreg.eu","www.tecreg.eu"].includes(location.hostname);
-  if(!isPublic){status.textContent="Development application · local server";return;}
-  const app="https://app.tecreg.eu";
-  for(const a of document.querySelectorAll('a[href="workspace.html"],a[href="assess.html"]')){
+  const detail=document.getElementById("application-detail");
+  const publicHosts=["tecreg.eu","www.tecreg.eu","mircea11.github.io"];
+  const isPublic=publicHosts.includes(location.hostname);
+  const links=[...document.querySelectorAll('a[href="workspace.html"],a[href="assess.html"]')];
+  const app="https://app.tecreg.eu"; // Replace only after verifying the external tunnel address.
+  function state(kind,title,message,enabled){
+    panel.dataset.state=kind;status.textContent=title;detail.textContent=message;
+    links.forEach(a=>a.setAttribute("aria-disabled",String(!enabled)));
+  }
+  if(!isPublic){
+    state("local","Local application","Development connection. Public beta availability is not checked here.",true);
+    return;
+  }
+  for(const a of links){
     a.href=app+"/"+a.getAttribute("href");
-    a.setAttribute("aria-disabled","true");
     a.addEventListener("click",event=>{
       if(a.getAttribute("aria-disabled")==="true"){
         event.preventDefault();
-        document.getElementById("offline-help").scrollIntoView({behavior:"smooth"});
+        document.getElementById("examples").scrollIntoView({behavior:"smooth"});
       }
     });
   }
+  state("checking","Checking connection…","Examples remain available during this check.",false);
   async function check(){
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),3500);
-    let ok=false;
     try{
       const response=await fetch(app+"/availability",{signal:controller.signal,cache:"no-store",credentials:"omit"});
-      ok=response.ok&&(await response.json()).status==="reachable";
-    }catch(_){}
-    finally{clearTimeout(timer);}
-    status.textContent=ok?"Application reachable · open beta":"Application unavailable · information remains accessible";
-    for(const a of document.querySelectorAll('a[href^="'+app+'/"]'))a.setAttribute("aria-disabled",String(!ok));
+      const result=await response.json();
+      if(response.ok&&result.status==="reachable"){
+        state("online","Application reachable","Open beta · shared capacity and trial limits apply. Reachability does not guarantee every AI request will succeed.",true);
+      }else if(response.ok&&result.status==="busy"){
+        state("busy","Service busy","Please retry shortly or explore the offline examples.",false);
+      }else{
+        state("offline","Temporarily unavailable","Live analysis cannot be reached. Explore examples and service information below.",false);
+      }
+    }catch(_){
+      state("offline","Temporarily unavailable","Live analysis cannot be reached. Explore examples and service information below.",false);
+    }finally{clearTimeout(timer);}
   }
   check();
   setInterval(check,60000);
