@@ -43,7 +43,10 @@ async def lifespan(app):
     app.state.telemetry = Telemetry()
     app.state.public_documents = os.environ.get("TECREG_PUBLIC_DOCUMENTS","0") == "1"
     app.state.public_origins = {x.strip() for x in os.environ.get("TECREG_APP_ORIGINS","https://app.tecreg.eu").split(",") if x.strip()}
-    async with httpx.AsyncClient(base_url=UPSTREAM, timeout=httpx.Timeout(300,connect=3), trust_env=False) as client:
+    upstream=os.environ.get("TECREG_PILOT_UPSTREAM",UPSTREAM)
+    if upstream not in {"http://127.0.0.1:8002","http://127.0.0.1:8003"}:
+        raise RuntimeError("Pilot upstream must be a permitted loopback API.")
+    async with httpx.AsyncClient(base_url=upstream, timeout=httpx.Timeout(300,connect=3), trust_env=False) as client:
         app.state.client = client
         yield
 
@@ -122,7 +125,7 @@ async def availability(request:Request):
         ready=r.status_code==200 and r.json().get("status")=="ready" and r.json().get("benchmark_enabled") is False
     except (httpx.HTTPError,ValueError):
         ready=False
-    return JSONResponse({"status":"reachable" if ready else "unavailable"},headers=h,status_code=200 if ready else 503)
+    return JSONResponse({"status":("busy" if request.app.state.slot.locked() else "reachable") if ready else "unavailable"},headers=h,status_code=200 if ready else 503)
 
 @app.get("/api/pilot/policy")
 async def policy(request:Request):
