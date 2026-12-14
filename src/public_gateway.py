@@ -15,7 +15,10 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import Response, JSONResponse, RedirectResponse
 
-from pilot_telemetry import Telemetry, EXPENSIVE
+from pilot_telemetry import Telemetry, EXPENSIVE, ASK_DAY, ASSESS_DAY, DOC_DAY
+
+MAX_WAITING = 5
+RETRY_SECONDS = 30
 
 UPSTREAM = "http://127.0.0.1:8002"
 MAX_BODY = 1_000_000
@@ -39,6 +42,7 @@ async def lifespan(app):
     # Enable only behind a verified, header-overwriting loopback proxy.
     app.state.trust_proxy_ip = os.environ.get("TECREG_TRUST_PROXY_IP","0") == "1"
     app.state.slot = asyncio.Lock()
+    app.state.admitted = 0
     app.state.recent = deque()
     app.state.telemetry = Telemetry()
     app.state.public_documents = os.environ.get("TECREG_PUBLIC_DOCUMENTS","0") == "1"
@@ -131,12 +135,11 @@ async def availability(request:Request):
 async def policy(request:Request):
     if request.app.state.mode=="restricted" and request.state.tier!="trusted":
         return challenge()
-    trusted=request.state.tier=="trusted"
     return JSONResponse({"mode":request.app.state.mode,"tier":request.state.tier,
-        "requests_per_24h":30 if trusted else 5,"interval_seconds":15 if trusted else 120,
-        "documents_per_24h":5 if trusted else 1,"documents_enabled":request.app.state.public_documents,
+        "requests_per_24h":ASK_DAY,"assess_per_24h":ASSESS_DAY,"interval_seconds":0,
+        "documents_per_24h":DOC_DAY,"documents_enabled":request.app.state.public_documents,
         "document_max_characters":PUBLIC_DOC_CHARS,"document_formats":[".txt",".md"],
-        "global_requests_per_hour":30,"ip_limits_enabled":request.app.state.trust_proxy_ip},headers=headers())
+        "global_requests_per_hour":None,"max_waiting":MAX_WAITING,"retry_seconds":RETRY_SECONDS,"ip_limits_enabled":request.app.state.trust_proxy_ip},headers=headers())
 
 @app.get("/pilot-login")
 async def login(request:Request):
@@ -210,17 +213,26 @@ async def proxy(path:str,request:Request):
     if charge:
         if request.app.state.trust_proxy_ip and not request.state.ip_key:
             return failure(503,"Verified client address unavailable.")
-        if request.app.state.slot.locked():
-            return failure(429,"The application is busy. Please retry shortly.",{"Retry-After":"15"})
-        async with request.app.state.slot:
-            try:
-                h=await request.app.state.client.get("/api/health",timeout=3)
-                if h.status_code!=200 or h.json().get("benchmark_enabled") is not False:
+        state=request.app.state
+        # Single event loop. No await between checking capacity and admission.
+        if state.admitted >= 1 + MAX_WAITING:
+            return failure(429,f"The queue is full. Please try again in about {RETRY_SECONDS} seconds.",
+                           {"Retry-After":str(RETRY_SECONDS)})
+        state.admitted+=1
+        try:
+            async with state.slot:  # asyncio.Lock serves waiters in FIFO order.
+                if await request.is_disconnected():
+                    return failure(499,"Client disconnected.")
+                try:
+                    h=await request.app.state.client.get("/api/health",timeout=3)
+                    if h.status_code!=200 or h.json().get("benchmark_enabled") is not False:
+                        return failure(503,"Pilot unavailable.")
+                except (httpx.HTTPError,ValueError):
                     return failure(503,"Pilot unavailable.")
-            except (httpx.HTTPError,ValueError):
-                return failure(503,"Pilot unavailable.")
-            limit=request.app.state.telemetry.reserve(request.state.session,request.state.tier,path,ip_key=request.state.ip_key)
-            if limit:
-                return failure(429,limit[0],{"Retry-After":str(limit[1])})
-            return await forward()
+                limit=request.app.state.telemetry.reserve(request.state.session,request.state.tier,path,ip_key=request.state.ip_key)
+                if limit:
+                    return failure(429,limit[0],{"Retry-After":str(limit[1])})
+                return await forward()
+        finally:
+            state.admitted-=1
     return await forward()

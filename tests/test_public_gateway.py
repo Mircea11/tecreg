@@ -61,19 +61,52 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/ask",headers=AUTH,json={"question":"test"}).json(),{"path":"/api/ask"})
     def test_cross_origin(self):
         self.assertEqual(self.client.post("/api/ask",headers={**AUTH,"Origin":"https://other.invalid"},json={"question":"test"}).status_code,403)
-    def test_busy(self):
-        self.client.portal.call(gw.app.state.slot.acquire)
-        try:
-            self.assertEqual(self.client.post("/api/ask",headers=AUTH,json={"question":"test"}).status_code,429)
-        finally:
-            self.client.portal.call(gw.app.state.slot.release)
+    def test_queue_and_light_work(self):
+        import asyncio, time, json
+        from concurrent.futures import ThreadPoolExecutor
+        gate=asyncio.Event()
+        seen=[]
+        class Slow(FakeUpstream):
+            async def request(self,method,path,**kwargs):
+                if path=="/api/ask":
+                    seen.append(json.loads(kwargs["content"])["question"])
+                    await asyncio.wait_for(gate.wait(),10)
+                return await super().request(method,path,**kwargs)
+        gw.app.state.client=Slow()
+        self.client.get("/workspace.html")
+        with ThreadPoolExecutor(6) as pool:
+            jobs=[]
+            try:
+                for i in range(6):
+                    jobs.append(pool.submit(self.client.post,"/api/ask",json={"question":str(i)}))
+                    end=time.monotonic()+2
+                    while gw.app.state.admitted!=i+1 and time.monotonic()<end:
+                        time.sleep(.005)
+                    self.assertEqual(gw.app.state.admitted,i+1)
+                r=self.client.post("/api/assess/report",json={"intake":{}})
+                self.assertEqual(r.status_code,429)
+                self.assertEqual(r.headers["Retry-After"],"30")
+                self.assertIn("queue is full",r.json()["detail"])
+                for path,body in [("route",{}),("intake",{"manual":True})]:
+                    self.assertEqual(self.client.post("/api/assess/"+path,json=body).status_code,200)
+                self.assertEqual(seen,["0"])
+            finally:
+                self.client.portal.call(gate.set)
+            self.assertEqual([j.result().status_code for j in jobs],[200]*6)
+        self.assertEqual(seen,list("012345"))
+        self.assertEqual(gw.app.state.admitted,0)
 
-    def test_trial_cooldown(self):
+    def test_no_cooldown(self):
         self.client.get("/assess.html")
-        self.assertEqual(self.client.post("/api/ask",json={"question":"test"}).status_code,200)
-        r=self.client.post("/api/ask",json={"question":"test"})
-        self.assertEqual(r.status_code,429)
-        self.assertIn("Retry-After",r.headers)
+        for path,body in [("assess/intake",{}),("assess/report",{"intake":{}}),("ask",{"question":"test"}),("ask",{"question":"next"})]:
+            self.assertEqual(self.client.post("/api/"+path,json=body).status_code,200)
+        for headers in ({},AUTH):
+            p=self.client.get("/api/pilot/policy",headers=headers).json()
+            self.assertEqual([p[k] for k in ("requests_per_24h","assess_per_24h","interval_seconds","max_waiting")],[65,13,0,5])
+    def test_unavailable_releases_slot(self):
+        gw.app.state.client=FakeUpstream(False)
+        self.assertEqual(self.client.post("/api/ask",json={"question":"test"}).status_code,503)
+        self.assertEqual(gw.app.state.admitted,0)
     def test_cheap_requests_do_not_consume_quota(self):
         self.client.get("/assess.html")
         for _ in range(6):
@@ -82,7 +115,8 @@ class GatewayTests(unittest.TestCase):
     def test_document(self):
         self.client.get("/assess.html")
         doc={"documents":[{"name":"case.md","data":base64.b64encode(b"Test project").decode()}]}
-        self.assertEqual(self.client.post("/api/assess/sources",json=doc).status_code,200)
+        for _ in range(3):
+            self.assertEqual(self.client.post("/api/assess/sources",json=doc).status_code,200)
         self.assertEqual(self.client.post("/api/assess/sources",json=doc).status_code,429)
     def test_document_formats(self):
         doc={"documents":[{"name":"test.pdf","data":"YWJj"}]}
@@ -98,18 +132,13 @@ class GatewayTests(unittest.TestCase):
         from pilot_telemetry import Telemetry
         t=gw.app.state.telemetry
         now=1000000
-        self.assertIsNone(t.reserve("a","anonymous","/api/assess/sources",now))
-        self.assertIsNotNone(t.reserve("a","anonymous","/api/assess/sources",now+121))
-        for i in range(1,5):
-            self.assertIsNone(t.reserve("a","anonymous","/api/ask",now+i*121))
-        t=Telemetry(t.path)
-        self.assertIsNotNone(t.reserve("a","anonymous","/api/ask",now+605))
-        self.assertIsNone(t.reserve("a","anonymous","/api/ask",now+86401))
-    def test_global_limit(self):
-        t=gw.app.state.telemetry
-        for i in range(30):
-            self.assertIsNone(t.reserve(str(i),"anonymous","/api/ask",1000000))
-        self.assertIsNotNone(t.reserve("new","anonymous","/api/ask",1000001))
+        for route,n in [("ask",65),("assess/sources",3),("assess/intake",10)]:
+            for _ in range(n):
+                self.assertIsNone(t.reserve("a","anonymous","/api/"+route,now))
+            t=Telemetry(t.path)
+            self.assertIsNotNone(t.reserve("a","trusted","/api/"+route,now))
+        self.assertIsNone(t.reserve("a","anonymous","/api/assess/report",now))
+        self.assertIsNone(t.reserve("a","anonymous","/api/ask",now+86400))
     def test_telemetry_no_content(self):
         self.client.get("/assess.html")
         self.client.post("/api/ask",json={"question":"unique-private-test-string"})
@@ -122,8 +151,9 @@ class GatewayTests(unittest.TestCase):
         t=gw.app.state.telemetry
         key=t.ip_key("192.0.2.1")
         self.assertIsNone(t.reserve("a","anonymous","/api/ask",1000000,ip_key=key))
-        self.assertIsNotNone(t.reserve("b","anonymous","/api/ask",1000001,ip_key=key))
-        self.assertIsNone(t.reserve("b","anonymous","/api/ask",1000121,ip_key=key))
+        for i in range(64):
+            self.assertIsNone(t.reserve("b","anonymous","/api/ask",1000001,ip_key=key))
+        self.assertIsNotNone(t.reserve("b","anonymous","/api/ask",1000121,ip_key=key))
         self.assertIsNone(t.reserve("c","anonymous","/api/ask",1000121,ip_key=t.ip_key("192.0.2.2")))
         self.assertEqual(t.ip_key("2001:db8::1"),t.ip_key("2001:db8::2"))
         from pilot_telemetry import Telemetry

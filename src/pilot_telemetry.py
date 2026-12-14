@@ -12,6 +12,9 @@ import argparse
 import json
 
 DAY=86400
+ASK_DAY=65
+ASSESS_DAY=13
+DOC_DAY=3
 EXPENSIVE={"/api/ask","/api/assess/intake","/api/assess/report","/api/assess/sources"}
 
 class Telemetry:
@@ -70,22 +73,25 @@ class Telemetry:
             c.close()
     def reserve(self,session,tier,route,now=None,ip_key=""):
         now=time.time() if now is None else now
-        limit,interval,docs=(30,15,5) if tier=="trusted" else (5,120,1)
+        # Reports reuse an intake. They still pass through the model queue.
+        if route=="/api/assess/report":
+            return None
+        checks=[("ASK",ASK_DAY,("/api/ask",))] if route=="/api/ask" else [
+            ("ASSESS intake",ASSESS_DAY,("/api/assess/intake","/api/assess/sources"))]
+        if route=="/api/assess/sources":
+            checks.append(("Document",DOC_DAY,(route,)))
         with self.db() as c:
             c.execute("BEGIN IMMEDIATE")
-            c.execute("DELETE FROM reservations WHERE ts<?",(now-DAY,))
-            rows=c.execute("SELECT ts,route FROM reservations WHERE session=? ORDER BY ts",(session,)).fetchall()
-            count=c.execute("SELECT count(*) FROM reservations WHERE ts>?",(now-3600,)).fetchone()[0]
-            if count>=30: return "Hourly service limit reached; try later.",3600
-            groups=[rows]
+            c.execute("DELETE FROM reservations WHERE ts<=?",(now-DAY,))
+            groups=[c.execute("SELECT ts,route FROM reservations WHERE session=? ORDER BY ts",(session,)).fetchall()]
             if ip_key:
                 groups.append(c.execute("SELECT ts,route FROM reservations WHERE ip_key=? ORDER BY ts",(ip_key,)).fetchall())
             for group in groups:
-                if len(group)>=limit: return "Daily trial limit reached.",max(1,int(group[0][0]+DAY-now)+1)
-                if route=="/api/assess/sources" and sum(r[1]==route for r in group)>=docs:
-                    return "Daily document limit reached.",DAY
-                if group and now-group[-1][0]<interval:
-                    return "Please wait before the next AI request.",max(1,int(interval-now+group[-1][0])+1)
+                for name,limit,routes in checks:
+                    times=[ts for ts,r in group if r in routes]
+                    if len(times)>=limit:
+                        retry=max(1,int(times[-limit]+DAY-now+0.999999))
+                        return f"{name} limit reached ({limit} per 24 hours). Try again in {(retry+59)//60} min.",retry
             c.execute("INSERT INTO reservations(ts,session,route,ip_key) VALUES (?,?,?,?)",(now,session,route,ip_key))
         return None
     def record(self,session,tier,route,method,status,elapsed_ms,received_bytes,ip_key=""):

@@ -234,7 +234,7 @@ async function encodeFile(file){
 async function startIntake(manual) {
     $("message").textContent = manual
         ? "Preparing manual review..."
-        : "Extracting fact candidates...";
+        : "Waiting for the model or extracting project facts…";
     $("extract").disabled = true;
     $("manual").disabled = true;
     $("review-panel").hidden = true;
@@ -515,7 +515,7 @@ async function generateReport() {
     intake.review_mode = extensive ? "extensive" : "fast";
 
     $("generate").disabled = true;
-    $("review-message").textContent = "Generating report...";
+    $("review-message").textContent = "Waiting for the model or generating your report…";
 
     try {
         report = await request("/api/assess/report", {
@@ -715,7 +715,8 @@ $("download").onclick = () => {
   if(!p.mode)return;
   const el=document.getElementById("pilot-policy");
   el.hidden=false;
-  el.textContent=p.tier+" access · "+p.requests_per_24h+" AI requests per 24 hours · "+p.interval_seconds+" seconds between requests. "+(p.documents_enabled?p.documents_per_24h+" text document request(s) per 24 hours; one TXT or Markdown file, up to "+p.document_max_characters+" characters.":"Public document intake is temporarily disabled.");
+  if(p.max_waiting===undefined){el.textContent="Pilot access. Service limits apply.";}
+  else el.textContent=p.requests_per_24h+" ASK submissions and "+p.assess_per_24h+" automatic project analyses per 24 hours. Reports do not count towards these limits. One model request at a time, up to "+p.max_waiting+" waiting. "+(p.documents_enabled?p.documents_per_24h+" text document request(s) per 24 hours; one TXT or Markdown file, up to "+p.document_max_characters+" characters.":"Public document intake is temporarily disabled.");
   document.getElementById("pilot-privacy").hidden=false;
   if(p.mode==="hybrid"&&p.tier!=="trusted"){
    const a=document.createElement("a");a.href="/pilot-login";a.textContent=" Trusted tester access";el.append(a);
