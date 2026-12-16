@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "checked_on": "2026-12-16",
+  "check_method": "bounded_official_listing_scan",
+  "items": [
+    {
+      "published": "2026-12-02",
+      "kind": "news",
+      "title_en": "EU ban on AI ‘nudification' apps starts to apply",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply",
+      "title_fr": "Entrée en application de l’interdiction des applications de dénudation par IA",
+      "url_fr": "https://digital-strategy.ec.europa.eu/fr/news/eu-ban-ai-nudification-apps-starts-apply",
+      "fr_origin": "editorial"
+    },
+    {
+      "published": "2026-12-02",
+      "kind": "consultations",
+      "title_en": "Consultation on the draft guidelines on prohibited practices for AI systems generating non-consensual intimate material and child sexual abuse material",
+      "url": "https://digital-strategy.ec.europa.eu/en/consultations/consultation-draft-guidelines-prohibited-practices-ai-systems-generating-non-consensual-intimate",
+      "closing": "2027-01-08",
+      "title_fr": "Projet de lignes directrices sur les nouvelles pratiques interdites : consultation publique",
+      "fr_origin": "editorial",
+      "url_fr": "https://digital-strategy.ec.europa.eu/fr/consultations/consultation-draft-guidelines-prohibited-practices-ai-systems-generating-non-consensual-intimate"
+    }
+  ]
+}
