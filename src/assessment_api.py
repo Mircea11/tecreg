@@ -3,6 +3,8 @@
 import logging
 from pathlib import Path
 from datetime import date
+from typing import Literal
+from tecreg_assess_fr import schema_fr, route_fr, fr_model, intake_fr, report_fr
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -24,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 class IntakeRequest(BaseModel):
+    language: Literal["en", "fr"] = "en"
     description: str = Field(min_length=1, max_length=8000)
     manual: bool = False
 
@@ -33,6 +36,7 @@ class SourceDocument(BaseModel):
     data: str = Field(max_length=6666668)
 
 class SourcesRequest(BaseModel):
+    language: Literal["en", "fr"] = "en"
     description: str = Field(default="",max_length=8000)
     documents: list[SourceDocument] = Field(min_length=1,max_length=8)
 
@@ -42,7 +46,10 @@ def assessment_sources(body: SourcesRequest, request: Request):
         if sum(len(d.data) for d in body.documents)>14_000_000:
             raise ValueError("Combined uploads exceed 10 MB")
         with request.app.state.lock:
-            result=analyse_sources(body.description,[d.model_dump() for d in body.documents],live_model)
+            model = fr_model(live_model) if body.language == "fr" else live_model
+            result=analyse_sources(body.description,[d.model_dump() for d in body.documents],model)
+            if body.language == "fr":
+                result = intake_fr(result, request.app.state.engine, ROOT)
         return result
     except ImportError as exc:
         raise HTTPException(status_code=422,detail="Missing optional document parser. Install pypdf, python-docx, python-pptx and openpyxl.") from exc
@@ -53,6 +60,7 @@ def assessment_sources(body: SourcesRequest, request: Request):
         raise HTTPException(status_code=422,detail="Document could not be read; check format and encryption.") from exc
 
 class ReportRequest(BaseModel):
+    language: Literal["en", "fr"] = "en"
     intake: dict
     as_of: str = Field(
         default_factory=lambda: date.today().isoformat()
@@ -87,10 +95,15 @@ def assessment_schema():
                 "type": kind
             })
 
-    return {"fields": fields}
+    french = {f["key"]: f for f in schema_fr(fields)}
+    for f in fields:
+        f["question_fr"] = french[f["key"]]["question"]
+        f["help_fr"] = french[f["key"]]["help"]
+    return {"fields": fields, "supported_languages": ["en", "fr"]}
 
 
 class RouteRequest(BaseModel):
+    language: Literal["en", "fr"] = "en"
     facts: dict = Field(default_factory=dict)
     context: dict = Field(default_factory=dict)
 
@@ -104,7 +117,8 @@ def assessment_route(body: RouteRequest):
             for key, value in obj.items():
                 if value is not None:
                     check_value(key,value)
-        return route(body.facts, body.context)
+        result = route(body.facts, body.context)
+        return route_fr(result) if body.language == "fr" else result
     except ValueError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
@@ -119,11 +133,13 @@ def assessment_intake(body: IntakeRequest, request: Request):
             result["extraction_diagnostics"]["status"] = (
                 "manual_review"
             )
-            return result
+            return intake_fr(result) if body.language == "fr" else result
 
         with request.app.state.lock:
-            result = propose(body.description, live_model)
-            return guidance(result, request.app.state.engine, live_model)
+            model = fr_model(live_model) if body.language == "fr" else live_model
+            result = propose(body.description, model)
+            result = guidance(result, request.app.state.engine, model)
+            return intake_fr(result, request.app.state.engine, ROOT) if body.language == "fr" else result
 
     except ValueError as exc:
         raise HTTPException(
@@ -217,7 +233,9 @@ def assessment_report(body: ReportRequest, request: Request):
     try:
         report = confirmed_report(body.intake, body.as_of)
         with request.app.state.lock:
-            return enrich_report(report, body.intake, request.app.state.engine, live_model)
+            model = fr_model(live_model) if body.language == "fr" else live_model
+            report = enrich_report(report, body.intake, request.app.state.engine, model)
+            return report_fr(report, request.app.state.engine, ROOT) if body.language == "fr" else report
 
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(

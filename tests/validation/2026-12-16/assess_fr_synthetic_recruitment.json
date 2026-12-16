@@ -1,0 +1,1054 @@
+{
+  "test_type": "synthetic_recruitment_smoke_test",
+  "intake": {
+    "schema": "TECREG_assess_intake_v1",
+    "description": "Une entreprise belge utilise un système d’IA pour analyser et classer des candidatures à un emploi. Le système réalise un profilage de personnes physiques. Un recruteur humain examine les résultats.",
+    "description_sha256": "43b98ebbd8e562e63bccb9136d473e06e62bf7b98b8b4f3bf69e207250de1eac",
+    "proposals": {
+      "intended_purpose": {
+        "field": "intended_purpose",
+        "value": "analyser et classer des candidatures à un emploi",
+        "quote": "analyser et classer des candidatures à un emploi",
+        "reason": "But explicitement énoncé dans la description du projet.",
+        "kind": "reported_fact_candidate"
+      },
+      "personal_data_processed": {
+        "field": "personal_data_processed",
+        "value": true,
+        "quote": "des candidatures",
+        "reason": "Le traitement de candidatures implique nécessairement le traitement de données personnelles.",
+        "kind": "reported_fact_candidate"
+      },
+      "profiling": {
+        "field": "profiling",
+        "value": true,
+        "quote": "Le système réalise un profilage de personnes physiques",
+        "reason": "La description indique explicitement que le système effectue un profilage.",
+        "kind": "legal_or_context_review_candidate"
+      },
+      "article_50_interaction": {
+        "field": "article_50_interaction",
+        "value": true,
+        "quote": "Un recruteur humain examine les résultats",
+        "reason": "L'interaction avec une personne physique (le recruteur) est explicitement décrite comme faisant partie du processus.",
+        "kind": "reported_fact_candidate"
+      },
+      "article_50_synthetic": {
+        "field": "article_50_synthetic",
+        "value": false,
+        "quote": "analyser et classer des candidatures",
+        "reason": "Le but déclaré est l'analyse et le classement, non la génération de contenu synthétique (texte, image, audio, vidéo).",
+        "kind": "reported_fact_candidate"
+      }
+    },
+    "rejected_proposals": [
+      {
+        "field": "ai_system",
+        "reason": "Quote must occur verbatim in description"
+      },
+      {
+        "field": "deployer",
+        "reason": "Quote must occur verbatim in description"
+      }
+    ],
+    "extraction_diagnostics": {
+      "attempts": [
+        {
+          "mode": "factual_and_explicit_reported",
+          "accepted": 5,
+          "rejected": 2
+        }
+      ],
+      "status": "candidates_available"
+    },
+    "questions": {
+      "in_scope": "Le système est-il déjà utilisé conformément à sa destination ou fourni à des utilisateurs dans l’UE, plutôt qu’uniquement en développement ou en essai ?",
+      "ai_system": "Le logiciel déduit-il ou génère-t-il des résultats à partir de données d’entrée au moyen d’un modèle d’IA ?",
+      "provider": "Développez-vous ou faites-vous développer ce système, que vous fournissez ou mettez en service sous votre propre nom ?",
+      "deployer": "Votre organisation utilise-t-elle ce système d’IA sous son autorité à des fins professionnelles ?",
+      "prohibited_practice": "Un usage prévu ou prévisible correspond-il à une pratique interdite par l’article 5, après examen des exceptions ?",
+      "annex_i_product_or_safety_component": "L’IA fait-elle partie d’un produit réglementé relevant de l’annexe I, par exemple un dispositif médical ou une machine, ou en constitue-t-elle un composant de sécurité ?",
+      "annex_i_third_party_required": "Ce produit requiert-il une évaluation de la conformité par un organisme tiers ?",
+      "annex_iii_match": "La destination du système correspond-elle à un usage sensible de l’annexe III (recrutement, éducation, crédit, services essentiels, biométrie, infrastructures critiques, police, migration ou justice) ?",
+      "annex_iii_point": "Quel point précis de l’annexe III correspond à la fonction confirmée ?",
+      "no_significant_risk_or_material_influence": "Le système ne présente-t-il pas de risque important de préjudice et n’influence-t-il pas sensiblement le résultat des décisions au sens de l’article 6(3) ?",
+      "article_6_3_condition": "Une condition de dérogation de l’article 6(3) est-elle remplie ?",
+      "article_50_trigger": "Les utilisateurs interagissent-ils avec l’IA, reçoivent-ils des contenus générés par l’IA ou sont-ils concernés par les usages biométriques ou synthétiques visés ?",
+      "gpai_model_provider": "L’organisation fournit-elle elle-même un modèle d’IA à usage général, au lieu de simplement en utiliser un ?",
+      "systemic_risk": "Son modèle d’IA à usage général est-il classé comme présentant un risque systémique ?",
+      "public_body_or_private_public_service": "Le déployeur est-il un organisme public ou une entité privée assurant un service public ?",
+      "controls_input_data": "Le déployeur exerce-t-il un contrôle sur les données d’entrée ?",
+      "article_50_emotion_biometric": "Réalise-t-il une reconnaissance des émotions ou une catégorisation biométrique ?",
+      "article_50_deepfake_public_interest": "Génère-t-il des hypertrucages ou du texte destiné à informer le public sur des questions d’intérêt public ?",
+      "system_placed_on_market_date": "À quelle date le système d’IA a-t-il été mis sur le marché ?",
+      "model_placed_on_market_date": "À quelle date le modèle d’IA à usage général a-t-il été mis sur le marché ?"
+    },
+    "review": {
+      "acknowledged": true,
+      "facts": {
+        "intended_purpose": "Analyser et classer les candidatures à un emploi",
+        "ai_system": true,
+        "gpai_model_provider": false,
+        "in_scope": true,
+        "provider": false,
+        "deployer": true,
+        "prohibited_practice": false,
+        "annex_i_product_or_safety_component": false,
+        "annex_iii_match": true,
+        "annex_iii_point": "4(a)",
+        "profiling": true
+      },
+      "context": {
+        "personal_data_processed": true,
+        "article_50_emotion_biometric": false,
+        "article_50_deepfake_public_interest": false,
+        "controls_input_data": true,
+        "public_body_or_private_public_service": false
+      }
+    },
+    "notice": "Les propositions du modèle et les citations du projet ne sont pas des faits vérifiés. Seules les réponses revues par une personne entrent dans le moteur juridique. Les valeurs omises restent inconnues.",
+    "guidance": {
+      "questions": {
+        "ai_system": {
+          "question": "Le logiciel déduit-il ou génère-t-il des résultats à partir de données d’entrée au moyen d’un modèle d’IA ?",
+          "help": "Article 3(1) : système automatisé qui déduit de ses entrées des prédictions, contenus, recommandations ou décisions, avec un certain degré d’autonomie. Un logiciel à règles fixes ne suffit pas à lui seul."
+        },
+        "in_scope": {
+          "question": "Le système est-il déjà utilisé conformément à sa destination ou fourni à des utilisateurs dans l’UE, plutôt qu’uniquement en développement ou en essai ?",
+          "help": "Article 2 : vérifier les liens avec le marché ou l’utilisation dans l’UE et les exclusions. Certains travaux de recherche et essais avant mise sur le marché peuvent être exclus ; les essais en conditions réelles ne le sont pas automatiquement. La gratuité ou l’utilisation locale ne suffit pas à établir une exclusion."
+        },
+        "provider": {
+          "question": "Développez-vous ou faites-vous développer ce système, que vous fournissez ou mettez en service sous votre propre nom ?",
+          "help": "Article 3(3) : un fournisseur de système peut utiliser un modèle existant. Un paiement n’est pas nécessaire."
+        },
+        "deployer": {
+          "question": "Votre organisation utilise-t-elle ce système d’IA sous son autorité à des fins professionnelles ?",
+          "help": "Article 3(4) : rôle distinct de celui du fournisseur. L’usage personnel non professionnel est traité séparément."
+        },
+        "prohibited_practice": {
+          "question": "Un usage prévu ou prévisible correspond-il à une pratique interdite par l’article 5, après examen des exceptions ?",
+          "help": "Vérifier notamment la manipulation préjudiciable, l’exploitation, la notation sociale et certains usages biométriques. Une absence d’information ne prouve pas l’absence de pratique interdite."
+        },
+        "annex_i_product_or_safety_component": {
+          "question": "L’IA fait-elle partie d’un produit réglementé relevant de l’annexe I, par exemple un dispositif médical ou une machine, ou en constitue-t-elle un composant de sécurité ?",
+          "help": "Article 6(1) et annexe I : vérifier le produit et la procédure d’évaluation de la conformité."
+        },
+        "annex_i_third_party_required": {
+          "question": "Ce produit requiert-il une évaluation de la conformité par un organisme tiers ?",
+          "help": "Question pertinente uniquement pour la branche annexe I."
+        },
+        "annex_iii_match": {
+          "question": "La destination du système correspond-elle à un usage sensible de l’annexe III (recrutement, éducation, crédit, services essentiels, biométrie, infrastructures critiques, police, migration ou justice) ?",
+          "help": "Article 6(2) et annexe III : le seul secteur d’activité ne suffit pas à établir une correspondance."
+        },
+        "article_50_trigger": {
+          "question": "Les utilisateurs interagissent-ils avec l’IA, reçoivent-ils des contenus générés par l’IA ou sont-ils concernés par les usages biométriques ou synthétiques visés ?",
+          "help": "Article 50 : vérifier chaque fonctionnalité, les rôles et les exceptions. Toutes les obligations ne s’appliquent pas nécessairement."
+        },
+        "personal_data_processed": {
+          "question": "Les entrées, sorties, journaux ou données stockées peuvent-ils contenir des informations relatives à des personnes identifiables ?",
+          "help": "Article 2(7) : le droit applicable à la protection des données reste applicable. Une base dédiée n’est pas nécessaire pour traiter des données à caractère personnel."
+        }
+      },
+      "evidence": {
+        "ai_system": [],
+        "in_scope": [
+          {
+            "legal_id": "02024R1689-20260727:art_2_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_2",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+            "excerpt": "1. Le présent règlement s’applique: a) aux fournisseurs établis ou situés dans l’Union ou dans un pays tiers qui mettent sur le marché ou mettent en service des systèmes d’IA ou qui mettent sur le marché des modèles d’IA à usage général dans l’Union; b) aux déployeurs de systèmes d’IA qui ont leur lieu d’établissement ou sont situés dans l’Union; c) aux fournisseurs et aux déployeurs de systèmes d’IA qui ont leur lieu d’établissement ou sont situés dans un pays tiers, lorsque les sorties produites par le système d’IA sont utilisées dans l’Union; d) aux importateurs et aux distributeurs de systèmes d’IA; e) aux fabricants de produits qui mettent sur le marché ou mettent en service un système d’IA en même temps que leur produit et sous leur propre nom ou leur propre marque; f) aux mandataires des fournisseurs qui ne sont pas établis dans l’Union; g) aux personnes concernées qui sont situées dans l’Union.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. This Regulation applies to: (a) providers placing on the market or putting into service AI systems or placing on the market general-purpose AI models in the Union, irrespective of whether those providers are established or located within the Union or in a third country; (b) deployers of AI systems that have their place of establishment or are located within the Union; (c) providers and deployers of AI systems that have their place of establishment or are located in a third country, where the output produced by the AI system is used in the Union; (d) importers and distributors of AI systems; (e) product manufacturers placing on the market or putting into service an AI system together with their product and under their own name or trademark; (f) authorised representatives of providers, which are not established in the Union; (g) affected persons that are located in the Union.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2"
+          },
+          {
+            "legal_id": "02024R1689-20260727:art_2_6",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_2",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+            "excerpt": "6. Le présent règlement ne s’applique pas aux systèmes d’IA ou aux modèles d’IA spécifiquement développés et mis en service uniquement à des fins de recherche et développement scientifiques, ni à leurs sorties.",
+            "evidence_id": "E2",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "6. This Regulation does not apply to AI systems or AI models, including their output, specifically developed and put into service for the sole purpose of scientific research and development.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2"
+          },
+          {
+            "legal_id": "02024R1689-20260727:art_2_8",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_2",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+            "excerpt": "8. Le présent règlement ne s’applique pas aux activités de recherche, d’essai et de développement relatives aux systèmes d’IA ou modèles d’IA avant leur mise sur le marché ou leur mise en service. Ces activités sont menées conformément au droit de l’Union applicable. Les essais en conditions réelles ne sont pas couverts par cette exclusion.",
+            "evidence_id": "E3",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "8. This Regulation does not apply to any research, testing or development activity regarding AI systems or AI models prior to their being placed on the market or put into service. Such activities shall be conducted in accordance with applicable Union law. Testing in real world conditions shall not be covered by that exclusion.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2"
+          }
+        ],
+        "provider": [],
+        "deployer": [],
+        "article_50_trigger": [
+          {
+            "legal_id": "02024R1689-20260727:art_50_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_50",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50",
+            "excerpt": "1. Les fournisseurs veillent à ce que les systèmes d’IA destinés à interagir directement avec des personnes physiques soient conçus et développés de manière que les personnes physiques concernées soient informées qu’elles interagissent avec un système d’IA, sauf si cela ressort clairement du point de vue d’une personne physique normalement informée et raisonnablement attentive et avisée, compte tenu des circonstances et du contexte d’utilisation. Cette obligation ne s’applique pas aux systèmes d’IA dont la loi autorise l’utilisation à des fins de prévention ou de détection des infractions pénales, d’enquêtes ou de poursuites en la matière, sous réserve de garanties appropriées pour les droits et libertés des tiers, sauf si ces systèmes sont mis à la disposition du public pour permettre le signalement d’une infraction pénale.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect, taking into account the circumstances and the context of use. This obligation shall not apply to AI systems authorised by law to detect, prevent, investigate or prosecute criminal offences, subject to appropriate safeguards for the rights and freedoms of third parties, unless those systems are available for the public to report a criminal offence.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50"
+          },
+          {
+            "legal_id": "02024R1689-20260727:art_50_2",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_50",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50",
+            "excerpt": "2. Les fournisseurs de systèmes d’IA, y compris de systèmes d’IA à usage général, qui génèrent des contenus de synthèse de type audio, image, vidéo ou texte, veillent à ce que les sorties des systèmes d’IA soient marquées dans un format lisible par machine et identifiables comme ayant été générées ou manipulées par une IA. Les fournisseurs veillent à ce que leurs solutions techniques soient aussi efficaces, interopérables, solides et fiables que la technologie le permet, compte tenu des spécificités et des limites des différents types de contenus, des coûts de mise en œuvre et de l’état de la technique généralement reconnu, comme cela peut ressortir des normes techniques pertinentes. Cette obligation ne s’applique pas dans la mesure où les systèmes d’IA remplissent une fonction d’assistance pour la mise en forme standard ou ne modifient pas de manière substantielle les données d’entrée fournies par le déployeur ou leur sémantique, ou lorsque leur utilisation est autorisée par la loi à des fins de prévention ou de détection des infractions pénales, d’enquêtes ou de poursuites en la matière.",
+            "evidence_id": "E2",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "2. Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated. Providers shall ensure their technical solutions are effective, interoperable, robust and reliable as far as this is technically feasible, taking into account the specificities and limitations of various types of content, the costs of implementation and the generally acknowledged state of the art, as may be reflected in relevant technical standards. This obligation shall not apply to the extent the AI systems perform an assistive function for standard editing or do not substantially alter the input data provided by the deployer or the semantics thereof, or where authorised by law to detect, prevent, investigate or prosecute criminal offences.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50"
+          }
+        ]
+      },
+      "findings": {
+        "in_scope": {
+          "value": true,
+          "quote": "Une entreprise belge utilise un système d’IA pour analyser et classer des candidatures à un emploi. Le système réalise un profilage de personnes physiques.",
+          "reason": "Le système est déployé par une entité établie dans l'Union (Belgique) et produit un profilage de personnes physiques, ce qui relève du champ d'application.",
+          "missing": "",
+          "evidence": {
+            "legal_id": "02024R1689-20260727:art_2_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_2",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+            "excerpt": "1. Le présent règlement s’applique: a) aux fournisseurs établis ou situés dans l’Union ou dans un pays tiers qui mettent sur le marché ou mettent en service des systèmes d’IA ou qui mettent sur le marché des modèles d’IA à usage général dans l’Union; b) aux déployeurs de systèmes d’IA qui ont leur lieu d’établissement ou sont situés dans l’Union; c) aux fournisseurs et aux déployeurs de systèmes d’IA qui ont leur lieu d’établissement ou sont situés dans un pays tiers, lorsque les sorties produites par le système d’IA sont utilisées dans l’Union; d) aux importateurs et aux distributeurs de systèmes d’IA; e) aux fabricants de produits qui mettent sur le marché ou mettent en service un système d’IA en même temps que leur produit et sous leur propre nom ou leur propre marque; f) aux mandataires des fournisseurs qui ne sont pas établis dans l’Union; g) aux personnes concernées qui sont situées dans l’Union.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. This Regulation applies to: (a) providers placing on the market or putting into service AI systems or placing on the market general-purpose AI models in the Union, irrespective of whether those providers are established or located within the Union or in a third country; (b) deployers of AI systems that have their place of establishment or are located within the Union; (c) providers and deployers of AI systems that have their place of establishment or are located in a third country, where the output produced by the AI system is used in the Union; (d) importers and distributors of AI systems; (e) product manufacturers placing on the market or putting into service an AI system together with their product and under their own name or trademark; (f) authorised representatives of providers, which are not established in the Union; (g) affected persons that are located in the Union.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2"
+          }
+        },
+        "article_50_trigger": {
+          "value": null,
+          "quote": "Le système réalise un profilage de personnes physiques. Un recruteur humain examine les résultats.",
+          "reason": "Le système interagit indirectement avec des personnes physiques (candidats) pour analyser leurs candidatures, déclenchant l'obligation d'informer les personnes qu'elles interagissent avec une IA, sauf si cela est évident.",
+          "missing": "Il n'est pas précisé si l'interaction est directe ou si le fait d'être analysé par une IA est évident pour le candidat.",
+          "evidence": {
+            "legal_id": "02024R1689-20260727:art_50_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_50",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50",
+            "excerpt": "1. Les fournisseurs veillent à ce que les systèmes d’IA destinés à interagir directement avec des personnes physiques soient conçus et développés de manière que les personnes physiques concernées soient informées qu’elles interagissent avec un système d’IA, sauf si cela ressort clairement du point de vue d’une personne physique normalement informée et raisonnablement attentive et avisée, compte tenu des circonstances et du contexte d’utilisation. Cette obligation ne s’applique pas aux systèmes d’IA dont la loi autorise l’utilisation à des fins de prévention ou de détection des infractions pénales, d’enquêtes ou de poursuites en la matière, sous réserve de garanties appropriées pour les droits et libertés des tiers, sauf si ces systèmes sont mis à la disposition du public pour permettre le signalement d’une infraction pénale.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect, taking into account the circumstances and the context of use. This obligation shall not apply to AI systems authorised by law to detect, prevent, investigate or prosecute criminal offences, subject to appropriate safeguards for the rights and freedoms of third parties, unless those systems are available for the public to report a criminal offence.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50"
+          }
+        }
+      }
+    },
+    "language": "fr"
+  },
+  "report": {
+    "snapshot": "2026-07-27",
+    "as_of": "2026-12-16",
+    "classification": {
+      "snapshot": "2026-07-27",
+      "intended_purpose": "Analyser et classer les candidatures à un emploi",
+      "basis": "Confirmed structured input; underlying evidence not independently verified.",
+      "scope": "reported_in_scope",
+      "prohibition": "not_triggered",
+      "risk_classification": "high_risk_on_reported_facts",
+      "high_risk_routes": [
+        "article_6_2_annex_III"
+      ],
+      "article_50": "undetermined",
+      "gpai": "not_triggered",
+      "roles": [
+        "deployer"
+      ],
+      "missing_facts": [
+        "article_50_trigger"
+      ],
+      "limitations": [
+        "No compliance or certification conclusion.",
+        "Application dates, transitional rules and obligation-level conditions require the next assessment stage.",
+        "Classification uses reviewed inputs; extracted candidates are not independent verification."
+      ],
+      "references": [
+        {
+          "legal_id": "02024R1689-20260727:anx_III",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#anx_III",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#anx_III",
+          "language": "fr"
+        },
+        {
+          "legal_id": "02024R1689-20260727:art_113",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_113",
+          "language": "fr"
+        },
+        {
+          "legal_id": "02024R1689-20260727:art_2",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+          "language": "fr"
+        },
+        {
+          "legal_id": "02024R1689-20260727:art_5",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_5",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_5",
+          "language": "fr"
+        },
+        {
+          "legal_id": "02024R1689-20260727:art_50",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_50",
+          "language": "fr"
+        },
+        {
+          "legal_id": "02024R1689-20260727:art_6",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_6",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_6",
+          "language": "fr"
+        }
+      ],
+      "review_required": true
+    },
+    "obligations": [
+      {
+        "id": "A04",
+        "role": "provider/deployer",
+        "dimensions": [
+          "D01"
+        ],
+        "obligation": "Favoriser une maîtrise de l’IA adaptée au contexte",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_4",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_4",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_4",
+          "language": "fr"
+        },
+        "applicability": "applies_on_reported_facts",
+        "condition": "",
+        "general_application_dates": [
+          {
+            "route": "general",
+            "date": "2025-02-02",
+            "status": "general_date_reached"
+          }
+        ],
+        "transition_review_required": false,
+        "evidence_requested": "Plan et mesures de formation",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Plan et mesures de formation",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_4_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_4",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_4",
+            "excerpt": "1. Les fournisseurs et les déployeurs de systèmes d'IA prennent des mesures pour favoriser le développement de la maîtrise de l'IA par leur personnel et les autres personnes s'occupant du fonctionnement et de l'utilisation des systèmes d'IA pour leur compte, en prenant en considération leurs connaissances techniques, leur expérience, leur éducation et leur formation, ainsi que le contexte dans lequel les systèmes d'IA sont destinés à être utilisés, et en tenant compte des personnes ou des groupes de personnes à l'égard desquels les systèmes d'IA sont destinés à être utilisés. Cette obligation ne contraint pas les fournisseurs ou les déployeurs à garantir un niveau spécifique de maîtrise de l'IA par un individu.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context the AI systems are to be used in, and considering the persons or groups of persons on whom the AI systems are to be used. This obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_4"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Support AI literacy appropriate to the context",
+          "evidence_requested": "Training plan and measures",
+          "condition": "",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Training plan and measures"
+        }
+      },
+      {
+        "id": "A02_PRIVACY",
+        "role": "relevant operator",
+        "dimensions": [
+          "D11"
+        ],
+        "obligation": "Examiner la pertinence des règles de protection des données à caractère personnel",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_2",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+          "language": "fr"
+        },
+        "applicability": "candidate",
+        "condition": "Examen de la pertinence du RGPD uniquement ; aucune conclusion de conformité au RGPD.",
+        "general_application_dates": [],
+        "transition_review_required": false,
+        "evidence_requested": "Inventaire des données, finalité et cadre applicable ; évaluer le RGPD séparément",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Inventaire des données, finalité et cadre applicable ; évaluer le RGPD séparément",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_2_7",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_2",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2",
+            "excerpt": "7. Le droit de l'Union en matière de protection des données à caractère personnel, de respect de la vie privée et de confidentialité des communications s'applique aux données à caractère personnel traitées en lien avec les droits et obligations énoncés dans le présent règlement. Sans préjudice des articles 4 bis et 59 du présent règlement, le présent règlement n'a pas d'incidence sur le règlement (UE) 2016/679 ou le règlement (UE) 2018/1725, ni sur la directive 2002/58/CE ou la directive (UE) 2016/680.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "7. Union law on the protection of personal data, privacy and the confidentiality of communications applies to personal data processed in connection with the rights and obligations laid down in this Regulation. Without prejudice to Articles 4a and 59 of this Regulation, this Regulation shall not affect Regulation (EU) 2016/679 or (EU) 2018/1725, or Directive 2002/58/EC or (EU) 2016/680.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_2"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Screen relevance of personal-data protection rules",
+          "evidence_requested": "Data inventory, purpose and applicable privacy framework; assess GDPR separately",
+          "condition": "Privacy relevance only; no GDPR compliance conclusion.",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Data inventory, purpose and applicable privacy framework; assess GDPR separately"
+        }
+      },
+      {
+        "id": "D26_1",
+        "role": "deployer",
+        "dimensions": [
+          "D01"
+        ],
+        "obligation": "Utiliser le système conformément aux instructions",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_26",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "language": "fr"
+        },
+        "applicability": "candidate",
+        "condition": "Obligation du déployeur d’un système à haut risque ; confirmer les conditions précises.",
+        "general_application_dates": [
+          {
+            "route": "article_6_2_annex_III",
+            "date": "2027-12-02",
+            "status": "future_general_date"
+          }
+        ],
+        "transition_review_required": true,
+        "evidence_requested": "Procédures et instructions d’utilisation",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Procédures et instructions d’utilisation",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_26_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "1. Les déployeurs de systèmes d’IA à haut risque prennent des mesures techniques et organisationnelles appropriées afin de garantir qu’ils utilisent ces systèmes conformément aux notices d’utilisation accompagnant les systèmes, conformément aux paragraphes 3 et 6.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Use the system in accordance with instructions",
+          "evidence_requested": "Operating procedures and instructions",
+          "condition": "High-risk deployer duty; confirm provision-level conditions.",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Operating procedures and instructions"
+        }
+      },
+      {
+        "id": "D26_2",
+        "role": "deployer",
+        "dimensions": [
+          "D05",
+          "D01"
+        ],
+        "obligation": "Confier le contrôle humain à des personnes compétentes, autorisées et soutenues",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_26",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "language": "fr"
+        },
+        "applicability": "candidate",
+        "condition": "Obligation du déployeur d’un système à haut risque ; confirmer les conditions précises.",
+        "general_application_dates": [
+          {
+            "route": "article_6_2_annex_III",
+            "date": "2027-12-02",
+            "status": "future_general_date"
+          }
+        ],
+        "transition_review_required": true,
+        "evidence_requested": "Rôles désignés, formation et autorité",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Rôles désignés, formation et autorité",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_26_2",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "2. Les déployeurs confient le contrôle humain à des personnes physiques qui disposent des compétences, de la formation et de l’autorité nécessaires ainsi que du soutien nécessaire.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Assign competent, authorised and supported human oversight",
+          "evidence_requested": "Named oversight roles, training and authority",
+          "condition": "High-risk deployer duty; confirm provision-level conditions.",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Named oversight roles, training and authority"
+        }
+      },
+      {
+        "id": "D26_4",
+        "role": "deployer",
+        "dimensions": [
+          "D03"
+        ],
+        "obligation": "Assurer la pertinence et la représentativité suffisante des entrées dans la mesure où elles sont contrôlées",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_26",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "language": "fr"
+        },
+        "applicability": "candidate",
+        "condition": "Obligation du déployeur d’un système à haut risque ; confirmer les conditions précises.",
+        "general_application_dates": [
+          {
+            "route": "article_6_2_annex_III",
+            "date": "2027-12-02",
+            "status": "future_general_date"
+          }
+        ],
+        "transition_review_required": true,
+        "evidence_requested": "Contrôles des données d’entrée et limites de responsabilité",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Contrôles des données d’entrée et limites de responsabilité",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_26_4",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "4. Sans préjudice des paragraphes 1 et 2, pour autant que le déployeur exerce un contrôle sur les données d’entrée, il veille à ce que ces dernières soient pertinentes et suffisamment représentatives au regard de la destination du système d’IA à haut risque.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Ensure relevant and sufficiently representative inputs to the extent controlled",
+          "evidence_requested": "Input data controls and responsibility boundary",
+          "condition": "High-risk deployer duty; confirm provision-level conditions.",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Input data controls and responsibility boundary"
+        }
+      },
+      {
+        "id": "D26_5",
+        "role": "deployer",
+        "dimensions": [
+          "D10"
+        ],
+        "obligation": "Surveiller le fonctionnement et agir sur les risques et incidents",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_26",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "language": "fr"
+        },
+        "applicability": "candidate",
+        "condition": "Obligation du déployeur d’un système à haut risque ; confirmer les conditions précises.",
+        "general_application_dates": [
+          {
+            "route": "article_6_2_annex_III",
+            "date": "2027-12-02",
+            "status": "future_general_date"
+          }
+        ],
+        "transition_review_required": true,
+        "evidence_requested": "Suivi, remontée des incidents et procédures de suspension",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Suivi, remontée des incidents et procédures de suspension",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_26_5",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "5. Les déployeurs surveillent le fonctionnement du système d’IA à haut risque sur la base de la notice d’utilisation et, le cas échéant, informent les fournisseurs conformément à l’article 72. Lorsque les déployeurs ont des raisons de considérer que l’utilisation du système d’IA à haut risque conformément à la notice d’utilisation pourrait conduire à ce que le système d’IA présente un risque au sens de l’article 79, paragraphe 1, ils en informent, sans retard injustifié, le fournisseur ou le distributeur ainsi que l’autorité de surveillance du marché concernée, et suspendent l’utilisation de ce système. Lorsque les déployeurs ont détecté un incident grave, ils informent également immédiatement d’abord le fournisseur, puis l’importateur ou le distributeur et les autorités de surveillance du marché concernées de cet incident. Si le déployeur n’est pas en mesure de joindre le fournisseur, l’article 73 s’applique mutatis mutandis. Cette obligation ne couvre pas les données opérationnelles sensibles des déployeurs de systèmes d’IA qui sont des autorités répressives.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "5. Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72. Where deployers have reason to consider that the use of the high-risk AI system in accordance with the instructions may result in that AI system presenting a risk within the meaning of Article 79(1), they shall, without undue delay, inform the provider or distributor and the relevant market surveillance authority, and shall suspend the use of that system. Where deployers have identified a serious incident, they shall also immediately inform first the provider, and then the importer or distributor and the relevant market surveillance authorities of that incident. If the deployer is not able to reach the provider, Article 73 shall apply mutatis mutandis . This obligation shall not cover sensitive operational data of deployers of AI systems which are law enforcement authorities.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Monitor operation and act on risks and incidents",
+          "evidence_requested": "Monitoring, escalation and suspension procedures",
+          "condition": "High-risk deployer duty; confirm provision-level conditions.",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Monitoring, escalation and suspension procedures"
+        }
+      },
+      {
+        "id": "D26_other",
+        "role": "deployer",
+        "dimensions": [
+          "D04",
+          "D08",
+          "D09",
+          "D11"
+        ],
+        "obligation": "Examiner les autres obligations du déployeur et leurs conditions",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_26",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "language": "fr"
+        },
+        "applicability": "candidate",
+        "condition": "Obligation du déployeur d’un système à haut risque ; confirmer les conditions précises.",
+        "general_application_dates": [
+          {
+            "route": "article_6_2_annex_III",
+            "date": "2027-12-02",
+            "status": "future_general_date"
+          }
+        ],
+        "transition_review_required": true,
+        "evidence_requested": "Conservation des journaux, enregistrement, information des personnes et au travail, protection des données et autres documents applicables",
+        "evidence": null,
+        "status": "grey",
+        "status_basis": "Preuves de l’entreprise examinées insuffisantes",
+        "recommendation": "Confirmer l’applicabilité et obtenir les preuves : Conservation des journaux, enregistrement, information des personnes et au travail, protection des données et autres documents applicables",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_26_3",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "3. Les obligations énoncées aux paragraphes 1 et 2 sont sans préjudice des autres obligations du déployeur prévues par le droit de l’Union ou le droit national et de la faculté du déployeur d’organiser ses propres ressources et activités aux fins de la mise en œuvre des mesures de contrôle humain indiquées par le fournisseur.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "3. The obligations set out in paragraphs 1 and 2, are without prejudice to other deployer obligations under Union or national law and to the deployer’s freedom to organise its own resources and activities for the purpose of implementing the human oversight measures indicated by the provider.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          },
+          {
+            "legal_id": "02024R1689-20260727:art_26_4",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "4. Sans préjudice des paragraphes 1 et 2, pour autant que le déployeur exerce un contrôle sur les données d’entrée, il veille à ce que ces dernières soient pertinentes et suffisamment représentatives au regard de la destination du système d’IA à haut risque.",
+            "evidence_id": "E2",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          },
+          {
+            "legal_id": "02024R1689-20260727:art_26_5",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_26",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+            "excerpt": "5. Les déployeurs surveillent le fonctionnement du système d’IA à haut risque sur la base de la notice d’utilisation et, le cas échéant, informent les fournisseurs conformément à l’article 72. Lorsque les déployeurs ont des raisons de considérer que l’utilisation du système d’IA à haut risque conformément à la notice d’utilisation pourrait conduire à ce que le système d’IA présente un risque au sens de l’article 79, paragraphe 1, ils en informent, sans retard injustifié, le fournisseur ou le distributeur ainsi que l’autorité de surveillance du marché concernée, et suspendent l’utilisation de ce système. Lorsque les déployeurs ont détecté un incident grave, ils informent également immédiatement d’abord le fournisseur, puis l’importateur ou le distributeur et les autorités de surveillance du marché concernées de cet incident. Si le déployeur n’est pas en mesure de joindre le fournisseur, l’article 73 s’applique mutatis mutandis. Cette obligation ne couvre pas les données opérationnelles sensibles des déployeurs de systèmes d’IA qui sont des autorités répressives.",
+            "evidence_id": "E3",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "5. Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72. Where deployers have reason to consider that the use of the high-risk AI system in accordance with the instructions may result in that AI system presenting a risk within the meaning of Article 79(1), they shall, without undue delay, inform the provider or distributor and the relevant market surveillance authority, and shall suspend the use of that system. Where deployers have identified a serious incident, they shall also immediately inform first the provider, and then the importer or distributor and the relevant market surveillance authorities of that incident. If the deployer is not able to reach the provider, Article 73 shall apply mutatis mutandis . This obligation shall not cover sensitive operational data of deployers of AI systems which are law enforcement authorities.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Review remaining deployer duties and their conditions",
+          "evidence_requested": "Log retention, registration, affected-person/workplace notices, data protection and other applicable records",
+          "condition": "High-risk deployer duty; confirm provision-level conditions.",
+          "status_basis": "Insufficient reviewed company evidence",
+          "recommendation": "Confirm applicability and obtain evidence: Log retention, registration, affected-person/workplace notices, data protection and other applicable records"
+        }
+      },
+      {
+        "id": "D27",
+        "role": "deployer",
+        "dimensions": [
+          "D02",
+          "D05",
+          "D08"
+        ],
+        "obligation": "Examiner l’obligation d’analyse d’impact sur les droits fondamentaux",
+        "reference": {
+          "legal_id": "02024R1689-20260727:art_27",
+          "source_url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_27",
+          "canonical_source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_27",
+          "language": "fr"
+        },
+        "applicability": "not_applicable_on_reported_facts",
+        "condition": "Article 27(1) : point 2 de l’annexe III exclu ; déployeurs de droit public ou de services publics visés et points 5(b)/(c).",
+        "general_application_dates": [
+          {
+            "route": "article_6_2_annex_III",
+            "date": "2027-12-02",
+            "status": "future_general_date"
+          }
+        ],
+        "transition_review_required": true,
+        "evidence_requested": "Type d’opérateur, point de l’annexe III, analyse et notification",
+        "evidence": null,
+        "status": "N/A",
+        "status_basis": "Article 27(1) : point 2 de l’annexe III exclu ; déployeurs de droit public ou de services publics visés et points 5(b)/(c).",
+        "recommendation": "Conserver la justification documentée de l’applicabilité et réexaminer en cas de changement des faits.",
+        "legal_evidence": [
+          {
+            "legal_id": "02024R1689-20260727:art_27_1",
+            "legal_role": "operative",
+            "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+            "source_anchor": "art_27",
+            "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_27",
+            "excerpt": "1. Avant le déploiement d’un système d’IA à haut risque visé à l’article 6, paragraphe 2, à l’exception des systèmes d’IA à haut risque destinés à être utilisés dans le domaine visé à l’annexe III, point 2, les déployeurs qui sont des organismes de droit public ou des entités privées fournissant des services publics et les déployeurs de systèmes d’IA à haut risque visés à l’annexe III, points 5), b) et c), effectuent une analyse de l’impact sur les droits fondamentaux que l’utilisation de ce système peut produire. À cette fin, les déployeurs effectuent une analyse comprenant: a) une description des processus du déployeur dans lesquels le système d’IA à haut risque sera utilisé conformément à sa destination; b) une description de la période pendant laquelle et de la fréquence à laquelle chaque système d’IA à haut risque est destiné à être utilisé; c) les catégories de personnes physiques et les groupes susceptibles d’être concernés par son utilisation dans le contexte spécifique; d) les risques spécifiques de préjudice susceptibles d’avoir une incidence sur les catégories de personnes physiques ou groupes de personnes identifiés en vertu du point c) du présent paragraphe, compte tenu des informations fournies par le fournisseur conformément à l’article 13; e) une description de la mise en œuvre des mesures de contrôle humain, conformément à la notice d’utilisation; f) les mesures à prendre en cas de matérialisation de ces risques, y compris les dispositifs relatifs à la gouvernance interne et aux mécanismes de plainte internes.",
+            "evidence_id": "E1",
+            "language": "fr",
+            "evidence_extent": "aligned_legal_unit",
+            "canonical_excerpt": "1. Prior to deploying a high-risk AI system referred to in Article 6(2), with the exception of high-risk AI systems intended to be used in the area listed in point 2 of Annex III, deployers that are bodies governed by public law, or are private entities providing public services, and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment of the impact on fundamental rights that the use of such system may produce. For that purpose, deployers shall perform an assessment consisting of: (a) a description of the deployer’s processes in which the high-risk AI system will be used in line with its intended purpose; (b) a description of the period of time within which, and the frequency with which, each high-risk AI system is intended to be used; (c) the categories of natural persons and groups likely to be affected by its use in the specific context; (d) the specific risks of harm likely to have an impact on the categories of natural persons or groups of persons identified pursuant to point (c) of this paragraph, taking into account the information given by the provider pursuant to Article 13; (e) a description of the implementation of human oversight measures, according to the instructions for use; (f) the measures to be taken in the case of the materialisation of those risks, including the arrangements for internal governance and complaint mechanisms.",
+            "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_27"
+          }
+        ],
+        "certainty": "conditional",
+        "canonical_display": {
+          "obligation": "Review fundamental rights impact assessment requirement",
+          "evidence_requested": "Operator type, Annex III point, assessment and notification evidence",
+          "condition": "Article 27(1): Annex III point 2 excluded; covered public-law/public-service deployers and points 5(b)/(c).",
+          "status_basis": "Article 27(1): Annex III point 2 excluded; covered public-law/public-service deployers and points 5(b)/(c).",
+          "recommendation": "Retain documented applicability rationale; review if facts change."
+        }
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "D01",
+        "name": "Gouvernance, responsabilité et compétences",
+        "obligation_ids": [
+          "A04",
+          "D26_1",
+          "D26_2"
+        ],
+        "canonical_name": "Governance, accountability and competence"
+      },
+      {
+        "id": "D02",
+        "name": "Gestion des risques, sécurité et droits fondamentaux",
+        "obligation_ids": [
+          "D27"
+        ],
+        "canonical_name": "Risk management, safety and fundamental rights"
+      },
+      {
+        "id": "D03",
+        "name": "Gouvernance et qualité des données",
+        "obligation_ids": [
+          "D26_4"
+        ],
+        "canonical_name": "Data governance and quality"
+      },
+      {
+        "id": "D04",
+        "name": "Transparence et information",
+        "obligation_ids": [
+          "D26_other"
+        ],
+        "canonical_name": "Transparency and information"
+      },
+      {
+        "id": "D05",
+        "name": "Contrôle humain",
+        "obligation_ids": [
+          "D26_2",
+          "D27"
+        ],
+        "canonical_name": "Human oversight and control"
+      },
+      {
+        "id": "D06",
+        "name": "Performance technique, exactitude et robustesse",
+        "obligation_ids": [],
+        "canonical_name": "Technical performance, accuracy and robustness"
+      },
+      {
+        "id": "D07",
+        "name": "Cybersécurité et résilience",
+        "obligation_ids": [],
+        "canonical_name": "Cybersecurity and resilience"
+      },
+      {
+        "id": "D08",
+        "name": "Documentation, enregistrements et traçabilité",
+        "obligation_ids": [
+          "D26_other",
+          "D27"
+        ],
+        "canonical_name": "Documentation, records and traceability"
+      },
+      {
+        "id": "D09",
+        "name": "Évaluation de la conformité et accès au marché",
+        "obligation_ids": [
+          "D26_other"
+        ],
+        "canonical_name": "Conformity assessment and market access"
+      },
+      {
+        "id": "D10",
+        "name": "Suivi du cycle de vie, incidents et mesures correctives",
+        "obligation_ids": [
+          "D26_5"
+        ],
+        "canonical_name": "Lifecycle monitoring, incidents and corrective actions"
+      },
+      {
+        "id": "D11",
+        "name": "Vie privée et protection des données (examen de pertinence uniquement)",
+        "obligation_ids": [
+          "A02_PRIVACY",
+          "D26_other"
+        ],
+        "canonical_name": "Privacy and personal data protection (relevance screening only)"
+      }
+    ],
+    "missing_facts": [
+      "article_111_high_risk_transition_review"
+    ],
+    "review_required": true,
+    "limitations": [
+      "Liste préliminaire par article, sans couverture juridique exhaustive.",
+      "Les dates générales proviennent de la version de référence figée ; elles ne constituent ni une vérification du droit actuel ni des échéances individuelles.",
+      "Les transitions haut risque de l’article 111 et les exceptions détaillées nécessitent une revue juridique ; aucune conclusion automatique d’interdiction ou de conformité.",
+      "Les autres rôles, changements de rôle, obligations sectorielles et exceptions détaillées de l’article 50 ou des modèles d’IA à usage général restent à examiner.",
+      "Gris : preuves examinées insuffisantes, non pas non-conformité. Une dimension vide signifie non couverte, ni conforme ni non applicable.",
+      "D11 examine uniquement la pertinence du RGPD. Aucun score global ni certificat."
+    ],
+    "progressive": {
+      "stage": "obligations",
+      "reason": "Examiner uniquement les obligations activées et les preuves manquantes.",
+      "terminal": false,
+      "active_fields": [
+        "intended_purpose",
+        "ai_system",
+        "gpai_model_provider",
+        "in_scope",
+        "provider",
+        "deployer",
+        "prohibited_practice",
+        "annex_i_product_or_safety_component",
+        "annex_iii_match",
+        "annex_iii_point",
+        "profiling",
+        "personal_data_processed",
+        "article_50_emotion_biometric",
+        "article_50_deepfake_public_interest",
+        "controls_input_data",
+        "public_body_or_private_public_service"
+      ],
+      "missing_fields": [],
+      "next_field": null,
+      "inactive_fields": [],
+      "screening_complete": false,
+      "canonical_reason": "Review only the activated duties and missing evidence."
+    },
+    "intake": {
+      "description_sha256": "43b98ebbd8e562e63bccb9136d473e06e62bf7b98b8b4f3bf69e207250de1eac",
+      "basis": "Human-reported values; not independent verification",
+      "confirmed_fields": [
+        "ai_system",
+        "annex_i_product_or_safety_component",
+        "annex_iii_match",
+        "annex_iii_point",
+        "article_50_deepfake_public_interest",
+        "article_50_emotion_biometric",
+        "controls_input_data",
+        "deployer",
+        "gpai_model_provider",
+        "in_scope",
+        "intended_purpose",
+        "personal_data_processed",
+        "profiling",
+        "prohibited_practice",
+        "provider",
+        "public_body_or_private_public_service"
+      ]
+    },
+    "proactive_suggestions": [
+      {
+        "action": "Vérifier si le déployeur a désigné des personnes physiques compétentes, formées et autorisées pour exercer la supervision humaine, ainsi que les mesures de soutien nécessaires, conformément à l'article 26, paragraphe 2.",
+        "legal_id": "02024R1689-20260727:art_26_2",
+        "certainty": "conditional",
+        "evidence": {
+          "legal_id": "02024R1689-20260727:art_26_2",
+          "legal_role": "operative",
+          "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+          "source_anchor": "art_26",
+          "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "excerpt": "2. Les déployeurs confient le contrôle humain à des personnes physiques qui disposent des compétences, de la formation et de l’autorité nécessaires ainsi que du soutien nécessaire.",
+          "evidence_id": "E1",
+          "language": "fr",
+          "evidence_extent": "aligned_legal_unit",
+          "canonical_excerpt": "2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support.",
+          "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+        }
+      },
+      {
+        "action": "Confirmer que les données d'entrée contrôlées par le déployeur sont pertinentes et suffisamment représentatives par rapport à la finalité prévue du système d'IA à risque élevé, en particulier pour l'analyse et le classement des candidatures.",
+        "legal_id": "02024R1689-20260727:art_26_4",
+        "certainty": "conditional",
+        "evidence": {
+          "legal_id": "02024R1689-20260727:art_26_4",
+          "legal_role": "operative",
+          "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+          "source_anchor": "art_26",
+          "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "excerpt": "4. Sans préjudice des paragraphes 1 et 2, pour autant que le déployeur exerce un contrôle sur les données d’entrée, il veille à ce que ces dernières soient pertinentes et suffisamment représentatives au regard de la destination du système d’IA à haut risque.",
+          "evidence_id": "E1",
+          "language": "fr",
+          "evidence_extent": "aligned_legal_unit",
+          "canonical_excerpt": "4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system.",
+          "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+        }
+      },
+      {
+        "action": "Évaluer si le déployeur met en place des mesures techniques et organisationnelles appropriées pour s'assurer que le système est utilisé conformément aux instructions d'utilisation, compte tenu du contexte de l'analyse des candidatures.",
+        "legal_id": "02024R1689-20260727:art_26_1",
+        "certainty": "conditional",
+        "evidence": {
+          "legal_id": "02024R1689-20260727:art_26_1",
+          "legal_role": "operative",
+          "source_file": "REG-001_AI_Act_FR_consolidated_2026-07-27.html",
+          "source_anchor": "art_26",
+          "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26",
+          "excerpt": "1. Les déployeurs de systèmes d’IA à haut risque prennent des mesures techniques et organisationnelles appropriées afin de garantir qu’ils utilisent ces systèmes conformément aux notices d’utilisation accompagnant les systèmes, conformément aux paragraphes 3 et 6.",
+          "evidence_id": "E1",
+          "language": "fr",
+          "evidence_extent": "aligned_legal_unit",
+          "canonical_excerpt": "1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6.",
+          "canonical_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727#art_26"
+        }
+      }
+    ],
+    "additional_legal_evidence": [],
+    "suggestion_status": "review_required",
+    "language": "fr",
+    "canonical_limitations": [
+      "Preliminary article-level checklist, not exhaustive legal coverage.",
+      "General application dates are from the frozen snapshot, not verified current law or individual deadlines.",
+      "Article 111 high-risk transitions and detailed exceptions require legal review; no automatic prohibition or compliance conclusion.",
+      "Other operator roles, role changes, sector-specific duties and detailed Article 50/GPAI exceptions require further mapping.",
+      "Grey means insufficient reviewed evidence, not noncompliance. Empty dimensions mean not mapped, not compliant or N/A.",
+      "D11 is GDPR relevance screening only. No overall score or certificate."
+    ]
+  },
+  "en_route": {
+    "stage": "obligations",
+    "reason": "Review only the activated duties and missing evidence.",
+    "terminal": false,
+    "active_fields": [
+      "intended_purpose",
+      "ai_system",
+      "gpai_model_provider",
+      "in_scope",
+      "provider",
+      "deployer",
+      "prohibited_practice",
+      "annex_i_product_or_safety_component",
+      "annex_iii_match",
+      "annex_iii_point",
+      "profiling",
+      "personal_data_processed",
+      "article_50_emotion_biometric",
+      "article_50_deepfake_public_interest",
+      "controls_input_data",
+      "public_body_or_private_public_service"
+    ],
+    "missing_fields": [],
+    "next_field": null,
+    "inactive_fields": []
+  },
+  "fr_route": {
+    "stage": "obligations",
+    "reason": "Examiner uniquement les obligations activées et les preuves manquantes.",
+    "terminal": false,
+    "active_fields": [
+      "intended_purpose",
+      "ai_system",
+      "gpai_model_provider",
+      "in_scope",
+      "provider",
+      "deployer",
+      "prohibited_practice",
+      "annex_i_product_or_safety_component",
+      "annex_iii_match",
+      "annex_iii_point",
+      "profiling",
+      "personal_data_processed",
+      "article_50_emotion_biometric",
+      "article_50_deepfake_public_interest",
+      "controls_input_data",
+      "public_body_or_private_public_service"
+    ],
+    "missing_fields": [],
+    "next_field": null,
+    "inactive_fields": [],
+    "canonical_reason": "Review only the activated duties and missing evidence."
+  }
+}

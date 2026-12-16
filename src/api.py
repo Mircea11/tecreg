@@ -12,13 +12,14 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from grounded_answer import GroundedAnswer, add_explanation, LLM_MODEL, LLM_URL, CONTEXT_LIMIT, PROMPT_LIMIT
+from tecreg_language import ask_french, LanguageUnavailable
 
 # Initialise the retrieval engine once at application startup.
 ROOT = Path(__file__).resolve().parent.parent
 logger = logging.getLogger(__name__)
 BENCHMARK_ENABLED = os.getenv('TECREG_BENCHMARK_ENABLED') == '1'
 SOURCE_SHA256 = {name: hashlib.sha256((ROOT/'src'/name).read_bytes()).hexdigest()
-                 for name in ('api.py','grounded_answer.py','legal_query_retrieval.py','experiment_store.py')}
+                 for name in ('api.py','grounded_answer.py','legal_query_retrieval.py','experiment_store.py','tecreg_language.py')}
 
 @asynccontextmanager
 async def lifespan(app):
@@ -56,13 +57,14 @@ def hero():
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     generate: bool = True
+    language: Literal['en', 'fr'] = 'en'
     benchmark_selector: Literal['llm', 'deterministic'] | None = None
 
 # The benchmark checks diagnostics_schema before capturing; a stale server
 # must not be registered as the new experimental configuration.
 @app.get('/api/health')
 def health():
-    return {'status': 'ready', 'mode': 'legal_evidence_and_explanation', 'language': 'en', 'ask_revision': 'paired-selector-20261208', 'diagnostics_schema': 1, 'benchmark_enabled': BENCHMARK_ENABLED, 'llm_model': LLM_MODEL, 'llm_url': LLM_URL, 'context_limit': CONTEXT_LIMIT, 'selector_prompt_limit': PROMPT_LIMIT, 'source_sha256': SOURCE_SHA256}
+    return {'status': 'ready', 'mode': 'legal_evidence_and_explanation', 'language': 'en', 'supported_languages': ['en', 'fr'], 'ask_revision': 'paired-selector-20261208', 'diagnostics_schema': 1, 'benchmark_enabled': BENCHMARK_ENABLED, 'llm_model': LLM_MODEL, 'llm_url': LLM_URL, 'context_limit': CONTEXT_LIMIT, 'selector_prompt_limit': PROMPT_LIMIT, 'source_sha256': SOURCE_SHA256}
 
 # Retrieve evidence and optionally generate a separately labelled explanation.
 @app.post('/api/ask')
@@ -75,11 +77,16 @@ def ask(body: Question, request: Request):
     mode = body.benchmark_selector or 'llm'
     try:
         with request.app.state.lock:
+            if body.language == 'fr':
+                return ask_french(request.app.state.client, request.app.state.engine, ROOT,
+                                  question, body.generate, selector_mode=mode)
             result = request.app.state.engine.answer(question, selector_mode=mode)
             result.setdefault('diagnostics', {})['selector_mode'] = mode
             if body.generate:
                 result = add_explanation(request.app.state.client, question, result)
             return result
+    except LanguageUnavailable as exc:
+        raise HTTPException(503, str(exc)) from None
     except Exception:
         logger.exception('Evidence retrieval failed')
         raise HTTPException(503, 'Legal evidence service unavailable.') from None
