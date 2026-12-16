@@ -1,33 +1,157 @@
-# TECREG — R12.1 frozen MVP blueprint
-3 December 2026 | Target 11 December 2026. Scope frozen until MVP acceptance.
-## Purpose
-Professional business-facing AI Act assessment and decision support: facilitate responsible adoption, clarify obligations, evaluate evidence, recommend actions. Assessment report is the primary deliverable; RAG supports it. Keep TECREG name and existing facade, colours, typography and institutional composition. Orientation metaphors are conceptual only, not branding or imagery. No rebranding.
-## Corpus
-Nine active families: (01) AI Act original/consolidation/amendment EN/FR; (02) harmonisation decisions; (03) EN 18286 and selectively acquired relevant European technical standards; (04) Commission general guidance; (05) official FAQ; (06) AI definition and prohibited practices; (07) high-risk classification and official examples/counterexamples; (08) Article 50; (09) GPAI guidelines, three Code of Practice chapters and Q&A.
-Law, guidance and voluntary standards have distinct authority. ISO 42001, 27001, 27701 official metadata only for optional certification recommendations; distinguish awareness, implementation and verified certification. No purchases or implication of legal conformity. Canadian Vector Institute 2026 adoption guide is tertiary international reference only; copyright reserved, keep supplied PDF local. JRC and institutional material optional, excluded from default retrieval. Other regimes archived.
-Structure: data/source_register.csv; data/SHA256SUMS.txt; data/Dump/ permanent local intake; data/active/{legislation,guidance,standards/EN}; data/reference/{technical,institutional,international}; data/archive; data/processed. Register controls indexing, not folder membership. Verify official source, date, status, rights, checksums. English XHTML canonical, French official counterparts for citations, PDFs reading copies. Version-aware retrieval, drafts distinguished. EN 18286 active local RAG only where reuse permits; no public full text, chunks, embeddings, backups, logs or unauthorised external inference. Public deployment works without restricted source.
-## Assessment
-Manual description and bounded public website analysis combined with targeted questions for missing facts. Determine scope, purpose, operator role, Article 5 prohibitions, Article 6(1)/Annex I and 6(2)/Annex III, Article 6(3) exceptions/profiling, dates, independent Article 50 and GPAI branches (53/55), Article 27 where applicable. Role-specific obligations. Website evidence separate from legal sources. No inference of conformity or noncompliance from missing public evidence.
-Eleven provisional configurable report dimensions (not statistical optimum):
-D01 Governance, accountability and competence
-D02 Risk management, safety and fundamental rights
-D03 Data governance and quality
-D04 Transparency and information
-D05 Human oversight and control
-D06 Technical performance, accuracy and robustness
-D07 Cybersecurity and resilience
-D08 Documentation, records and traceability
-D09 Conformity assessment and market access
-D10 Lifecycle monitoring, incidents and corrective actions
-D11 Privacy and personal data protection (GDPR relevance only; full GDPR assessment parked)
-Classification precedes assessment; map obligations to one or more dimensions without losing rare or critical requirements. For each finding show regulation/provision, applicability, evidence, status, recommendation, missing information. Green = evidence supports fulfilment; amber = partial fulfilment or demonstrated unresolved concern; red = evidenced material deficiency/prohibition; grey = insufficient evidence; N/A = documented non-applicability. No overall numerical compliance score or certification. Do not mask critical findings when aggregating.
-## Modules
-Assess: principal workflow and report. Ask: evidence-based Q&A, English processing and EN/FR validation, clickable citations and official French equivalents or labelled English fallback, clarify/abstain. Monitor: permanent manual intake, SHA-256 deduplication, metadata, classification recommendation, provenance/rights/version review, approval before admission/replacement/deletion, selective reindex. Automated periodic institutional monitoring parked. Lab: official Commission FAQ and examples/counterexamples primary benchmark, old 51 historical only, 48 research candidates unvalidated. Separate direct FAQ lookup from held-out generalisation; keys outside serving application. Hit@5, Recall@5, MRR@10 at provision level, citation ID vs exact quote accuracy, behaviour, latency, human semantic review; unavailable metrics labelled, no invented composite.
-## Technical
-Python/FastAPI, HTML/CSS/JS, BM25 + Qdrant, SQLAlchemy/PostgreSQL, JSON/JSONL, Pytest, Git, Docker Compose (app, Qdrant, PostgreSQL), external configurable model endpoint. Three tables corpus/runs/results, JSONB manifests/config/metrics/evidence/reviews, original runs preserved with appended reviews. Integrated Lab comparison. Versioned manifests, reproducible ingestion, pinned dependencies, backup/restore. Z4 and EliteBook 850 independently usable, actual hardware tests required. Website SSRF, private network, redirect, time/size limits; untrusted content, report visited/skipped pages. Keep secrets/restricted content private. Original facade; remove fictional stats and nonfunctional controls; separate workspace tab and three panes input/evidence/output. No agents, MCP, Langfuse, AI judge, BI, Kubernetes or extra regulation modules.
-## Separate research
-26-framework cross-regulatory study approved and launched separately in Work, repository Mircea11/eu-digital-dimensions. One-time obligation-level PCA/clustering and evidence-reuse analysis; not a prerequisite or dependency. Eleven dimensions remain provisional pending results; no expansion of active MVP. Automated monitoring, international comparisons and NIS2/CRA/GDPR/wider legislation parked. GDPR dimension identifies potential relevance only, not full GDPR assessment.
-## Development tracks
-TECREG principal user implementation and independent competence: one manageable operation at a time, explain purpose, execute, verify, diagnose, advance. Recognise/guided/independent/demonstrated levels; generated code is not competence. ALTERTECREG autonomous Codex experiment two to three agreed milestones ahead; inspect and align its own repository, no changes to TECREG. Advance via explicit tasks, no automatic detection assumed. Compare/reuse only after understanding.
-## Execution
-Synchronise sources, then extraction/minimal retrieval, grounded Ask, classification/questionnaire/report, evaluation/deployment. Actual tests and commits; report failures and next operation. Target 11 December; no planning beyond. No further architecture expansion or research prerequisite. Start building.
+# TECREG — Living project blueprint
+**Updated:** 16 December 2026 | **Previous baseline:** R12.1 frozen MVP (3 December 2026) | **Reference:** branch `assess-progressive-20261209`, commit `70a2fdc` (15 December 2026)
+
+> **Status convention:** **Implemented/documented** means supported by source or a recorded checkpoint, not necessarily verified on the live service today. **Pending validation** requires an actual functional or operational test. **Decision / planned** is an approved architectural direction, not implemented functionality. Dated checkpoints retain detailed evidence. This blueprint describes the project, not the instantaneous state of either workstation.
+
+## 1. Purpose, positioning and scope
+
+TECREG is a business-facing European AI Act information, regulatory assessment and decision-support demonstrator. Its purpose is to help organisations identify potentially applicable obligations, inspect official sources and evidence, clarify missing facts, and prepare a **preliminary, reviewable assessment report** with actions and limitations. The report is the principal business deliverable; grounded ASK supports it.
+
+**Current application modules:** **ASK** and **ASSESS**. **Monitor** is the next planned functional module; **LAB** means experimental results, documentation and presentations, **not** a separate live application module. This reflects the scope refinement of 9 December and supersedes the older four-module navigation description.
+
+Preserve the established TECREG name, visual identity and professional positioning. Improve clarity and usability without unnecessary rebranding. Do not claim certification, definitive legal compliance, comprehensive regulatory coverage or measured business savings not established by evidence. Preserve the existing static examples while the live backend is unavailable. The 18 December presentation is a near-term milestone, not an excuse to destabilise the working implementation.
+
+**Boundaries:** AI Act first; full GDPR, NIS2, CRA and other frameworks remain future extensions, not silently included in today's live coverage. ALTERTECREG and the separate 26-document cross-regulatory statistical study are independent research workstreams, not prerequisites for TECREG delivery.
+
+## 2. Legal sources, provenance and corpus
+
+**Source governance from the R12.1 blueprint remains authoritative.** The source register (`data/source_register.csv`) controls admission to retrieval, not folder membership. Organise source files under `data/active`, `data/reference`, `data/archive`, `data/Dump` (local intake) and derived `data/processed`; retain checksums in `data/SHA256SUMS.txt`. Verify official origin, legal authority, publication and applicability dates, language, status, rights, version and content hash before indexing.
+
+**Tracked source families:** (1) AI Act original/consolidated/amending texts EN/FR; (2) harmonisation decisions; (3) EN 18286 and selectively acquired standards; (4) Commission general guidance; (5) official FAQ; (6) AI definition and prohibited practices; (7) high-risk classification and examples/counterexamples; (8) Article 50; (9) GPAI guidance, Code of Practice chapters and Q&A. A tracked family is **not** proof that every item is admitted or deployed. Distinguish law, draft/official guidance, voluntary codes and standards. ISO 42001/27001/27701 metadata may inform optional recommendations; do not imply certification. The Canadian Vector Institute guide is tertiary and locally restricted; JRC/institutional materials are optional. Restricted EN 18286 text must not be published, exposed through public retrieval, uploaded to unauthorised inference or included in public backups.
+
+**Implemented/documented AI Act baseline:** bilingual article/paragraph/annex/recital extraction and alignment, including a recorded 912 records per language (1,824 combined); operational benchmarks and the Z4's BGE-M3/Qdrant retrieval are recorded in `README.md`. This does **not** establish deployed bilingual answer quality or coverage of every registered source. Confirm deployed corpus, embedding fingerprint, collection hash and official snapshot on each host independently.
+
+Retrieval architecture: exact legal-reference and temporal routing, BM25 + BGE-M3/Qdrant semantic retrieval, reciprocal-rank fusion, legal-role separation, grounded evidence selection, explicit provenance, citation/quotation validation and abstention when evidence is insufficient. Preserve article/paragraph identifiers, original amendment context, official French equivalents and document-version boundaries. Improve annex granularity, parent/child evidence deduplication, exception handling and temporal correctness only against preserved baselines.
+
+## 3. ASSESS — classification and preliminary report
+
+**Implemented/documented:** structured/manual intake, provisional model-assisted fact extraction, human review and clarification flow, progressive routing, deterministic classification and obligation mapping, source-linked suggestions, uncertainty markers and preliminary reporting. Current API routes include `/api/assess/schema`, `/api/assess/route`, `/api/assess/intake`, `/api/assess/sources` and `/api/assess/report`. Public document intake is intentionally bounded; full PDF/DOCX/web/OCR ingestion is **not** an established public capability.
+
+**Current assessment logic:** intended purpose and scope; provider/deployer and GPAI-model-provider roles; Article 5 prohibitions; Article 6(1)/Annex I and 6(2)/Annex III routes; Article 6(3) exceptions/profiling; Article 50, Article 27 and GPAI obligations where applicable; dates and evidence requirements. Separate facts supplied by people, externally observed facts, model proposals and verified legal findings. Unknown is **unknown**, not 'no'; absence of evidence is not proof of non-compliance. Human confirmation and review are mandatory for consequential conclusions.
+
+The **11 provisional dimensions** remain configurable reporting categories, not a statistically established optimum:
+D01 Governance/accountability/competence; D02 Risk/safety/fundamental rights; D03 Data governance/quality; D04 Transparency/information; D05 Human oversight/control; D06 Technical performance/accuracy/robustness; D07 Cybersecurity/resilience; D08 Documentation/records/traceability; D09 Conformity assessment/market access; D10 Lifecycle monitoring/incidents/corrective actions; D11 Privacy/personal-data protection (GDPR relevance only).
+
+A report finding should show applicable provision, factual/evidential basis, status, missing information and recommended action. Green = supported fulfilment; amber = partial fulfilment or demonstrated unresolved concern; red = evidenced material deficiency/prohibition; grey = insufficient evidence; N/A = documented non-applicability. No overall numerical compliance score or certificate. Never hide a critical finding through aggregation.
+
+**Pending validation:** representative real-case ASK/ASSESS end-to-end trials, exported-report integrity, critical legal omissions, exception handling, bilingual correctness, consistency across small/large models and service recovery after restart.
+
+## 4. ASK — evidence before generation
+
+**Implemented/documented:** FastAPI `/api/ask`, evidence selection over official legal texts, optional generated explanation, separate evidence/output presentation, bounded JSON responses, structural citation checks, evidence-only mode, clarification/abstention, local development benchmark-selector override. Public API disallows benchmark overrides. The existing browser uses `workspace.html`.
+
+Evidence may be retrieved correctly while the generated summary omits a duty; valid reference IDs do not prove that the claimed interpretation is supported. Preserve fallbacks when structured generation cannot be validated. An independent bilingual legal regression and human semantic review are prerequisites for any stronger accuracy claim.
+
+## 5. Verified experiments, limitations and operational baseline
+
+**Retrieval:** documented 912-record-per-language extended corpus and B008 article-level Hit@1/Hit@5 of 6/6 on a **six-question development set only**. This is not a general legal-accuracy result.
+
+**Generation:** 9 December G177-03/G177-04 campaigns each evaluated 177 requests on Z4 (354 HTTP 200 responses). Recorded medians: 5.828 s LLM selector versus 4.109 s deterministic selector. Citation structural checks: 797/797 versus 854/854. Semantic/legal correctness remains to be reviewed. Earlier H051-04/H051-05 results and all previous experimental evidence remain preserved.
+
+**Z4 deployment checkpoint, 15 December:** PostgreSQL (Docker, loopback 55432), Qdrant (Docker, loopback 16333), BGE-M3 (8001), Qwen3.5-9B (8081), development API (8002; benchmarks enabled), public API (8003; benchmarks disabled), public gateway (8780). Five application user-systemd services installed and enabled with existing `Linger=yes`; Docker databases use persistent containers. Component readiness/health checks passed at closeout. NVIDIA snapshot: 9,100/24,467 MiB total used when BGE-M3 and Qwen loaded. **Not yet verified:** completed ASK and ASSESS workflows after recovery, controlled reboot recovery, intentional logout and failure-restart tests, and SSH access from 850. The public Tailscale Funnel was **disabled**; running localhost services do **not** imply public internet availability. Do not change the Z4 public deployment casually.
+
+**Gateway checkpoint, 14 December:** existing `src/public_gateway.py` has one allowed localhost upstream, a single worker/admission lock, FIFO waiting capacity of five (plus one processing), access modes, daily quotas, telemetry without prompt bodies, bounded public document intake and a public `/availability` endpoint. AI cooldown was removed. It does **not** yet route across several hosts. The homepage contains older illustrative quota/cooldown text; align its display with the live `/api/pilot/policy` rather than duplicating stale constants.
+
+**EliteBook 850:** an independent CPU Qwen2.5-3B Q4 profile and earlier CPU inference experiments are documented/reported. The present local Git state, binary/model paths, RAM, PostgreSQL, Qdrant, embeddings, Python environments and full ASK/ASSESS compatibility have **not** been re-inventoried for this initiative. Do not download models or reconstruct databases before inspection. Its intended context is smaller than the Z4's 8,192-token profile, so request capabilities cannot be assumed identical.
+
+## 6. Permanent architectural decision — interchangeable processing hosts (16 December)
+
+**Decision adopted, implementation pending:** one public TECREG entry point and **configurable multi-host processing**, supporting the Z4 GPU host, EliteBook 850 CPU host and future authorised hosts (potentially Mache's machine, labelled `GM` if admitted). New hosts must be added by configuration and compatibility verification, without forking application business logic. Mache is **not yet provisioned or verified**.
+
+Proposed logical architecture:
+
+```text
+GitHub Pages / TECREG public frontend
+               |
+       HTTPS public gateway
+    (auth, quotas, telemetry, limits)
+               |
+      capability-aware dispatcher
+    (health, admission, FIFO queue)
+               |
+         +-----+------+----------+
+         |            |          |
+      Z4 GPU      850 CPU     GM / future
+      profile     profile       profile
+         |            |          |
+      Local API + local model / retrieval resources
+```
+
+**Contract and routing principles:**
+1. Preserve existing external ASK/ASSESS request/response semantics. Specify a small versioned backend-capability/health contract before coding the dispatcher (supported routes, model/context, languages, corpus/snapshot identity, queue slots, readiness).
+2. Keep the existing gateway's central authorisation, quotas, privacy safeguards and telemetry. Generalise its one-upstream routing **without multiplying public entry points or per-host public quotas**.
+3. Select a **compatible and ready** backend per request. Use configurable priorities (quality, workload, latency and availability), not a fixed preference based solely on host name. A smaller-context CPU host may reject or redirect requests it cannot safely execute.
+4. If the selected host is busy, route to another compatible available host; otherwise use a bounded central FIFO queue. Preserve light deterministic operations without unnecessary inference admission.
+5. Retry/reroute **before work begins** when safe. Do not blindly replay a partially executed ASK or ASSESS request: timeouts do not prove that the previous host did no work. Define explicit idempotency/recovery rules before adding in-flight failover.
+6. Keep backend models, embeddings and databases independently runnable where required. Synchronise immutable source/version manifests and collection compatibility; avoid hidden runtime dependency on the Z4 for an 'autonomous 850'.
+7. Keep machine-specific paths, systemd units, environment variables, ports, resource caps and secrets outside shared business logic. Public-facing gateway/backends communicate over an authenticated private channel; no unreviewed host exposure.
+8. One dispatcher is initially a **single point of control-plane failure**. Choose its permanent hosting and recovery strategy only after proving the core routing design; multi-backend inference alone does not ensure high availability.
+9. Record request/backend identity, processing duration, model/profile, version and success/failure in operational metadata without storing private prompt/document bodies unnecessarily. Different model outputs must remain distinguishable for evaluation.
+10. Implement against simulated 850/Z4/GM backends first; integrate the real 850 and Z4 only after API, snapshot and failure-path tests. Do not modify the currently deployed Z4 gateway merely to test experimental routing.
+
+### Frontend status, not a new dashboard
+
+Extend the existing `#service-state` / `#application-status` / `#application-detail` component in `index.html`. Preserve its location, visual language and accessibility. Compact examples: `Online · Z4 + 850 ready`, `Processing · 850`, `Busy · queued`, `Offline`. An actual completed ASK/ASSESS result may display `Processed by: Z4 / 850 / GM` using server-provided per-request metadata. Distinguish global availability from the backend assigned to a specific user request. Do not publish host IPs, sensitive internal topology or raw service diagnostics. Final public JSON/header shape must be agreed and tested before the frontend depends on it.
+
+## 7. Languages, product interface and future features
+
+**French and English (planned expansion):** provide language selection and preserve it across homepage, ASK, ASSESS, prompts, evidence labels, explanations and exported reports. Use official French legal counterparts where available; mark English-only fallback explicitly. Language selection must not invent a French source, change the legal snapshot silently or weaken citation validation. Current bilingual corpus records are not proof that full French application functionality has been tested. Extend benchmark cases with parallel EN/FR questions and human review.
+
+**User experience (planned improvements):** make ASK versus ASSESS understandable from the first screen (question/evidence/explanation versus guided fact review/preliminary report); improve mobile layout, spacing and visual clarity; keep existing identity, examples and status component. Reconcile user-facing quota text with the gateway policy. Show backend-processing identity unobtrusively. Do not introduce untested controls or fictional metrics.
+
+**Monitor (planned, not implemented as live service):** begin with an operator-approved regulatory-source register and change-review workflow: discover candidate official EU sources; detect version/status/checksum changes; assess authority, licence and applicability; review before admission; perform selective reindex with rollback; document provenance, snapshots and alerts. Automated recurring monitoring, multi-regulation expansion and autonomous legal conclusions remain later phases. Monitor should share source governance and retrieval assets, not silently expand today's legal coverage.
+
+**Deferred:** broad file/website/OCR intake, persistent personal client dossiers, paid-host operations, AI agents/MCP/BI/Kubernetes, full GDPR assessment, additional regulation-specific classifiers and external certification.
+
+## 8. Evaluation, safety, operations and recovery
+
+**Comparison contract:** run matched cases across Z4 Qwen3.5-9B and 850 Qwen2.5-3B (and later GM when hardware is known). Freeze source snapshot, retrieval corpus and question version, then compare retrieval Hit@1/Hit@5/MRR, exact citation IDs and supporting quotation, French/English completeness and legal correctness, factual extraction, high-risk and other regulatory classification, abstention/unknown handling, median/P95 response time, prompt/decode throughput (tokens/s), peak RAM/swap, GPU VRAM where present, failures and cold-start/recovery. Maintain baseline results and independent human review. No equivalence claim before tests.
+
+**Operations:** persistent systemd on each Linux host, explicit dependency/readiness checks, bounded restart policy, local health and functional endpoints, Docker data persistence, and validated separation of developer/public benchmark settings. Define and test RPO/RTO, backup manifests (code, non-Git models, corpus, Qdrant, PostgreSQL, protected configuration), restore on a fresh machine, bare-metal recovery and recovery after full compromise. Protect private credentials and licensed content. A health HTTP 200 is not evidence that a complete legal answer is available or correct.
+
+**Security:** gateway authentication, quotas, provenance, network isolation, private endpoints, browser origin restrictions, bounded input size/type, SSRF and prompt-injection defenses. Do not re-enable public Funnel or alter firewall/Tailscale grants without explicit review. Keep service identity distinct from sensitive host infrastructure details.
+
+## 9. Priority roadmap and acceptance gates
+
+| Priority | Workstream | Next gate / acceptance evidence | State |
+|---|---|---|---|
+| **P0** | Z4 stability and presentation | Existing 15 Dec status block; functional ASK + ASSESS smoke tests; no unnecessary restart or public exposure | Pending validation |
+| **P0** | Multi-host compatibility contract | Compare exact routes, payloads, response schemas, languages, source fingerprints, context limits and backend capabilities | Planned |
+| **P1** | Dispatcher prototype (850 workstream) | Mocked busy/busy, available/busy, offline/online, timeout, FIFO/quota and no-double-execution tests | Planned |
+| **P1** | Autonomous 850 backend | Read-only inventory first; reuse existing model/DB/env; CPU-adapted systemd; successful independent ASK + ASSESS | Pending inspection |
+| **P1** | Frontend status + usability (Z4 workstream) | Compact backend display and backend response metadata; live policy text correct; browser/mobile regression | Planned |
+| **P1–P2** | Bilingual French/English support | Parallel EN/FR test cases, correct official citations, no silently translated legal evidence | Planned |
+| **P2** | Real multi-host integration | Shared gateway directs work across Z4/850 with bounded queue and controlled failover; no public regression | Planned |
+| **P2** | Comparative evaluation | Same legal snapshots and human-scored accuracy plus time, RAM and throughput on each host | Planned |
+| **P3** | Monitor MVP | Source-change candidates → review → approve → version/reindex → rollback, with audit trail | Planned |
+| **P3** | Source coverage and evidence precision | Controlled corpus versions; annex subdivision, deduplication, applicability and held-out legal tests | Planned |
+| **P3** | Hosting economics and resilience | Cost per completed/reviewed assessment, recovery tests, measured availability; no speculative savings presented as fact | Planned |
+
+Priorities may proceed in parallel where file ownership and API contracts allow, but **do not merge changes to the public serving path without compatibility tests and an explicit deployment decision**. Avoid scope expansion that undermines the 18 December demonstration or job-market proof of work.
+
+## 10. Repository coordination and next steps
+
+**Single source of truth:** `Mircea11/tecreg` on GitHub, with explicit branches and verified commit IDs. Both ChatGPT workstreams should read current GitHub branch/commits and inspect their **own local Git status** before editing. GitHub cannot reveal uncommitted machine-local changes. No manual file-exchange protocol is required.
+
+- **850 workstream:** backend contract, dispatcher, CPU profile, 850 supervision and compatibility/performance tests. Primary shared files in this track: `src/public_gateway.py` and `tests/test_public_gateway.py` (after contract).
+- **Z4 workstream:** interface/graphics, frontend status, FR/EN application support and progressive Monitor feature. Do not overwrite dispatcher development. Shared API or retrieval changes require agreed contract and integration tests.
+- **Integration:** review latest commits and diffs, selectively merge validated changes, preserve existing data/experiments, and keep public Z4 services unchanged until the release is deliberately authorised. No force pushes, blind resets or destructive rebuilds.
+- **Documents:** update this living blueprint only for architectural decisions, scope and measured capability. Put ephemeral status, raw command outputs, incident diagnostics and next-session checkpoints in dated docs and `README.md`, not permanent architectural claims.
+
+**First unfinished tasks:**
+1. Inspect actual local 850 Git state, models, environments and resources **read-only**; compare with the current API and corpus contract.
+2. Validate local Z4 ASK and ASSESS after the 15 December service changes, without disrupting running infrastructure.
+3. Agree the smallest versioned backend status/capability/result identity contract; only then implement simulated multi-host dispatch and matching UI indicator.
+4. Continue isolated Z4 frontend improvements and French support; keep Monitor scoped to a later verified milestone.
+5. After independent functional tests, integrate and benchmark both hosts. Mache/GM remains prospective until machine resources and safe hosting are confirmed.
+
+## 11. Change log and evidence index
+
+- **3 Dec:** R12.1 frozen legal/assessment blueprint (historical Git version retained).
+- **7–9 Dec:** bilingual corpus work, BM25/BGE-M3/Qdrant retrieval, PostgreSQL experiment store, ASK, structured ASSESS, G177 results; see `README.md`, `docs/ASSESS_MVP.md`, `docs/ASSESS_INTAKE.md`.
+- **9 Dec:** ASK and ASSESS confirmed as the live application scope; LAB moved to documentation, Monitor parked.
+- **14 Dec:** five-place FIFO and traffic policy changes at `448fe13`, with tests in `tests/test_public_gateway.py`.
+- **15 Dec:** Z4 services supervised and health-checked; recovery and complete functional tests pending; see `docs/TECREG_2026-12-15_CHECKPOINT.md` and `docs/TECREG_SYSTEMD_MANUAL.md` at `70a2fdc`.
+- **16 Dec:** multi-host switching adopted as a **permanent architectural target**, not yet coded; shared GitHub coordination, 850/Z4 parallel workstreams, bilingual UI, backend indicator and progressive Monitor direction.
+
+**Evidence rule:** source code and dated operational checkpoints establish implemented scope; actual test outputs establish measured performance. Plans and decisions do not become verified deployments merely by appearing here.
