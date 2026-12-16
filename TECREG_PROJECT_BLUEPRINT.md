@@ -52,7 +52,42 @@ Evidence may be retrieved correctly while the generated summary omits a duty; va
 
 **Gateway checkpoint, 14 December:** existing `src/public_gateway.py` has one allowed localhost upstream, a single worker/admission lock, FIFO waiting capacity of five (plus one processing), access modes, daily quotas, telemetry without prompt bodies, bounded public document intake and a public `/availability` endpoint. AI cooldown was removed. It does **not** yet route across several hosts. The homepage contains older illustrative quota/cooldown text; align its display with the live `/api/pilot/policy` rather than duplicating stale constants.
 
-**EliteBook 850:** an independent CPU Qwen2.5-3B Q4 profile and earlier CPU inference experiments are documented/reported. The present local Git state, binary/model paths, RAM, PostgreSQL, Qdrant, embeddings, Python environments and full ASK/ASSESS compatibility have **not** been re-inventoried for this initiative. Do not download models or reconstruct databases before inspection. Its intended context is smaller than the Z4's 8,192-token profile, so request capabilities cannot be assumed identical.
+### EliteBook 850 CPU — verified architecture checkpoint (16 December 2026)
+
+**Evidence:** outputs from the 850 terminal during guided inspection and configuration; this is **not** a completed ASK/ASSESS deployment or reboot test. Local Git was clean at `508a7ab` before subsequent remote commits. RAM ~14 GiB, swap 4 GiB; ~8.0 GiB RAM available at the last inspection (varies with activity).
+
+| Component | 850 observed state | Persistence / pending validation |
+|---|---|---|
+| Qwen2.5-3B Instruct Q4_K_M | Existing 2.1 GB GGUF served on CPU by llama.cpp 0.2.0-dev (build 10718), alias `tecreg-qwen25-3b`, `127.0.0.1:8081`, 4 CPU threads, 4096 context, one inference slot; `/health` HTTP 200 and `/v1/models` verified | Local `~/.config/systemd/user/tecreg-qwen25.service` is active/enabled, with `Restart=on-failure`, `RestartSec=15`, limit 3 starts/300 seconds; needed `LD_LIBRARY_PATH` for pre-existing llama.cpp shared libraries. Actual generation speed, quality and recovery untested |
+| PostgreSQL | Docker container `tecreg-postgres` running, loopback `:55432`, database `tecreg`, tables `corpus`, `runs`, `results`; 10 runs, 150 results; summed registered record counts = 2258, **not** unique active corpus size | Restart policy updated **in place** to `unless-stopped` without recreating the container; persistence after reboot untested |
+| Qdrant | Docker `tecreg-qdrant`, loopback `:16333`; two AI Act BGE-M3 collections; PostgreSQL run B008 points to `tecreg_ai_act_en_bge_m3_cba5c6b49a82_06167447` | `unless-stopped` applied in place; model fingerprint and all points still require startup verification |
+| BGE-M3 | Model files present in `~/models/embedding/bge-m3`, approximately 2.2 GB; `pytorch_model.bin`, `config.json`, `tokenizer.json` found | **No local embedding API on :8001.** Existing project `.venv` lacks PyTorch, Transformers, Sentence Transformers and FlagEmbedding; first look for another existing compatible CPU environment |
+| FastAPI / ASK / ASSESS | Existing Python 3.12.14 environment has FastAPI, SQLAlchemy, Qdrant client, httpx and Uvicorn | Not started or functionally verified on 850. `~/TecReg/.env.tecreg` not found; recover private DB connection settings without publishing secrets |
+| Host network / user service manager | `docker` and `tailscaled` enabled/active; `loginctl` confirms `Linger=yes` | Automatic network **reconnection**, private remote access, reboot recovery, intentional logout and laptop suspend behavior not tested |
+
+**850 architecture for independent study (status shown at each node):**
+
+```text
+850 Ubuntu system manager
+  ├─ Docker daemon [enabled, active]
+  │    ├─ PostgreSQL :55432 [running, unless-stopped]
+  │    └─ Qdrant :16333 [running, unless-stopped]
+  ├─ tailscaled [enabled, active; reconnection untested]
+  └─ systemd --user [Linger=yes; does not depend on open terminal]
+       ├─ Qwen2.5-3B llama.cpp :8081 [active, enabled, HTTP 200]
+       ├─ BGE-M3 CPU embedding server :8001 [PLANNED / NOT RUNNING]
+       └─ TECREG FastAPI ASK/ASSESS :8003 [PLANNED / NOT RUNNING]
+            ├─ PostgreSQL: B008 configuration and registered corpus
+            ├─ Qdrant + BGE-M3: matching retrieval and embeddings
+            └─ Qwen: evidence selection and generated explanation
+
+Shared multi-host dispatcher / gateway [PLANNED; not yet routing to 850]
+```
+
+**Learning distinctions:** Docker manages database *containers*; `unless-stopped` governs their restart but is not a data backup. User-systemd supervises the native inference/API *processes*; `enable` configures automatic start, `Linger=yes` permits operation without an interactive login, and `Restart=on-failure` has bounded retries. A process marked `active` may still return HTTP 503 while its model loads; readiness (HTTP 200) and task correctness are separate. Tailscale handles private connectivity rather than model/process recovery. Neither service configuration nor a 200 response proves recovery after reboot or restoration of internet; suspension stops laptop processing.
+
+**Final-record rule:** Keep this same blueprint as the learning and architecture reference. As stages are tested, replace *planned* nodes with their verified names, local ports, dependency/readiness rules and non-secret recovery commands. The final architecture is reached only after BGE-M3 CPU serving, local database configuration, end-to-end ASK/ASSESS, supervised services, controlled reboot and reconnection tests. Do not download additional models or rebuild existing databases without evidence.
+
 
 ## 6. Permanent architectural decision — interchangeable processing hosts (16 December)
 
@@ -118,7 +153,7 @@ Extend the existing `#service-state` / `#application-status` / `#application-det
 | **P0** | Z4 stability and presentation | Existing 15 Dec status block; functional ASK + ASSESS smoke tests; no unnecessary restart or public exposure | Pending validation |
 | **P0** | Multi-host compatibility contract | Compare exact routes, payloads, response schemas, languages, source fingerprints, context limits and backend capabilities | Planned |
 | **P1** | Dispatcher prototype (850 workstream) | Mocked busy/busy, available/busy, offline/online, timeout, FIFO/quota and no-double-execution tests | Planned |
-| **P1** | Autonomous 850 backend | Read-only inventory first; reuse existing model/DB/env; CPU-adapted systemd; successful independent ASK + ASSESS | Pending inspection |
+| **P1** | Autonomous 850 backend | Existing model and databases reused; Qwen user-systemd healthy and enabled, Docker restart policies corrected; CPU BGE-M3, private DB settings, local ASK/ASSESS and recovery tests outstanding | Partly implemented; recorded 16 Dec |
 | **P1** | Frontend status + usability (Z4 workstream) | Compact backend display and backend response metadata; live policy text correct; browser/mobile regression | Planned |
 | **P1–P2** | Bilingual French/English support | Parallel EN/FR test cases, correct official citations, no silently translated legal evidence | Planned |
 | **P2** | Real multi-host integration | Shared gateway directs work across Z4/850 with bounded queue and controlled failover; no public regression | Planned |
@@ -139,7 +174,7 @@ Priorities may proceed in parallel where file ownership and API contracts allow,
 - **Documents:** update this living blueprint only for architectural decisions, scope and measured capability. Put ephemeral status, raw command outputs, incident diagnostics and next-session checkpoints in dated docs and `README.md`, not permanent architectural claims.
 
 **First unfinished tasks:**
-1. Inspect actual local 850 Git state, models, environments and resources **read-only**; compare with the current API and corpus contract.
+1. **850:** inventory completed. Check for an existing CPU-compatible BGE-M3 environment before selecting a minimal serving runtime, verify stored B008 identity, then configure and test local ASK/ASSESS.
 2. Validate local Z4 ASK and ASSESS after the 15 December service changes, without disrupting running infrastructure.
 3. Agree the smallest versioned backend status/capability/result identity contract; only then implement simulated multi-host dispatch and matching UI indicator.
 4. Continue isolated Z4 frontend improvements and French support; keep Monitor scoped to a later verified milestone.
@@ -153,5 +188,6 @@ Priorities may proceed in parallel where file ownership and API contracts allow,
 - **14 Dec:** five-place FIFO and traffic policy changes at `448fe13`, with tests in `tests/test_public_gateway.py`.
 - **15 Dec:** Z4 services supervised and health-checked; recovery and complete functional tests pending; see `docs/TECREG_2026-12-15_CHECKPOINT.md` and `docs/TECREG_SYSTEMD_MANUAL.md` at `70a2fdc`.
 - **16 Dec:** multi-host switching adopted as a **permanent architectural target**, not yet coded; shared GitHub coordination, 850/Z4 parallel workstreams, bilingual UI, backend indicator and progressive Monitor direction.
+- **16 Dec (850 observed):** existing PostgreSQL/Qdrant with B008 identified, Qwen2.5-3B CPU HTTP 200, persistent user-systemd with linger, Docker containers changed to `unless-stopped`; BGE CPU, private app configuration, ASK/ASSESS and restart/network recovery remain unverified. Section 5 records the intended/observed learning architecture.
 
 **Evidence rule:** source code and dated operational checkpoints establish implemented scope; actual test outputs establish measured performance. Plans and decisions do not become verified deployments merely by appearing here.
