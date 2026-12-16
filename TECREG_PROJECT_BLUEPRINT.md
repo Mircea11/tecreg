@@ -54,40 +54,42 @@ Evidence may be retrieved correctly while the generated summary omits a duty; va
 
 ### EliteBook 850 CPU — verified architecture checkpoint (16 December 2026)
 
-**Evidence:** outputs from the 850 terminal during guided inspection and configuration; this is **not** a completed ASK/ASSESS deployment or reboot test. Local Git was clean at `508a7ab` before subsequent remote commits. RAM ~14 GiB, swap 4 GiB; ~8.0 GiB RAM available at the last inspection (varies with activity).
+**Evidence:** direct terminal outputs from HP EliteBook 850 G8. Ubuntu, ~14 GiB RAM and 4 GiB swap; free/available memory varies with warm-up and shared workloads. The 850 is now a **functionally tested local ASK/ASSESS CPU host**, **not** a public, reboot-tested deployment. Git branch `assess-progressive-20261209`; work tree reported clean after local API configuration. Public DNS and email are separately governed below.
 
-| Component | 850 observed state | Persistence / pending validation |
+| Component | 850 observed and measured | Persistence / remaining gate |
 |---|---|---|
-| Qwen2.5-3B Instruct Q4_K_M | Existing 2.1 GB GGUF served on CPU by llama.cpp 0.2.0-dev (build 10718), alias `tecreg-qwen25-3b`, `127.0.0.1:8081`, 4 CPU threads, 4096 context, one inference slot; `/health` HTTP 200 and `/v1/models` verified | Local `~/.config/systemd/user/tecreg-qwen25.service` is active/enabled, with `Restart=on-failure`, `RestartSec=15`, limit 3 starts/300 seconds; needed `LD_LIBRARY_PATH` for pre-existing llama.cpp shared libraries. Actual generation speed, quality and recovery untested |
-| PostgreSQL | Docker container `tecreg-postgres` running, loopback `:55432`, database `tecreg`, tables `corpus`, `runs`, `results`; 10 runs, 150 results; summed registered record counts = 2258, **not** unique active corpus size | Restart policy updated **in place** to `unless-stopped` without recreating the container; persistence after reboot untested |
-| Qdrant | Docker `tecreg-qdrant`, loopback `:16333`; two AI Act BGE-M3 collections; PostgreSQL run B008 points to `tecreg_ai_act_en_bge_m3_cba5c6b49a82_06167447` | `unless-stopped` applied in place; model fingerprint and all points still require startup verification |
-| BGE-M3 | Model files present in `~/models/embedding/bge-m3`, approximately 2.2 GB; `pytorch_model.bin`, `config.json`, `tokenizer.json` found | **No local embedding API on :8001.** Existing project `.venv` lacks PyTorch, Transformers, Sentence Transformers and FlagEmbedding; first look for another existing compatible CPU environment |
-| FastAPI / ASK / ASSESS | Existing Python 3.12.14 environment has FastAPI, SQLAlchemy, Qdrant client, httpx and Uvicorn | Not started or functionally verified on 850. `~/TecReg/.env.tecreg` not found; recover private DB connection settings without publishing secrets |
-| Host network / user service manager | `docker` and `tailscaled` enabled/active; `loginctl` confirms `Linger=yes` | Automatic network **reconnection**, private remote access, reboot recovery, intentional logout and laptop suspend behavior not tested |
+| Qwen2.5-3B Instruct Q4_K_M | Existing 2.1 GB GGUF on llama.cpp CPU; alias `tecreg-qwen25-3b`; loopback `:8081`, context 4096, 4 threads, one inference slot; `/health` HTTP 200 | User systemd `tecreg-qwen25.service` active/enabled, `Linger=yes`; restart/reboot recovery untested |
+| PostgreSQL | Existing Docker `tecreg-postgres`, `127.0.0.1:55432`, database `tecreg`; B008 experiment record present; SQLAlchemy test connection passed | `unless-stopped` configured; actual reboot/data-restore untested |
+| Qdrant | Existing Docker `tecreg-qdrant`, loopback `:16333`; B008 collection `tecreg_ai_act_en_bge_m3_cba5c6b49a82_06167447` | `unless-stopped`; collection and point identity validated by FastAPI startup; backup/reboot untested |
+| BGE-M3 CPU | Existing local model and CPU vLLM environment reused; alias `tecreg-bge-m3`, `127.0.0.1:8001`, 1024-dimensional embeddings, maximum length 8192; HTTP 200 and embedding POST verified. Full fingerprint `06167447e8b97b1519cc53a885f1c60e652382e193ea5714324625fed7667275` **exactly matched** B008 | User systemd `tecreg-bge-m3.service` active/enabled, no restart recorded in test; cold start ~248 s (13:38:14–13:42:22). Readiness is distinct from systemd `active`; reboot untested |
+| FastAPI ASK/ASSESS | Local Uvicorn `api:app --app-dir src --host 127.0.0.1 --port 8003`; `/api/health` ready, `/api/assess/schema` HTTP 200. Private `.env.tecreg` created with mode 600 and Git-ignored. Corpus SHA-256 `cba5c6b49a82721ac22f61c4f99a7291dda7df0a2a16200a2ca4e996e84a7000` matched | **Terminal-managed, not yet systemd**. Generated ASK explanation, service supervision, reboot/reconnection pending |
+| ASK evidence test | Article 4 question, `generate=false`: HTTP 200, `evidence_selected`, 2 evidence records, first citation `02024R1689-20260727:art_4`; 57.43 s | Structural smoke test only, not a correctness benchmark |
+| ASSESS tests | Deterministic `/api/assess/route` HTTP 200, stage `prohibition`; full synthetic report HTTP 200, 4 candidate/conditional items, two unknowns in 39.45 s. Retest explicitly answered Article 50 feature flags `false`: HTTP 200, stage `obligations`, **no missing facts**, only A04 (grey) and A02_PRIVACY (N/A) | Validates tested routes and conservative handling of unknowns, **not** a legal compliance assessment. Broad `article_50_trigger=false` was initially projected out until feature questions answered; consider improving report explanation later |
+| Host network / services | `docker` and `tailscaled` enabled/active, `Linger=yes`; model services bind loopback | Tailscale reconnection, logout, machine suspend, failed-service recovery and controlled reboot untested |
 
 **850 architecture for independent study (status shown at each node):**
 
 ```text
 850 Ubuntu system manager
   ├─ Docker daemon [enabled, active]
-  │    ├─ PostgreSQL :55432 [running, unless-stopped]
-  │    └─ Qdrant :16333 [running, unless-stopped]
+  │    ├─ PostgreSQL :55432 [running, unless-stopped, connected]
+  │    └─ Qdrant :16333 [running, unless-stopped, B008 checked]
   ├─ tailscaled [enabled, active; reconnection untested]
-  └─ systemd --user [Linger=yes; does not depend on open terminal]
+  └─ systemd --user [Linger=yes]
        ├─ Qwen2.5-3B llama.cpp :8081 [active, enabled, HTTP 200]
-       ├─ BGE-M3 CPU embedding server :8001 [PLANNED / NOT RUNNING]
-       └─ TECREG FastAPI ASK/ASSESS :8003 [PLANNED / NOT RUNNING]
+       ├─ BGE-M3 CPU vLLM :8001 [active, enabled, HTTP 200, embeddings 1024]
+       └─ TECREG FastAPI ASK/ASSESS :8003 [RUNNING IN TERMINAL; functional smoke tests passed]
             ├─ PostgreSQL: B008 configuration and registered corpus
-            ├─ Qdrant + BGE-M3: matching retrieval and embeddings
-            └─ Qwen: evidence selection and generated explanation
+            ├─ Qdrant + BGE-M3: identity-checked retrieval
+            └─ Qwen: selector used; generated explanation NOT yet tested
 
 Shared multi-host dispatcher / gateway [PLANNED; not yet routing to 850]
+Professional email for tecreg.eu [EXTERNAL Zoho cloud; NOT hosted by either workstation]
 ```
 
-**Learning distinctions:** Docker manages database *containers*; `unless-stopped` governs their restart but is not a data backup. User-systemd supervises the native inference/API *processes*; `enable` configures automatic start, `Linger=yes` permits operation without an interactive login, and `Restart=on-failure` has bounded retries. A process marked `active` may still return HTTP 503 while its model loads; readiness (HTTP 200) and task correctness are separate. Tailscale handles private connectivity rather than model/process recovery. Neither service configuration nor a 200 response proves recovery after reboot or restoration of internet; suspension stops laptop processing.
+**Learning distinctions:** Docker supervises database containers, but restart policy is not backup. User-systemd supervises native inference processes independently of a terminal; `enable` configures automatic activation, `Linger=yes` supports user services without interactive login. Model warm-up can take several minutes while systemd says `active`; ready HTTP and correct end-to-end results must be checked separately. Tailscale governs private connectivity, not process recovery. Zoho cloud email and authoritative DNS will be separate from both processing hosts.
 
-**Final-record rule:** Keep this same blueprint as the learning and architecture reference. As stages are tested, replace *planned* nodes with their verified names, local ports, dependency/readiness rules and non-secret recovery commands. The final architecture is reached only after BGE-M3 CPU serving, local database configuration, end-to-end ASK/ASSESS, supervised services, controlled reboot and reconnection tests. Do not download additional models or rebuild existing databases without evidence.
-
+**Next 850 gates:** ASK with `generate=true` and validated evidence points; FastAPI user-systemd with model-readiness dependencies, persistent secret handling and benchmark disabled; non-destructive controlled reboot, local/remote reconnect and actual recovery verification. Keep the same blueprint updated with non-secret commands and measured results. Do not reinstall models, regenerate databases or declare multi-host parity from these smokes.
 
 ## 6. Permanent architectural decision — interchangeable processing hosts (16 December)
 
@@ -146,6 +148,26 @@ Extend the existing `#service-state` / `#application-status` / `#application-det
 
 **Security:** gateway authentication, quotas, provenance, network isolation, private endpoints, browser origin restrictions, bounded input size/type, SSRF and prompt-injection defenses. Do not re-enable public Funnel or alter firewall/Tailscale grants without explicit review. Keep service identity distinct from sensitive host infrastructure details.
 
+### Professional email and domain operations — 850 administration track (decision 16 December 2026)
+
+**Adopted configuration, NOT provisioned:** registered domain `tecreg.eu` (registrar: Porkbun, as reported by owner); primary professional address `contact@tecreg.eu`; sender display name `Mircea Bordeianu — tecReg`; optional alias `mircea@tecreg.eu` to same mailbox. Preferred provider **Zoho Mail Free in EU data centre**; fallback **Migadu Micro ($19/year)** *only* if free plan cannot be activated or is unsuitable. Target **€0 incremental annual subscription** (existing domain renewal excluded). Cloud email must be accessible while both Z4 and 850 are off; **no local SMTP/IMAP server**.
+
+**Provider research verified 16 December via official Zoho documentation:** Free plan available to eligible US/EU/India-region signups for **one custom domain, up to 5 users, 5 GB each**, with browser/webmail and Zoho mobile-app access. Standard IMAP/POP/ActiveSync are **not included**; Zoho also reserves forwarding/routing for paid plans. Send/receive through Zoho's UI/mobile app is the intended channel, **not** programmatic SMTP/transactional website messaging. Custom-domain email aliases are documented for Free users. The EU free-plan offer is documented, but **account-specific availability, chosen data-centre assignment and free checkout have not yet been confirmed**. Official references: https://www.zoho.com/mail/compare/overview.html ; https://www.zoho.com/mail/zohomail-pricing.html ; https://www.zoho.com/mail/help/adminconsole/subscription.html ; https://www.zoho.com/mail/help/adminconsole/user-settings.html .
+
+**DNS ownership verification — NOT YET OBSERVED:** registrar is not proof of DNS host. Before editing, obtain public `NS` and `SOA`, plus `A`, `AAAA`, `CNAME` (`www` and relevant app hosts), `MX`, existing `TXT`/SPF, `_dmarc` TXT and relevant `CAA`; compare current delegation with Porkbun nameserver settings, identify actual authoritative DNS dashboard and save the *non-secret* baseline here. Do not change NS, DNSSEC, website A/AAAA/CNAME, app endpoints, GitHub Pages links, Tailscale or Z4 public gateway as part of email setup. Public DNS queries were not available from this assistant environment, so **no live NS/MX state has been asserted**. On the 850, use `resolvectl query -t NS tecreg.eu`, `resolvectl query -t SOA tecreg.eu`, `resolvectl query -t MX tecreg.eu`, `resolvectl query -t TXT tecreg.eu`, `resolvectl query -t TXT _dmarc.tecreg.eu`, and `resolvectl query -t A tecreg.eu` / `-t AAAA` / `-t CNAME www.tecreg.eu` (or installed `dig`). Confirm records against the authoritative DNS host before editing.
+
+**Safe incremental runbook / gates:**
+1. **DNS inventory [PENDING]:** identify authoritative nameservers and DNS-host account; inventory existing records, current email delivery and website endpoints. If existing MX delivers mail elsewhere, plan a deliberate migration; do not casually replace it.
+2. **Zoho account [PENDING]:** enter Zoho's EU signup, verify EU organisation and `Mail Free` status (not a time-limited trial requiring payment), register `tecreg.eu` as one custom domain; create primary `contact` mailbox and display name. Add `mircea` alias only after primary delivery passes; it must not consume an unnecessary second mailbox. Confirm account is accessible from a separate browser/device.
+3. **Ownership proof [PENDING]:** obtain unique domain verification TXT/CNAME generated in Zoho Admin Console; add **only** that record to confirmed authoritative DNS, verify it in Zoho. Never paste passwords, backup codes, API tokens or account cookies into repo/chat.
+4. **Mail DNS [PENDING]:** use **the EU-specific Zoho console values**, not generic `mx.zoho.com` examples. Add/check MX priorities; consolidate to **one** SPF TXT authorising all actual sending sources (avoid duplicate SPF); generate DKIM selector/public key in Zoho and verify signing; add `_dmarc` TXT with initial monitoring policy `p=none` only if no existing DMARC policy, then consider `quarantine`/`reject` after authentication/legitimate sources checked. Preserve any pre-existing records unless explicitly reviewed; add only validated mail-related records. Zoho admin must confirm MX/SPF/DKIM status.
+5. **Account protection [PENDING]:** long unique password, enable MFA for administrator/mail user (authenticator/passkey/security key per account support), verify recovery address/phone and recovery method, test alternative login; keep recovery codes **offline and outside GitHub, services and ChatGPT**. Review active sessions and administration ownership.
+6. **Delivery acceptance [PENDING]:** external mailbox → `contact@tecreg.eu` incoming, outgoing from Zoho to independent receivers (e.g. Gmail and Outlook), reply both directions, inspect received message headers for SPF pass, DKIM pass and DMARC pass/alignment; check spam placement and alias receive/send if configured; repeat from an independent device with both workstations off. Verify no loss of current website/application connectivity. Record date, anonymised headers/results and measured propagation; never publish private email content.
+7. **Website handoff [BLOCKED]:** only after successful deliverability and independent-cloud access, coordinate with **Z4 frontend owner**; inspect exact Yahoo occurrences in website/public documentation, amend those public locations with `contact@tecreg.eu` in a separate reviewed Git change, retest links/contact flows. Do not rewrite private backups, historical evidence or unrelated third-party references.
+8. **Recovery/rollback [PENDING]:** keep domain-registrar and DNS-provider recovery separately from Zoho credentials; export non-secret NS/MX/SPF/DKIM/DMARC baseline and access instructions in this blueprint. For lost mailbox access: use verified Zoho recovery/MFA backup; for DNS failure: restore known-good mail records in the **authoritative** zone; for provider failure: preserve/transfer domain ownership, provision independent replacement provider and change MX/SPF/DKIM/DMARC in controlled order. Recheck web endpoints after any DNS change. Email must not depend on 850, Z4 or their backups.
+
+**Acceptance ledger, 16 Dec:** EU free-plan availability in Zoho documentation **VERIFIED**; account creation, EU data-centre selection, authoritative DNS identification, DNS setup, MFA/recovery, inbound/outbound delivery, email-authentication alignment, alias, external independence test, website changes and operational recovery **NOT YET TESTED**. Incremental cost incurred for email: **€0 reported; no subscription purchased or activated**. Do not claim `contact@tecreg.eu` currently receives mail. Next action: read-only DNS inventory from 850 and confirm free EU signup UI.
+
 ## 9. Priority roadmap and acceptance gates
 
 | Priority | Workstream | Next gate / acceptance evidence | State |
@@ -153,7 +175,8 @@ Extend the existing `#service-state` / `#application-status` / `#application-det
 | **P0** | Z4 stability and presentation | Existing 15 Dec status block; functional ASK + ASSESS smoke tests; no unnecessary restart or public exposure | Pending validation |
 | **P0** | Multi-host compatibility contract | Compare exact routes, payloads, response schemas, languages, source fingerprints, context limits and backend capabilities | Planned |
 | **P1** | Dispatcher prototype (850 workstream) | Mocked busy/busy, available/busy, offline/online, timeout, FIFO/quota and no-double-execution tests | Planned |
-| **P1** | Autonomous 850 backend | Existing model and databases reused; Qwen user-systemd healthy and enabled, Docker restart policies corrected; CPU BGE-M3, private DB settings, local ASK/ASSESS and recovery tests outstanding | Partly implemented; recorded 16 Dec |
+| **P1** | Autonomous 850 backend | BGE-M3 + Qwen user-systemd healthy, PostgreSQL/Qdrant persistent configuration, 850 local FastAPI ASK evidence and ASSESS report smoke tests passed; generated explanation, FastAPI systemd and reboot/reconnect tests next | Functional local runtime; recovery pending |
+| **P1** | Professional domain email (850-administered; Z4 frontend coordinated) | Verify live authoritative DNS and Zoho EU Free signup; configure primary mailbox and SPF/DKIM/DMARC; prove inbound/outbound + independent-cloud access before public address replacement | Zoho EU offer verified; DNS/account/setup pending |
 | **P1** | Frontend status + usability (Z4 workstream) | Compact backend display and backend response metadata; live policy text correct; browser/mobile regression | Planned |
 | **P1–P2** | Bilingual French/English support | Parallel EN/FR test cases, correct official citations, no silently translated legal evidence | Planned |
 | **P2** | Real multi-host integration | Shared gateway directs work across Z4/850 with bounded queue and controlled failover; no public regression | Planned |
@@ -168,13 +191,13 @@ Priorities may proceed in parallel where file ownership and API contracts allow,
 
 **Single source of truth:** `Mircea11/tecreg` on GitHub, with explicit branches and verified commit IDs. Both ChatGPT workstreams should read current GitHub branch/commits and inspect their **own local Git status** before editing. GitHub cannot reveal uncommitted machine-local changes. No manual file-exchange protocol is required.
 
-- **850 workstream:** backend contract, dispatcher, CPU profile, 850 supervision and compatibility/performance tests. Primary shared files in this track: `src/public_gateway.py` and `tests/test_public_gateway.py` (after contract).
+- **850 workstream:** backend contract, dispatcher, CPU profile, 850 supervision and compatibility/performance tests; **professional email provider/domain administration and recovery**, with no modifications to public Z4 frontend until accepted. Primary shared files in this track: `src/public_gateway.py` and `tests/test_public_gateway.py` (after contract).
 - **Z4 workstream:** interface/graphics, frontend status, FR/EN application support and progressive Monitor feature. Do not overwrite dispatcher development. Shared API or retrieval changes require agreed contract and integration tests.
 - **Integration:** review latest commits and diffs, selectively merge validated changes, preserve existing data/experiments, and keep public Z4 services unchanged until the release is deliberately authorised. No force pushes, blind resets or destructive rebuilds.
 - **Documents:** update this living blueprint only for architectural decisions, scope and measured capability. Put ephemeral status, raw command outputs, incident diagnostics and next-session checkpoints in dated docs and `README.md`, not permanent architectural claims.
 
 **First unfinished tasks:**
-1. **850:** inventory completed. Check for an existing CPU-compatible BGE-M3 environment before selecting a minimal serving runtime, verify stored B008 identity, then configure and test local ASK/ASSESS.
+1. **850:** CPU runtime and ASK retrieval/ASSESS preliminary report now passed local smoke tests. Next run one ASK generated-explanation test, supervise FastAPI via user-systemd, then plan non-destructive reboot/reconnect verification. In parallel only for domain administration: collect authoritative DNS baseline, confirm EU Zoho Free account selection, then add mail DNS without disturbing website.
 2. Validate local Z4 ASK and ASSESS after the 15 December service changes, without disrupting running infrastructure.
 3. Agree the smallest versioned backend status/capability/result identity contract; only then implement simulated multi-host dispatch and matching UI indicator.
 4. Continue isolated Z4 frontend improvements and French support; keep Monitor scoped to a later verified milestone.
@@ -188,6 +211,7 @@ Priorities may proceed in parallel where file ownership and API contracts allow,
 - **14 Dec:** five-place FIFO and traffic policy changes at `448fe13`, with tests in `tests/test_public_gateway.py`.
 - **15 Dec:** Z4 services supervised and health-checked; recovery and complete functional tests pending; see `docs/TECREG_2026-12-15_CHECKPOINT.md` and `docs/TECREG_SYSTEMD_MANUAL.md` at `70a2fdc`.
 - **16 Dec:** multi-host switching adopted as a **permanent architectural target**, not yet coded; shared GitHub coordination, 850/Z4 parallel workstreams, bilingual UI, backend indicator and progressive Monitor direction.
-- **16 Dec (850 observed):** existing PostgreSQL/Qdrant with B008 identified, Qwen2.5-3B CPU HTTP 200, persistent user-systemd with linger, Docker containers changed to `unless-stopped`; BGE CPU, private app configuration, ASK/ASSESS and restart/network recovery remain unverified. Section 5 records the intended/observed learning architecture.
+- **16 Dec (850 tested):** full BGE-M3 B008 SHA-256 identity match, BGE+Qwen user-systemd ready, private DB URL in Git-ignored mode-600 `.env.tecreg`, corpus checksum match, FastAPI API health/schema HTTP 200, ASK evidence 2 records in 57.43 s, ASSESS report 4 items/2 unknowns in 39.45 s; feature-level Article 50 negatives retest yielded 2 items/0 unknowns. Generated explanation, FastAPI persistence and reboot remain untested.
+- **16 Dec (professional email decision):** Porkbun-registered `tecreg.eu` reported; confirmed Zoho's EU Free plan documentation and alias support; adopted cloud-hosted `contact@tecreg.eu` with optional `mircea` alias and €0 incremental subscription target. Authoritative DNS and Zoho signup state **not yet inspected**, DNS/email/public-site unchanged. Section 8 contains controlled setup/recovery runbook.
 
 **Evidence rule:** source code and dated operational checkpoints establish implemented scope; actual test outputs establish measured performance. Plans and decisions do not become verified deployments merely by appearing here.
