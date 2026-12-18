@@ -1,14 +1,21 @@
 # TECREG — Z4 handover checkpoint, 18 December 2026
 
-**Status: inventory performed; retirement acceptance pending.** This is a dated recovery checkpoint, not a declaration that all local assets have been transferred. The Z4 may continue operating only with the institution's authorisation. It must not be a unique dependency or the only location of valuable work.
+**Status: inventory and primary private recovery transfer complete; integrity verification and retirement acceptance pending.** This is a dated recovery checkpoint, not a declaration that all local assets have been transferred. The Z4 may continue operating only with the institution's authorisation. It must not be a unique dependency or the only location of valuable work.
 
 ## Verified audit (owner terminal outputs)
 
 - Z4 development HEAD `810c61b`; remote development branch reached `11a7f00` (final presentation, 18 December). No local branch commits absent from fetched remote refs, no modified tracked files, no staged changes, no stashes, one working tree.
 - The untracked copies of `TECREG_2026-12-15_CHECKPOINT.md` and `TECREG_SYSTEMD_MANUAL.md` were confirmed byte-identical to their remote `docs/` copies using Git blob hashes.
-- The earlier French ASK prototype was archived on the development branch in `scripts/maintenance/2026-12-15/tecReg_ASK_FR_v2.py`, commit `57f1687c`, from the reviewed Library copy. Remote content readback matched. Compare the Z4 local untracked original's Git blob to the archived blob `0d0ae1f5ebeabfb040600323cf350d255f2ffef7` before marking the original as duplicate. Historical prototype only, not the current production backend.
+- The earlier French ASK prototype was archived on the development branch in `scripts/maintenance/2026-12-15/tecReg_ASK_FR_v2.py`, commit `57f1687c`, from the reviewed Library copy. Remote content readback matched. The owner subsequently confirmed the Z4 original has the identical Git blob `0d0ae1f5ebeabfb040600323cf350d255f2ffef7`. Historical prototype only, not the current production backend.
 - Previous presentation material and closeout helper are historical; the final presentation and both operations documents are already versioned. Do not copy private research materials into this public repository.
 - Five Z4 user services are active/running and enabled; `Linger=yes`; AC idle sleep setting `nothing`; local gateway `/availability` returned `reachable`. SSH and Tailscale services running. No restart, shutdown, sleep-setting change or deletion performed. These checks do not prove external public-backend access or recovery after a reboot.
+
+## Recovery transfer, 18 December (owner terminal evidence)
+
+- The initial Z4-to-850 SSH connection was refused; the reverse SSH connection from 850 to Z4 succeeded. The owner completed a pull using rsync over the authenticated SSH connection, to a dedicated private directory on the 850, without overwriting existing working projects. The reported archive size is 2.3 GiB; the command completed successfully.
+- Priority project working files/private configuration, other local project Git histories and linked Calorvia worktree files, and systemd user definitions were copied. Training repositories were copied selectively: Git metadata (including reflogs/stashes) and tracked/non-ignored working files. Reproducible virtual environments/caches in the priority copy, unused model directories, the restricted active standards directory, and approximately 8.32 GiB of temporary formation pack files were excluded.
+- Tailscale reported Funnel active in a subsequent owner check (earlier 15 December documentation reported disabled). No tunnel settings were changed during this handover. External end-to-end availability still requires a functional check.
+- Transfer completion is not an integrity test. Verify Git objects, local branch/stash recovery and the linked worktree, private configurations, remaining non-repository files, and whether unique PostgreSQL/Qdrant/operational state requires separate preservation. No deletion has been performed.
 
 ## Git-first recovery policy
 
