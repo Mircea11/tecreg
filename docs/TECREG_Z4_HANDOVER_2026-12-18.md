@@ -1,6 +1,6 @@
 # TECREG — Z4 handover checkpoint, 18 December 2026
 
-**Status: inventory and primary private recovery transfer complete; integrity verification and retirement acceptance pending.** This is a dated recovery checkpoint, not a declaration that all local assets have been transferred. The Z4 may continue operating only with the institution's authorisation. It must not be a unique dependency or the only location of valuable work.
+**Status: inventory and primary private recovery transfer and database backup complete; Git connectivity checks passed; remaining private-file inventory and restore acceptance pending.** This is a dated recovery checkpoint, not a declaration that all local assets have been transferred. The Z4 may continue operating only with the institution's authorisation. It must not be a unique dependency or the only location of valuable work.
 
 ## Verified audit (owner terminal outputs)
 
@@ -16,6 +16,14 @@
 - Priority project working files/private configuration, other local project Git histories and linked Calorvia worktree files, and systemd user definitions were copied. Training repositories were copied selectively: Git metadata (including reflogs/stashes) and tracked/non-ignored working files. Reproducible virtual environments/caches in the priority copy, unused model directories, the restricted active standards directory, and approximately 8.32 GiB of temporary formation pack files were excluded.
 - Tailscale reported Funnel active in a subsequent owner check (earlier 15 December documentation reported disabled). No tunnel settings were changed during this handover. External end-to-end availability still requires a functional check.
 - Transfer completion is not an integrity test. Verify Git objects, local branch/stash recovery and the linked worktree, private configurations, remaining non-repository files, and whether unique PostgreSQL/Qdrant/operational state requires separate preservation. No deletion has been performed.
+
+### Recovery verification and database backup
+
+- Owner terminal outputs confirmed all six recovered Git repositories passed `git fsck --connectivity-only --no-dangling`. The previously identified local branches, three stash entries across the formation and Calorvia repositories, five TecReg user service definitions and private archive mode 700 were present. The recovered French ASK prototype matched its archived Git blob. Connectivity is not a full object-content or restore test.
+- A PostgreSQL 17 logical custom-format dump was streamed to the 850 private archive; its archive magic was checked and a local SHA-256 manifest was created and rechecked. A complete database restore is not yet demonstrated.
+- Qdrant v1.19.1 contained two identified TECREG collections. A full single-node snapshot of 19,092,992 bytes was copied to the 850 and verified against the server-reported SHA-256 checksum. The newly created server-side snapshot was removed after verification; running services were not restarted. The collection data, local dump, and model checksum manifest were retained privately (approximately 20 MiB in total).
+- Exact model-file fingerprints for the Z4 Qwen3.5-9B quantised weight and BGE-M3 files were captured; unused model directories were not copied. This is a recovery identity manifest, not a transfer of those weights.
+- Remaining outside this verified scope: non-repository private files, unrelated Docker database/volume recovery review, full restore and 850 independent functional/public routing tests. Do not equate backup completion with demonstrated restoration.
 
 ## Git-first recovery policy
 
